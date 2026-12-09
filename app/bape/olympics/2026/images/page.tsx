@@ -1,5 +1,6 @@
-import { redirect } from "next/navigation"
+import { OlympicsImagesPage } from "@/components/bape/OlympicsEditionPages"
+import { OLYMPICS_2026_DATA } from "@/lib/data/olympics/olympics-2026"
 
 export default function Olympics2026ImagesPage() {
-  redirect("/bape/olympics/2026")
+  return <OlympicsImagesPage data={OLYMPICS_2026_DATA} />
 }

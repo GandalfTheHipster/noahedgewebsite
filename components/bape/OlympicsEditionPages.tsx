@@ -11,7 +11,8 @@ import {
 import { OlympicsEditionHeader } from "@/components/bape/OlympicsEditionHeader"
 import { UpcomingOlympicsEvent } from "@/components/bape/UpcomingOlympicsEvent"
 import { OlympicsEventResultsList } from "@/components/bape/OlympicsEventCard"
-import { OlympicsImageGallery } from "@/components/bape/OlympicsImageGallery"
+import { OlympicsPointsChart } from "@/components/bape/OlympicsPointsChart"
+import { OlympicsImageGallery, OlympicsPhotoDay } from "@/components/bape/OlympicsImageGallery"
 import { OlympicsSectionNav } from "@/components/bape/OlympicsSectionNav"
 import { CountryProfileButton } from "@/components/entity/CountryProfileButton"
 import { EntityTrigger } from "@/components/entity/EntityTrigger"
@@ -25,6 +26,8 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { expandDivisionResults } from "@/lib/data/olympics/division-results"
+import { dayThreePhotoGroups2026 } from "@/lib/data/olympics/2026-day-three-images"
+import { dayTwoPhotoGroups2026 } from "@/lib/data/olympics/2026-day-two-images"
 import { getOlympicCountry } from "@/lib/data/olympics/countries"
 import { compareMedalStandings } from "@/lib/data/olympics/medal-standings"
 import type {
@@ -56,13 +59,7 @@ export function OlympicsOverviewPage({ data }: OlympicsEditionPageProps) {
   return (
     <OlympicsPageFrame data={data}>
       <section className="grid gap-10 sm:gap-12">
-        {is2026 && teamRosterPanel}
-
-        {hasResults ? (
-          <BapeSectionHeader
-            title="Overview"
-          />
-        ) : null}
+        {hasResults && <BapeSectionHeader title="Overview" />}
 
         <OlympicsAtAGlance
           data={data}
@@ -70,7 +67,7 @@ export function OlympicsOverviewPage({ data }: OlympicsEditionPageProps) {
           hasResults={hasResults}
         />
 
-        {!is2026 && teamRosterPanel}
+        {teamRosterPanel}
         {!is2026 && data.calendar?.length ? <OlympicsCalendar data={data} /> : null}
       </section>
     </OlympicsPageFrame>
@@ -95,6 +92,18 @@ export function OlympicsTeamsPage({ data }: OlympicsEditionPageProps) {
 export function OlympicsImagesPage({ data }: OlympicsEditionPageProps) {
   const images = getOlympicImages(data)
   const hasImages = images.length > 0
+
+  if (data.date === "2026" && hasImages) {
+    return (
+      <OlympicsPageFrame data={data}>
+        <section className="grid gap-7 sm:gap-9" aria-label="Photo galleries by day">
+          <OlympicsPhotoDay title="Day One" photoGroups={[{ title: "🧑‍🍳 Cooking", images }]} />
+          <OlympicsPhotoDay title="Day Two" photoGroups={dayTwoPhotoGroups2026} />
+          <OlympicsPhotoDay title="Day Three" photoGroups={dayThreePhotoGroups2026} />
+        </section>
+      </OlympicsPageFrame>
+    )
+  }
 
   return (
     <OlympicsPageFrame data={data}>
@@ -126,6 +135,8 @@ export function OlympicsMedalTablePage({ data }: OlympicsEditionPageProps) {
   return (
     <OlympicsPageFrame data={data}>
       <OlympicsMedalTableSection data={data} />
+      {data.date === "2026" && <OlympicsEventsSection data={data} />}
+      {data.date === "2026" && <OlympicsPointsChart data={data} teams={getTeamRosters(data)} />}
     </OlympicsPageFrame>
   )
 }
@@ -133,41 +144,14 @@ export function OlympicsMedalTablePage({ data }: OlympicsEditionPageProps) {
 function OlympicsMedalTableSection({ data }: OlympicsEditionPageProps) {
   const hasResults = hasOlympicsResults(data)
   const entries = data.medalTable.toSorted(compareMedalStandings)
-  const results = data.date === "2026" ? getOlympicsResultsLog(data) : []
 
   return (
     <section className="flex flex-col gap-5">
       <BapeSectionHeader title={data.date === "2026" ? "Results" : "Medal Table"} />
 
       <OlympicsMedalTable entries={entries} isUpcoming={!hasResults} />
-      {results.length > 0 && (
-        <OlympicsEventResultsList events={results} year={data.date} category="All event" teamRosters={getTeamRosters(data)} />
-      )}
     </section>
   )
-}
-
-function getOlympicsResultsLog(data: OlympicPageData) {
-  const calendarOrder = new Map<string, number>()
-  let position = 0
-  for (const day of data.calendar ?? []) {
-    for (const item of day.items) {
-      if ("eventId" in item) calendarOrder.set(item.eventId, position++)
-    }
-  }
-
-  return data.events
-    .filter((event) => event.status === "completed")
-    .reverse()
-    .sort((a, b) =>
-      (calendarOrder.get(b.id) ?? Infinity) - (calendarOrder.get(a.id) ?? Infinity),
-    )
-    .flatMap((event) => expandDivisionResults(event))
-    .filter((event) => event.winner || event.gold?.length || event.silver?.length || event.bronze?.length)
-    .map((event) => event.gold?.length || !event.winner
-      ? event
-      : { ...event, gold: [event.winner] },
-    )
 }
 
 export function OlympicsStandingsPage({ data }: OlympicsEditionPageProps) {
@@ -175,6 +159,14 @@ export function OlympicsStandingsPage({ data }: OlympicsEditionPageProps) {
 }
 
 export function OlympicsEventsPage({ data }: OlympicsEditionPageProps) {
+  return (
+    <OlympicsPageFrame data={data}>
+      <OlympicsEventsSection data={data} />
+    </OlympicsPageFrame>
+  )
+}
+
+function OlympicsEventsSection({ data }: OlympicsEditionPageProps) {
   const hasResults = hasOlympicsResults(data)
   const completedEvents = data.events.filter(
     (event) => event.status === "completed",
@@ -183,9 +175,7 @@ export function OlympicsEventsPage({ data }: OlympicsEditionPageProps) {
   const upcomingEvents = data.events.filter((event) => event.status === "upcoming")
 
   return (
-    <OlympicsPageFrame
-      data={data}
-    >
+    <>
       <section className="flex flex-col gap-5">
         <BapeSectionHeader
           title={hasResults ? "Event results" : "Events"}
@@ -209,8 +199,7 @@ export function OlympicsEventsPage({ data }: OlympicsEditionPageProps) {
           <UpcomingEventCategoryList data={data} events={upcomingEvents} />
         </section>
       )}
-
-    </OlympicsPageFrame>
+    </>
   )
 }
 
@@ -519,19 +508,17 @@ function OlympicsAtAGlance({
           icon={<Medal className="size-4" />}
           label="Teams"
           value={rosters.length}
-          href={data.date === "2026" ? `/bape/olympics/${data.date}/teams` : undefined}
         />
         <EditionMetric
           icon={<Users className="size-4" />}
           label="Competitors"
           value={competitorCount}
-          href={data.date === "2026" ? `/bape/olympics/${data.date}/teams` : undefined}
         />
         <EditionMetric
           icon={<CalendarDays className="size-4" />}
           label="Events"
           value={data.events.length}
-          href={`/bape/olympics/${data.date}/events`}
+          href={`/bape/olympics/${data.date}/${data.date === "2026" ? "medaltable" : "events"}`}
         />
         <EditionMetric
           icon={hasResults ? <Medal className="size-4" /> : <MapPin className="size-4" />}
@@ -632,7 +619,6 @@ function RosterMemberRow({
           alt={name}
           fill
           sizes="56px"
-          unoptimized
           className="origin-top scale-110 object-cover"
         />
       </span>

@@ -1,4 +1,5 @@
 import type { OlympicPageData } from "@/lib/data/olympics/olympics-template"
+import { dayOneImages2026 } from "./2026-day-one-images"
 
 export const OLYMPICS_2026_DATA: OlympicPageData = {
   title: "Bape Olympics 2026",
@@ -6,14 +7,7 @@ export const OLYMPICS_2026_DATA: OlympicPageData = {
   startDate: "November 20th – 23rd 2026",
   location: "Mundaring",
   imageOfTheDay: "https://lh3.googleusercontent.com/d/1OEYwPH1vBDwv1gldUTl4-1Q0uJc0Lm-G",
-  // Add image links for the Images page here.
-  images: [
-    // {
-    //   src: "https://example.com/olympics-photo.jpg",
-    //   caption: "Photo caption",
-    //   orientation: "landscape",
-    // },
-  ],
+  images: dayOneImages2026,
   highlights: [
     // {
     //   title: "Highlight title",

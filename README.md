@@ -46,20 +46,9 @@ portraitHistory: [
    without a sign-in prompt, Drive viewer, or download.
 4. Use the direct URL as the image source. For the 2026 Olympics photo, set
    `imageOfTheDay` in `lib/data/olympics/olympics-2026.ts`.
-5. For images rendered with Next.js `<Image>`, add an entry to
-   `images.remotePatterns` in `next.config.ts`. Use the exact path for the
-   photo and replace `FILE_ID` with its real ID.
-
-   ```ts
-   {
-     protocol: "https",
-     hostname: "lh3.googleusercontent.com",
-     pathname: "/d/FILE_ID",
-     search: "",
-   },
-   ```
-
-   Restart the dev server if needed, then check the photo on the page.
+5. The existing Next.js image configuration allows HTTPS URLs on
+   `lh3.googleusercontent.com` with paths matching `/d/*` and no query string.
+   Reuse that rule for gallery photos. Open the page and check the new image.
 
 The `lh3.googleusercontent.com` URL format is unofficial, so verify each link
 before publishing. If it stops loading, check the file's sharing settings or

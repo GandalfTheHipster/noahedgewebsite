@@ -20,6 +20,9 @@
 # production
 /build
 
+# Unused image generation outputs
+/generated_images/
+
 # misc
 .DS_Store
 *.pem

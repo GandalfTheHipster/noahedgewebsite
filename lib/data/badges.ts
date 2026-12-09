@@ -49,6 +49,12 @@ export const BAPE_BADGES: BapeBadge[] = [
     imageUrl: "https://i.postimg.cc/7ZRB8XwZ/kazak.png",
   },
   {
+    id: "olympicchampion_2026",
+    name: "Braveheart",
+    description: "Awarded for winning the 2026 Bape Olympics with Scotland.",
+    imageUrl: "https://lh3.googleusercontent.com/d/1eU3UEkKCQARBuuAgfTN3Ww9MWriIj9-h",
+  },
+  {
     id: "vanburen",
     name: "Van Buren Boy",
     description:
@@ -213,6 +219,26 @@ export const PERSON_BADGE_ASSIGNMENTS: PersonBadgeAssignment[] = [
     personName: "Brady Swift",
     badgeId: "olympicchampion_2023",
     dateReceived: "2023-11-27",
+  },
+  {
+    personName: "Elvin Lamprecht",
+    badgeId: "olympicchampion_2026",
+    dateReceived: "2026-11-22",
+  },
+  {
+    personName: "Jack Coleman",
+    badgeId: "olympicchampion_2026",
+    dateReceived: "2026-11-22",
+  },
+  {
+    personName: "Kyle Taplin",
+    badgeId: "olympicchampion_2026",
+    dateReceived: "2026-11-22",
+  },
+  {
+    personName: "Steven Aldrin",
+    badgeId: "olympicchampion_2026",
+    dateReceived: "2026-11-22",
   },
   {
     personName: "Thomas Dempsey",

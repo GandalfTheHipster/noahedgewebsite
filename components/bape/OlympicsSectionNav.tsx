@@ -18,13 +18,12 @@ export function OlympicsSectionNav({
   const baseHref = `/bape/olympics/${year}`
   const items = [
     { href: baseHref, label: "Overview" },
-    ...(year === "2026" ? [{ href: `${baseHref}/teams`, label: "Teams" }] : []),
     ...(!isUpcoming || year === "2026"
       ? [{ href: `${baseHref}/medaltable`, label: year === "2026" ? "Results" : "Medal Table" }]
       : []),
     ...(year === "2026" ? [{ href: `${baseHref}/calendar`, label: "Calendar" }] : []),
-    { href: `${baseHref}/events`, label: "Events" },
-    ...(!isUpcoming && year !== "2026"
+    ...(year !== "2026" ? [{ href: `${baseHref}/events`, label: "Events" }] : []),
+    ...(!isUpcoming || year === "2026"
       ? [{ href: `${baseHref}/images`, label: "Images" }]
       : []),
   ]

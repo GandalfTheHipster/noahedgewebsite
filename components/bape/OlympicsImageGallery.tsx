@@ -2,18 +2,66 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Image from "next/image"
-import { ChevronLeft, ChevronRight, X } from "lucide-react"
+import { ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react"
 
 import type { OlympicImage } from "@/lib/data/olympics/olympics-template"
 import { cn } from "@/lib/utils"
 
+const PHOTO_BATCH_SIZE = 24
+
+type PhotoGroup = { title: string; images: OlympicImage[] }
+
+export function OlympicsPhotoDay({ title, photoGroups }: { title: string; photoGroups: PhotoGroup[] }) {
+  const photoCount = photoGroups.reduce((count, group) => count + group.images.length, 0)
+
+  return (
+    <section className="space-y-2">
+      <div className="flex flex-wrap items-baseline gap-x-3 border-b border-border pb-2">
+        <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h2>
+        <span className="text-sm text-muted-foreground">{photoCount} photos</span>
+      </div>
+      <div className="grid">
+        {photoGroups.map((group) => <OlympicsPhotoGroup key={group.title} {...group} />)}
+      </div>
+    </section>
+  )
+}
+
+function OlympicsPhotoGroup({ title, images }: PhotoGroup) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <details className="border-b border-border/60" onToggle={(event) => setIsOpen(event.currentTarget.open)}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md px-2 py-3 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-3 [&::-webkit-details-marker]:hidden">
+        <span className="flex flex-wrap items-baseline gap-x-3">
+          <span className="text-base font-medium">{title}</span>
+          <span className="text-sm text-muted-foreground">{images.length} photos</span>
+        </span>
+        <ChevronDown aria-hidden="true" className={cn("size-4 shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-180")} />
+      </summary>
+      {isOpen && (
+        <div className="px-2 pb-4 pt-2 sm:px-3">
+          <OlympicsImageGallery images={images} title={title} showDirectLink paginated />
+        </div>
+      )}
+    </details>
+  )
+}
+
 export function OlympicsImageGallery({
   images,
   title,
+  showDirectLink = false,
+  paginated = false,
 }: {
   images: OlympicImage[]
   title: string
+  showDirectLink?: boolean
+  paginated?: boolean
 }) {
+  const [visibleCount, setVisibleCount] = useState(PHOTO_BATCH_SIZE)
+  const visibleImages = paginated ? images.slice(0, visibleCount) : images
+  const remainingCount = images.length - visibleImages.length
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const activeImage = activeIndex === null ? null : images[activeIndex]
   const hasMultipleImages = images.length > 1
@@ -47,8 +95,8 @@ export function OlympicsImageGallery({
 
   return (
     <>
-      <div className="columns-1 gap-4 space-y-4 sm:columns-2 lg:columns-3">
-        {images.map((image, index) => (
+      <div className={paginated ? "grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4" : "columns-1 gap-4 space-y-4 sm:columns-2 lg:columns-3"}>
+        {visibleImages.map((image, index) => (
           <button
             key={`${image.src}-${index}`}
             type="button"
@@ -58,18 +106,18 @@ export function OlympicsImageGallery({
             <div
               className={cn(
                 "relative w-full overflow-hidden",
-                getThumbnailRatio(image.orientation, index),
+                paginated ? "aspect-[4/3]" : getThumbnailRatio(image.orientation, index),
               )}
             >
               <Image
                 src={image.src}
                 alt={image.caption ?? `${title} image ${index + 1}`}
                 fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                sizes={paginated ? "(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw" : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"}
                 className="object-cover"
-                priority={index === 0}
+                priority={!paginated && index === 0}
               />
-                <div className="absolute inset-0 bg-black/40" />
+              <div className={paginated ? "absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/80 to-transparent" : "absolute inset-0 bg-black/40"} />
               <div className="absolute inset-x-3 bottom-3">
                 <p className="line-clamp-2 text-sm font-semibold leading-snug text-white">
                   {image.caption ?? `Image ${index + 1}`}
@@ -79,6 +127,21 @@ export function OlympicsImageGallery({
           </button>
         ))}
       </div>
+
+      {remainingCount > 0 && (
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <p aria-live="polite" className="text-sm text-muted-foreground">
+            Showing {visibleImages.length} of {images.length} photos
+          </p>
+          <button
+            type="button"
+            className="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-muted"
+            onClick={() => setVisibleCount((count) => count + PHOTO_BATCH_SIZE)}
+          >
+            Show {Math.min(PHOTO_BATCH_SIZE, remainingCount)} more
+          </button>
+        </div>
+      )}
 
       {activeImage && activeIndex !== null ? (
         <div
@@ -123,6 +186,16 @@ export function OlympicsImageGallery({
               <p className="text-sm font-semibold text-white/95 sm:text-base">
                 {activeImage.caption ?? `Image ${activeIndex + 1}`}
               </p>
+              {showDirectLink && (
+                <a
+                  href={activeImage.src}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-block text-sm underline underline-offset-4"
+                >
+                  Open direct image
+                </a>
+              )}
               {hasMultipleImages ? (
                 <p className="mt-1 text-xs font-medium uppercase tracking-[0.2em] text-white/45">
                   {activeIndex + 1} / {images.length}
