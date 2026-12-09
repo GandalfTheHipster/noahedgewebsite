@@ -33,6 +33,38 @@ portraitHistory: [
 ],
 ```
 
+### Use a Google Drive photo on the site
+
+1. In Drive, open **Share** and set **General access** to **Anyone with the
+   link** with the **Viewer** role. Only do this for photos intended for public
+   viewing.
+2. Copy the file ID from the share URL. In
+   `https://drive.google.com/file/d/FILE_ID/view?usp=sharing`, it is the part
+   between `/d/` and `/view`.
+3. Paste that ID into `https://lh3.googleusercontent.com/d/FILE_ID`. Open the
+   resulting URL in a private browser window. It should show the image itself
+   without a sign-in prompt, Drive viewer, or download.
+4. Use the direct URL as the image source. For the 2026 Olympics photo, set
+   `imageOfTheDay` in `lib/data/olympics/olympics-2026.ts`.
+5. For images rendered with Next.js `<Image>`, add an entry to
+   `images.remotePatterns` in `next.config.ts`. Use the exact path for the
+   photo and replace `FILE_ID` with its real ID.
+
+   ```ts
+   {
+     protocol: "https",
+     hostname: "lh3.googleusercontent.com",
+     pathname: "/d/FILE_ID",
+     search: "",
+   },
+   ```
+
+   Restart the dev server if needed, then check the photo on the page.
+
+The `lh3.googleusercontent.com` URL format is unofficial, so verify each link
+before publishing. If it stops loading, check the file's sharing settings or
+serve a copy from the site's `public/` folder.
+
 To restore authentication, set `supabaseEnabled` to `true` in
 `lib/supabase/env.ts` and restore the authentication control in
 `components/site-nav.tsx`. The existing integration and dependencies are retained.

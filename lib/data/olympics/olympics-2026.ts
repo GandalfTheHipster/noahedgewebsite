@@ -5,7 +5,7 @@ export const OLYMPICS_2026_DATA: OlympicPageData = {
   date: "2026",
   startDate: "November 20th – 23rd 2026",
   location: "Mundaring",
-  imageOfTheDay: "https://i.postimg.cc/DySHpqn9/IMG-3906.jpg",
+  imageOfTheDay: "https://lh3.googleusercontent.com/d/1OEYwPH1vBDwv1gldUTl4-1Q0uJc0Lm-G",
   // Add image links for the Images page here.
   images: [
     // {
