@@ -185,6 +185,7 @@ export const OLYMPICS_2026_DATA: OlympicPageData = {
       name: "Beer Pong",
       emoji: "🏓",
       status: "completed",
+      winner: "South Africa",
       gold: ["Noah Edge", "Cruz Deabreu"],
       silver: ["Noah Edge", "Eric Yao"],
       bronze: ["Jayden Chang", "Raven Frederickson"],

@@ -1,6 +1,7 @@
+import { TrophyAnimation } from "@/components/sports-animations"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowUpRight, Medal, Trophy } from "lucide-react"
+import { ArrowUpRight, Medal, Award, Trophy } from "lucide-react"
 
 import {
   BapeHero,
@@ -67,13 +68,26 @@ const statsLinks = [
     accent: "border-orange-400/25",
     iconColor: "text-orange-200",
   },
+  {
+    href: "/bape/olympics/stats/event-winners",
+    title: "Event winners",
+    image: "https://lh3.googleusercontent.com/d/15biRjQkWSz1MQAr5-hV9mwrgvbD_-DL5",
+    imagePosition: "center 55%",
+    icon: Award,
+    accent: "border-violet-400/25",
+    iconColor: "text-violet-200",
+  },
 ]
 
 export default function OlympicsHubPage() {
   return (
     <BapePageShell>
       <div className="flex flex-col gap-6 sm:gap-8">
-        <BapeHero title="Bape Olympics" variant="wordmark" />
+        <BapeHero
+          title="Bape Olympics"
+          variant="wordmark"
+          titleAdornment={<TrophyAnimation autoplay />}
+        />
 
         <section className="py-2 sm:py-4">
           <div className="max-w-3xl">
@@ -101,8 +115,8 @@ export default function OlympicsHubPage() {
 
         <section className="flex flex-col gap-5">
           <BapeSectionHeader title="Stats" />
-          <div className="grid gap-4 sm:grid-cols-2">
-            {statsLinks.map(({ href, title, image, icon: Icon, accent, iconColor }) => (
+          <div className="grid gap-4 sm:grid-cols-3">
+            {statsLinks.map(({ href, title, image, imagePosition, icon: Icon, accent, iconColor }) => (
               <Link
                 key={href}
                 href={href}
@@ -113,7 +127,8 @@ export default function OlympicsHubPage() {
                     src={image}
                     alt=""
                     fill
-                    sizes="(max-width: 639px) 100vw, (max-width: 1024px) 50vw, 460px"
+                    sizes="(max-width: 639px) 100vw, (max-width: 1024px) 33vw, 460px"
+                    style={{ objectPosition: imagePosition }}
                     className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-black/65 transition-colors group-hover:bg-black/55" />

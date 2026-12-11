@@ -1,4 +1,6 @@
+import { CupAnimation, TrophyAnimation } from "./sports-animations";
 import Link from "next/link";
+import styles from "./site-nav.module.css";
 
 const navItems = [
   { href: "/", label: "Home" },
@@ -28,9 +30,11 @@ export function SiteNav({ compactContent = false }: { compactContent?: boolean }
               <Link
                 key={item.href}
                 href={item.href}
-                className="rounded-sm py-2 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className={`relative rounded-sm py-2 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${item.href === "/bape/beerpong" ? styles.beerPong : ""}`}
               >
                 {item.label}
+                {item.href === "/bape/beerpong" && <CupAnimation />}
+                {item.href === "/bape/olympics" && <TrophyAnimation />}
               </Link>
             ))}
           </nav>

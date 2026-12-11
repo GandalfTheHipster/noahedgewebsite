@@ -16,6 +16,7 @@ export function BapePageShell({ children }: { children: ReactNode }) {
 export function BapeHero({
   eyebrow,
   title,
+  titleAdornment,
   description,
   children,
   className,
@@ -23,6 +24,7 @@ export function BapeHero({
 }: {
   eyebrow?: string
   title: string
+  titleAdornment?: ReactNode
   description?: string
   children?: ReactNode
   className?: string
@@ -77,7 +79,12 @@ export function BapeHero({
               isWordmark && "text-3xl leading-tight sm:text-4xl lg:text-5xl",
             )}
           >
-            {title}
+            {titleAdornment ? (
+              <span className="inline-flex max-w-full items-center gap-2 sm:gap-4">
+                <span>{title}</span>
+                <span className="flex shrink-0 items-center">{titleAdornment}</span>
+              </span>
+            ) : title}
           </h1>
           {!isWordmark && description ? (
             <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">

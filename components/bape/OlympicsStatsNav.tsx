@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 const items = [
   { href: "/bape/olympics/stats", label: "Medals" },
   { href: "/bape/olympics/stats/titles", label: "Titles" },
+  { href: "/bape/olympics/stats/event-winners", label: "Event winners" },
 ]
 
 export function OlympicsStatsNav() {
