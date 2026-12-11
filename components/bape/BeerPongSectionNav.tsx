@@ -7,25 +7,27 @@ import { cn } from "@/lib/utils"
 
 const items = [
   { href: "/bape/beerpong/2026-2027", label: "Home" },
-  { href: "/bape/beerpong/champions", label: "Champions" },
-  { href: "/bape/beerpong/2025-2026", label: "2025–2026" },
+  { href: "/bape/beerpong/teams", label: "Teams" },
+  { href: "/bape/beerpong/history", label: "History" },
 ]
 
 export function BeerPongSectionNav() {
   const pathname = usePathname()
 
   return (
-    <nav className="mx-auto flex w-fit max-w-full flex-wrap justify-center gap-2 rounded-[1.5rem] border bg-card p-2 shadow-sm sm:mx-0 sm:w-full sm:justify-start">
+    <nav aria-label="Beer Pong League" className="col-span-full flex flex-wrap items-center gap-1 sm:col-span-1 sm:col-start-1 sm:row-start-2">
       {items.map((item) => {
-        const isActive = pathname === item.href
+        const isCurrentPage = pathname === item.href
+        const isActive = isCurrentPage || pathname.startsWith(`${item.href}/`) || (item.label === "History" && /\/beerpong\/\d{4}-\d{4}$/.test(pathname) && pathname !== items[0].href)
 
         return (
           <Link
             key={item.href}
             href={item.href}
             scroll={false}
+            aria-current={isCurrentPage ? "page" : undefined}
             className={cn(
-              "rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground",
+              "inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm sm:min-h-0 font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground",
               isActive && "bg-muted text-foreground hover:bg-muted hover:text-foreground",
             )}
           >

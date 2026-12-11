@@ -1,153 +1,164 @@
 import Image from "next/image"
-import { Medal, Trophy } from "lucide-react"
+import Link from "next/link"
 
 import {
   BapePageShell,
-  BapePanel,
   BapeSectionHeader,
 } from "@/components/bape/BapePageChrome"
-import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
+import { BEERPONG_CHAMPION_BANNER_CLASS, BEERPONG_LEAGUE_LOGO, BeerPongChampionBannerContent } from "@/components/bape/BeerPongPageHeader"
 import { BeerPongPlayoffBracket } from "@/components/bape/BeerPongPlayoffBracket"
-import { BeerPongSectionNav } from "@/components/bape/BeerPongSectionNav"
 import { BeerPongLeagueTable } from "@/components/bape/BeerPongLeagueTable"
 import { BeerPongSeasonResults } from "@/components/bape/BeerPongSeasonResults"
+import { OlympicsImageGallery } from "@/components/bape/OlympicsImageGallery"
+import { EntityTrigger } from "@/components/entity/EntityTrigger"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { BAPE_PROFILES, getBapeProfileAvatar } from "@/lib/data/BapeProfiles"
+import { BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
 import { BEERPONG_COMPLETED_FIXTURES } from "@/lib/data/beerpong/BeerPongFixture"
-import {
-  BEERPONG_2025_26_ARCHIVE,
-} from "@/lib/data/beerpong/playoffs"
+import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
 
-export default function BeerPongPlayoffsPage() {
-  const { champion, minorPremiers } = BEERPONG_2025_26_ARCHIVE
+export default function BeerPongSeasonArchivePage() {
+  const { images, photo, season } = BEERPONG_2025_26_ARCHIVE
+
+  const standingsSection = (
+    <section className="space-y-4">
+      <BapeSectionHeader title="Regular-season standings" />
+      <div className="min-w-0 xl:rounded-[1.5rem] xl:border xl:bg-card xl:p-5 xl:shadow-sm">
+        <BeerPongLeagueTable />
+      </div>
+    </section>
+  )
+
+  const playoffsSection = (
+    <section className="space-y-4">
+      <BapeSectionHeader title="Playoffs" />
+      <BeerPongPlayoffBracket />
+    </section>
+  )
+
+  const teamsSection = (
+    <section className="space-y-4">
+      <BapeSectionHeader title="Teams and players" />
+      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {BEERPONG_TEAMS.map((team) => {
+          const players = Object.values(BAPE_PROFILES).filter((player) => team.players.includes(player.bapeID))
+
+          return (
+            <li key={team.code} className="min-w-0 overflow-hidden rounded-2xl border border-border/80 bg-card">
+              <h3
+                className="border-b border-border/60 px-3 py-2.5 sm:px-4"
+                style={{ backgroundColor: `color-mix(in srgb, ${team.color} 10%, transparent)` }}
+              >
+                <Link
+                  href={`/bape/beerpong/teams/${team.code.toLowerCase()}`}
+                  className="flex items-center gap-2.5 text-base font-semibold hover:underline"
+                >
+                  <Image src={team.logo} alt="" width={32} height={32} className="size-9 shrink-0 object-contain" />
+                  {team.name}
+                </Link>
+              </h3>
+              <ul className={`grid gap-2 px-3 py-2 sm:px-4 ${players.length > 1 ? "grid-cols-2" : ""}`}>
+                {players.map((player) => (
+                  <li key={player.bapeID} className="min-w-0">
+                    <EntityTrigger
+                      type="person"
+                      id={String(player.bapeID)}
+                      className="group flex min-h-14 w-full items-center gap-2 rounded-lg px-1 py-1 text-left hover:bg-muted/40"
+                    >
+                      <Image
+                        src={getBapeProfileAvatar(player)}
+                        alt=""
+                        width={48}
+                        height={48}
+                        className="size-10 shrink-0 rounded-xl object-cover sm:size-12"
+                        style={{ backgroundColor: `color-mix(in srgb, ${team.color} 16%, transparent)` }}
+                      />
+                      <span className="text-[13px] font-medium leading-snug group-hover:underline">
+                        {player.firstName} {player.lastName}
+                      </span>
+                    </EntityTrigger>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
 
   return (
     <BapePageShell>
-      <div className="flex flex-col gap-8">
-        <BeerPongPageHeader title="Beer Pong · 2025–2026" />
-
-        <BeerPongSectionNav />
-        <nav aria-label="Season sections" className="flex flex-wrap gap-4 text-sm font-medium text-muted-foreground">
-          <a href="#playoffs" className="hover:text-foreground hover:underline">Playoffs</a>
-          <a href="#standings" className="hover:text-foreground hover:underline">Standings</a>
-          <a href="#results" className="hover:text-foreground hover:underline">Results</a>
-        </nav>
-
-        <section className="relative overflow-hidden rounded-[1.75rem] border bg-card text-foreground shadow-sm">
-          <div className="absolute -right-16 -top-16 size-64 rounded-full border border-foreground/10" />
-          <div className="absolute -bottom-32 right-1/4 size-64 rounded-full border border-foreground/10" />
-          <div className="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-center lg:p-10">
-            <div className="max-w-2xl">
-              <div className="flex w-fit items-center gap-2 rounded-full border border-foreground/20 bg-muted/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-foreground/85">
-                <Trophy className="size-3.5" aria-hidden="true" />
-                2025–26 season honours
-              </div>
-              <h2 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">
-                Taplin BPC are 2026 champions.
-              </h2>
-              <p className="mt-4 max-w-xl text-sm leading-6 text-foreground/70 sm:text-base">
-                Taplin BPC&apos;s 1–0 Grand Final win over Kobe Beer Pong delivered
-                the playoff championship. Dempsey BPC finished the league
-                season first to claim the minor premiership.
-              </p>
+      <div className="flex flex-col gap-5 sm:gap-8">
+        <section className="overflow-hidden rounded-[1.5rem] border border-border/70 bg-card shadow-sm">
+          <div className="relative isolate grid min-h-44 place-items-center overflow-hidden bg-muted/30 sm:min-h-52">
+            <Image
+              src={photo}
+              alt=""
+              fill
+              priority
+              sizes="(max-width: 1280px) 100vw, 1240px"
+              className="-z-20 scale-105 object-cover object-[center_35%] opacity-65 blur-[2px]"
+            />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-br from-background/65 to-background/20" />
+            <Image
+              src={BEERPONG_LEAGUE_LOGO}
+              alt="Bape Beer Pong League logo"
+              width={280}
+              height={280}
+              className="size-28 object-contain drop-shadow-lg sm:size-36"
+            />
+          </div>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4 sm:gap-6 sm:p-6">
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">Bape Beer Pong League</p>
+              <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-5xl">
+                {season.replace("–", "/")} Season
+              </h1>
             </div>
-
-            <div className="grid gap-3">
-              <HonourCard
-                icon={<Trophy className="size-4" aria-hidden="true" />}
-                label="Champions"
-                team={champion}
-                detail="Grand Final winner"
-                priority
-                champion
-              />
-              <HonourCard
-                icon={<Medal className="size-4" aria-hidden="true" />}
-                label="Minor premiers"
-                team={minorPremiers}
-                detail={`League leaders · ${minorPremiers.pts} pts`}
-              />
+            <div className="w-[clamp(5rem,28vw,8.5rem)] border-l border-border pl-2 sm:pl-6">
+              <div className={BEERPONG_CHAMPION_BANNER_CLASS}>
+                <BeerPongChampionBannerContent showSeason={false} />
+              </div>
             </div>
           </div>
         </section>
 
-        <section id="playoffs" className="flex scroll-mt-6 flex-col gap-5">
-          <BapeSectionHeader
-            eyebrow="2025–26 season archive"
-            title="Playoffs"
-            description="Five knockout ties distilled into one champion. Winning teams are highlighted, with every official scoreline and player recorded below."
-          />
-          <BeerPongPlayoffBracket />
-        </section>
+        <Tabs defaultValue="overview" className="gap-5">
+          <div className="overflow-x-auto border-b border-border">
+            <TabsList variant="line" aria-label="Season archive" className="h-11 w-full justify-start sm:w-fit">
+              <TabsTrigger value="overview" className="px-2 sm:px-5">Overview</TabsTrigger>
+              <TabsTrigger value="playoffs" className="px-2 sm:px-5">Playoffs</TabsTrigger>
+              <TabsTrigger value="results" className="px-2 sm:px-5">Results</TabsTrigger>
+              <TabsTrigger value="images" className="px-2 sm:px-5">Images</TabsTrigger>
+            </TabsList>
+          </div>
 
-        <section id="standings" className="flex scroll-mt-6 flex-col gap-5">
-          <BapeSectionHeader title="Regular-season standings" />
-          <BapePanel className="overflow-hidden p-3 sm:p-4">
-            <BeerPongLeagueTable />
-          </BapePanel>
-        </section>
+          <TabsContent value="overview" className="min-w-0 space-y-8">
+            {teamsSection}
+            {playoffsSection}
+            {standingsSection}
+          </TabsContent>
 
-        <section id="results" className="flex scroll-mt-6 flex-col gap-5">
-          <BapeSectionHeader title="Regular-season results" />
-          <BeerPongSeasonResults fixtures={BEERPONG_COMPLETED_FIXTURES} />
-        </section>
+          <TabsContent value="playoffs" className="min-w-0">
+            {playoffsSection}
+          </TabsContent>
 
+          <TabsContent value="results" className="min-w-0 space-y-5">
+            <BapeSectionHeader title="Regular-season results" />
+            <BeerPongSeasonResults fixtures={BEERPONG_COMPLETED_FIXTURES} />
+          </TabsContent>
+
+          <TabsContent value="images" className="min-w-0 space-y-5">
+            <BapeSectionHeader title="Season photos" />
+            <OlympicsImageGallery
+              title="2025/2026 Beer Pong League"
+              images={images}
+              showDirectLink
+            />
+          </TabsContent>
+        </Tabs>
       </div>
     </BapePageShell>
-  )
-}
-
-function HonourCard({
-  icon,
-  label,
-  team,
-  detail,
-  priority = false,
-  champion = false,
-}: {
-  icon: React.ReactNode
-  label: string
-  team: (typeof BEERPONG_2025_26_ARCHIVE.champion)
-  detail: string
-  priority?: boolean
-  champion?: boolean
-}) {
-  return (
-    <div
-      className={
-        champion
-          ? "flex items-center gap-3 rounded-2xl border border-[#9b7a35]/55 bg-[#9b7a35]/20 p-3.5 text-foreground shadow-sm"
-          : "flex items-center gap-3 rounded-2xl border border-foreground/15 bg-muted/10 p-3.5 backdrop-blur-sm"
-      }
-    >
-      <Image
-        src={team.logo}
-        alt={team.name}
-        width={52}
-        height={52}
-        priority={priority}
-        className="size-12 shrink-0 object-contain"
-      />
-      <div className="min-w-0">
-        <p
-          className={
-            champion
-              ? "flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground/65"
-              : "flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground/65"
-          }
-        >
-          {icon}
-          {label}
-        </p>
-        <p className="mt-1 truncate text-base font-semibold">{team.name}</p>
-        <p
-          className={
-            champion
-              ? "mt-0.5 truncate text-xs text-foreground/65"
-              : "mt-0.5 truncate text-xs text-foreground/65"
-          }
-        >
-          {detail}
-        </p>
-      </div>
-    </div>
   )
 }

@@ -1,44 +1,22 @@
-import { Sparkles } from "lucide-react"
+import Link from "next/link"
+
 import { BapePageShell, BapePanel } from "@/components/bape/BapePageChrome"
 import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
-import { BeerPongSectionNav } from "@/components/bape/BeerPongSectionNav"
-import { TeamProfileButton } from "@/components/entity/TeamProfileButton"
-import { BEERPONG_2026_27_CLUBS } from "@/lib/data/beerpong/playoffs"
+
+import { buttonVariants } from "@/components/ui/button"
 
 export default function BeerPong2026SeasonPage() {
   return (
     <BapePageShell>
-      <div className="flex flex-col gap-8">
-        <BeerPongPageHeader title="Bape Beer Pong League" />
-        <BeerPongSectionNav />
-        <BapePanel className="overflow-hidden">
-          <div>
-            <div className="p-5 sm:p-7">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                <Sparkles className="size-4" aria-hidden="true" />
-                2026–2027 season
-              </div>
-              <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-                Pre-season
-              </h2>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-                Six returning clubs. Taplin BPC enter as defending champions.
-              </p>
-
-              <div className="mt-6 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                {BEERPONG_2026_27_CLUBS.map((team) => (
-                  <TeamProfileButton
-                    key={team.code}
-                    code={team.code}
-                    labelMode="full"
-                    showMeta={false}
-                    className="w-full"
-                  />
-                ))}
-              </div>
-            </div>
-
-          </div>
+      <div className="flex flex-col gap-4 sm:gap-8">
+        <BeerPongPageHeader />
+        <BapePanel className="flex flex-col items-center gap-4 px-4 py-8 sm:px-5 sm:py-16">
+          <p className="text-center font-semibold sm:text-lg">
+            2027 Season Information Coming Soon
+          </p>
+          <Link href="/bape/beerpong/history" className={buttonVariants({ variant: "outline" })}>
+            View history
+          </Link>
         </BapePanel>
       </div>
     </BapePageShell>

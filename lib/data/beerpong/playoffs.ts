@@ -89,8 +89,40 @@ if (!champion || !minorPremiers) {
   throw new Error("Champion and minor premiers must be included in the Beer Pong team list.")
 }
 
+const seasonPhotoIds = [
+  "15eCyCvBBRCwGeFx15itpQ7heDVriBys1",
+  "1EEOPnrjTnfgEW8tqxl-Qfmb_Ttvj-1xN",
+  "17VQBi4LcwAMUzEL6FeYn77SFBOtbJy5i",
+  "1-POl_n-YZdstnaKsmTQUkTSeXqaIniL7",
+  "1gDRc-zyj1suuZKnRc6W7_e24M9zryMW2",
+  "1GzV9szhm7QwTSBIDAKwKYPO9xWz12nUn",
+  "1g_VGFPkqXLXr91tThjJlknV40oxJvRxT",
+  "1SIRVa20i_Lwx-_u37mv5hqOKcj0DOn2T",
+  "1eBy4I5-YYMwoqWz8i5AD5duMuJ70oKZn",
+  "10tr7j3bNagHXjrEY_nVoJrq9T0cxe8Li",
+  "11OiFi6QWc_jgreD48RNasH_sLO0PFBq4",
+  "1R8g-cBq5gOABg6edbDVh1h7GlriA-_9c",
+  "1VL-WPxZuRhK80Ng7S-pXql9Wc3beKduw",
+  "1rxVYOiAFKbfZa2h_99hIyxGTR5rZ-S_S",
+  "1cLQ8-yiJGTBLfPsbS6s9PoUdeBtRdrUm",
+  "1hpX9LpfezJU7I_jAAMdmth48fOHggV1V",
+  "1Q_27aQ7aL4zbijEJ42mPG18q8bvN9ljq",
+  "1x7gsWl4H_0esoAjVIFknwR71SfFvAvY0",
+  "1oDd_tdUOty3aDep2Dy4uSlq1N6m_AFeM",
+  "1dhCy3kdDUOh1TQrV3thm475oWnHEOOVH",
+  "1-Gu39PLomVQG_rgTMTPpZdbyN3mslEVO",
+  "1765trKG-OgLzDtPX2kjrd5a2eJB06giB",
+  "1cmOFpN6hnLEZUt1XxsiZ5msGacuQsCWK",
+  "1tvzq_uSwC_WgRpTHL69FUhzaqMYHOfg2",
+  "1Jz8jz3mLU9DzcffARGNmwxsJojgnkZyK",
+  "1Hs5hOsNylztb7PI9kDrGSk_3RSGtWSHk",
+  "1wbNnWBpPM6irSM8ios1hqKaW2m6gmAZL",
+]
+
 export const BEERPONG_2025_26_ARCHIVE = {
   season: "2025–2026",
+  images: seasonPhotoIds.map((id) => ({ src: `https://lh3.googleusercontent.com/d/${id}` })),
+  photo: "https://lh3.googleusercontent.com/d/1dhCy3kdDUOh1TQrV3thm475oWnHEOOVH",
   champion,
   minorPremiers,
   runnerUpCode: "KOB",

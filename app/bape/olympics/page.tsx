@@ -86,7 +86,7 @@ export default function OlympicsHubPage() {
         <BapeHero
           title="Bape Olympics"
           variant="wordmark"
-          titleAdornment={<TrophyAnimation autoplay />}
+          titleAdornment={<TrophyAnimation besideTitle />}
         />
 
         <section className="py-2 sm:py-4">
