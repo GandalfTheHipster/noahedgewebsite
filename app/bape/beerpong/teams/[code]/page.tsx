@@ -79,6 +79,7 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
     { label: "Championships", value: championships },
     { label: "Grand Final appearances", value: grandFinals.length },
     { label: "All-time record", value: formatRecord(allTimeRecord) },
+    { label: "Established", value: team.establishedYear },
   ]
 
   return (
@@ -102,9 +103,9 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
               </ul>
             </div>
           </section>
-          <dl className="grid grid-cols-3 divide-x border-t bg-muted/30 text-center">
+          <dl className="grid grid-cols-2 bg-muted/30 text-center sm:grid-cols-4">
             {stats.map(({ label, value }) => (
-              <div key={label} className="flex flex-col items-center gap-1 px-2 py-4 sm:py-5">
+              <div key={label} className="flex flex-col items-center gap-1 border-t px-2 py-4 odd:border-r sm:border-r sm:py-5 sm:last:border-r-0">
                 <dt className="order-2 text-xs font-medium text-muted-foreground sm:text-sm">{label}</dt>
                 <dd className="text-2xl font-bold tabular-nums tracking-tight sm:text-4xl">{value}</dd>
               </div>

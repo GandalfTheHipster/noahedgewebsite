@@ -4,6 +4,7 @@ export type LeagueTeam = {
   code: string // use this in fixtures data
   logo: string
   color: string
+  establishedYear: number
   mp: number
   pts: number
   w: number
@@ -20,6 +21,7 @@ export const BEERPONG_TEAMS: LeagueTeam[] = [
     name: "Dempsey BPC",
     shortName: "Dempsey",
     code: "DEM",
+    establishedYear: 2024,
     color: "#8b9099",
     logo: "https://lh3.googleusercontent.com/d/1CFmA--TW0xZQdecCaRmjnpghBIg06N9o",
     mp: 10,
@@ -33,6 +35,7 @@ export const BEERPONG_TEAMS: LeagueTeam[] = [
     name: "Taplin BPC",
     shortName: "Taplin",
     code: "TAP",
+    establishedYear: 2024,
     color: "#a84282",
     logo: TAPLIN_BPC_LOGO,
     mp: 10,
@@ -46,6 +49,7 @@ export const BEERPONG_TEAMS: LeagueTeam[] = [
     name: "Hart Beer Pong Club",
     shortName: "Hart",
     code: "HAR",
+    establishedYear: 2024,
     color: "#36a89a",
     logo: "https://lh3.googleusercontent.com/d/18DItj8M1yzyw2shKnA5iHJ5GwPwxuNin",
     mp: 10,
@@ -59,6 +63,7 @@ export const BEERPONG_TEAMS: LeagueTeam[] = [
     name: "Turnbull City",
     shortName: "Turnbull",
     code: "TUR",
+    establishedYear: 2024,
     color: "#427bc3",
     logo: "https://lh3.googleusercontent.com/d/1SYa0kzpB8ztIFvXJcw8t5EFSN1nOdIKI",
     mp: 10,
@@ -72,6 +77,7 @@ export const BEERPONG_TEAMS: LeagueTeam[] = [
     name: "Kobe Beer Pong",
     shortName: "Kobe",
     code: "KOB",
+    establishedYear: 2024,
     color: "#8762c3",
     logo: "https://lh3.googleusercontent.com/d/1Jt3JzLqgaMnRFUEUDOphm2HK5XTJ4oIX",
     mp: 10,
@@ -85,6 +91,7 @@ export const BEERPONG_TEAMS: LeagueTeam[] = [
     name: "Pong Club Kvrgic",
     shortName: "Kvrgic",
     code: "PCK",
+    establishedYear: 2024,
     color: "#cf971d",
     logo: "https://lh3.googleusercontent.com/d/1yGQYjplk7i5gcWZyIEMLPSjiEKmpfEqz",
     mp: 10,

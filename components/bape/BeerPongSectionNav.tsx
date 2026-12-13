@@ -9,13 +9,14 @@ const items = [
   { href: "/bape/beerpong/2026-2027", label: "Home" },
   { href: "/bape/beerpong/teams", label: "Teams" },
   { href: "/bape/beerpong/history", label: "History" },
+  { href: "/bape/beerpong/rules", label: "Rules" },
 ]
 
 export function BeerPongSectionNav() {
   const pathname = usePathname()
 
   return (
-    <nav aria-label="Beer Pong League" className="col-span-full flex flex-wrap items-center gap-1 sm:col-span-1 sm:col-start-1 sm:row-start-2">
+    <nav aria-label="Beer Pong League" className="col-span-full flex flex-wrap items-center gap-1 sm:col-span-2 sm:col-start-1 sm:row-start-2">
       {items.map((item) => {
         const isCurrentPage = pathname === item.href
         const isActive = isCurrentPage || pathname.startsWith(`${item.href}/`) || (item.label === "History" && /\/beerpong\/\d{4}-\d{4}$/.test(pathname) && pathname !== items[0].href)

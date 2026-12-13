@@ -5,7 +5,7 @@ import {
   BapePageShell,
   BapeSectionHeader,
 } from "@/components/bape/BapePageChrome"
-import { BEERPONG_CHAMPION_BANNER_CLASS, BeerPongChampionBannerContent } from "@/components/bape/BeerPongPageHeader"
+import { BEERPONG_CHAMPION_BANNER_CLASS, BeerPongChampionBannerContent, BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
 import { BeerPongPlayoffBracket } from "@/components/bape/BeerPongPlayoffBracket"
 import { BeerPongLeagueTable } from "@/components/bape/BeerPongLeagueTable"
 import { BeerPongSeasonResults } from "@/components/bape/BeerPongSeasonResults"
@@ -90,31 +90,34 @@ export default function BeerPongSeasonArchivePage() {
   return (
     <BapePageShell>
       <div className="flex flex-col gap-5 sm:gap-8">
+        <BeerPongPageHeader mobileOnly />
         <section className="overflow-hidden rounded-[1.5rem] border border-border/70 bg-card shadow-sm">
-          <div className="relative isolate grid min-h-44 place-items-center overflow-hidden bg-muted/30 sm:min-h-52">
+          <div className="relative isolate grid min-h-28 place-items-center overflow-hidden bg-muted/30 sm:min-h-52">
             <Image
               src={photo}
               alt=""
               fill
               priority
               sizes="(max-width: 1280px) 100vw, 1240px"
-              className="-z-20 scale-105 object-cover object-[center_35%] opacity-65 blur-[2px]"
+              className="-z-20 object-cover object-[center_35%] sm:scale-105 sm:opacity-65 sm:blur-[2px]"
             />
             <div className="absolute inset-0 -z-10 bg-gradient-to-br from-background/65 to-background/20" />
-            <Image
-              src={BEERPONG_LEAGUE_LOGO}
-              alt="Bape Beer Pong League logo"
-              width={280}
-              height={280}
-              className="size-28 object-contain drop-shadow-lg sm:size-36"
-            />
           </div>
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4 sm:gap-6 sm:p-6">
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">Bape Beer Pong League</p>
-              <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-5xl">
-                {season.replace("–", "/")} Season
-              </h1>
+            <div className="flex items-center gap-3">
+              <Image
+                src={BEERPONG_LEAGUE_LOGO}
+                alt=""
+                width={72}
+                height={72}
+                className="hidden size-[4.5rem] shrink-0 object-contain sm:block"
+              />
+              <div className="min-w-0">
+                <p className="hidden text-sm font-medium text-muted-foreground sm:block">Bape Beer Pong League</p>
+                <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-5xl">
+                  {season.replace("–", "/")} Season
+                </h1>
+              </div>
             </div>
             <div className="w-[clamp(5rem,28vw,8.5rem)] border-l border-border pl-2 sm:pl-6">
               <div className={BEERPONG_CHAMPION_BANNER_CLASS}>
