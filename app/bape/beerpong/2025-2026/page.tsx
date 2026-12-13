@@ -5,7 +5,7 @@ import {
   BapePageShell,
   BapeSectionHeader,
 } from "@/components/bape/BapePageChrome"
-import { BEERPONG_CHAMPION_BANNER_CLASS, BEERPONG_LEAGUE_LOGO, BeerPongChampionBannerContent } from "@/components/bape/BeerPongPageHeader"
+import { BEERPONG_CHAMPION_BANNER_CLASS, BeerPongChampionBannerContent } from "@/components/bape/BeerPongPageHeader"
 import { BeerPongPlayoffBracket } from "@/components/bape/BeerPongPlayoffBracket"
 import { BeerPongLeagueTable } from "@/components/bape/BeerPongLeagueTable"
 import { BeerPongSeasonResults } from "@/components/bape/BeerPongSeasonResults"
@@ -13,7 +13,7 @@ import { OlympicsImageGallery } from "@/components/bape/OlympicsImageGallery"
 import { EntityTrigger } from "@/components/entity/EntityTrigger"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { BAPE_PROFILES, getBapeProfileAvatar } from "@/lib/data/BapeProfiles"
-import { BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
+import { BEERPONG_LEAGUE_LOGO, BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
 import { BEERPONG_COMPLETED_FIXTURES } from "@/lib/data/beerpong/BeerPongFixture"
 import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
 

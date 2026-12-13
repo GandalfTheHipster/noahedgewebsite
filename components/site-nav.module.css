@@ -398,6 +398,27 @@
   }
 }
 
+@keyframes navBallDrop {
+  0%, 8% { opacity: 0; transform: translateY(-5px); }
+  17% { opacity: 1; transform: translateY(-3px); animation-timing-function: ease-in; }
+  49% { opacity: 1; transform: translateY(15px); }
+  50%, 100% { opacity: 0; transform: translateY(15px); }
+}
+
+@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+  .beerPong > .scene .ball {
+    left: auto;
+    right: 5px;
+    offset-path: none;
+    animation: navBallDrop 2.8s linear infinite;
+  }
+
+  .beerPong > .scene .cup,
+  .beerPong > .scene::after {
+    animation: cup 2.8s ease-in-out infinite;
+  }
+}
+
 @media (max-width: 639px) {
   .trophyScene.titleScene .sparkle:nth-last-of-type(-n + 2) {
     display: none;

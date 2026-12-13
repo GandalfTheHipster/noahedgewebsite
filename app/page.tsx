@@ -5,17 +5,19 @@ import { ArrowUpRight } from "lucide-react"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import { SocialLinks } from "@/components/landing/SocialLinks"
 import { SiteNav } from "@/components/site-nav"
+import { BEERPONG_LEAGUE_LOGO } from "@/lib/data/beerpong/beerpong"
+import { OLYMPICS_2023_KAZAKHSTAN_PHOTO } from "@/lib/data/olympics/olympics-2023"
 
 const projects = [
   {
-    imageSrc: "https://i.postimg.cc/wB8jxcqN/IMG-0666.jpg",
+    imageSrc: OLYMPICS_2023_KAZAKHSTAN_PHOTO,
     title: "Bape Olympics",
     description:
       "Events, medals and questionable athleticism.",
     href: "/bape/olympics",
   },
   {
-    imageSrc: "https://i.postimg.cc/ZR6kb86T/beerponglogo.png",
+    imageSrc: BEERPONG_LEAGUE_LOGO,
     title: "Bape Beer Pong League",
     description:
       "Fixtures, results and standings.",

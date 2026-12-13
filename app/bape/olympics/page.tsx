@@ -9,8 +9,8 @@ import {
   BapeSectionHeader,
 } from "@/components/bape/BapePageChrome"
 import { OlympicsEditionCard } from "@/components/bape/OlympicsEditionCard"
-import { OLYMPICS_2021_DATA } from "@/lib/data/olympics/olympics-2021"
-import { OLYMPICS_2023_DATA } from "@/lib/data/olympics/olympics-2023"
+import { OLYMPICS_2021_CHESS_PHOTO, OLYMPICS_2021_DATA } from "@/lib/data/olympics/olympics-2021"
+import { OLYMPICS_2023_BASKETBALL_PHOTO, OLYMPICS_2023_DATA } from "@/lib/data/olympics/olympics-2023"
 import { OLYMPICS_2026_DATA } from "@/lib/data/olympics/olympics-2026"
 
 const editions = [
@@ -55,7 +55,7 @@ const statsLinks = [
   {
     href: "/bape/olympics/stats",
     title: "Athlete medal table",
-    image: "https://i.postimg.cc/B66pfv3j/bapesports.jpg",
+    image: OLYMPICS_2023_BASKETBALL_PHOTO,
     icon: Medal,
     accent: "border-sky-400/25",
     iconColor: "text-sky-200",
@@ -63,7 +63,7 @@ const statsLinks = [
   {
     href: "/bape/olympics/stats/titles",
     title: "Titles ranking",
-    image: "https://i.postimg.cc/x8JnMmg6/81A7CEEB-C84F-4834-93CD-4A3788ED1FAD-1-105-c.jpg",
+    image: OLYMPICS_2021_CHESS_PHOTO,
     icon: Trophy,
     accent: "border-orange-400/25",
     iconColor: "text-orange-200",

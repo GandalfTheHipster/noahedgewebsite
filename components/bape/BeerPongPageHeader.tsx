@@ -4,22 +4,36 @@ import Image from "next/image"
 
 import { BeerPongSectionNav } from "@/components/bape/BeerPongSectionNav"
 
+import { BEERPONG_LEAGUE_LOGO } from "@/lib/data/beerpong/beerpong"
 import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
-
-export const BEERPONG_LEAGUE_LOGO = "https://i.postimg.cc/ZR6kb86T/beerponglogo.png"
+import { cn } from "@/lib/utils"
 
 export const BEERPONG_CHAMPION_BANNER_CLASS =
   "w-full max-w-28 rounded-b-md border border-t-2 border-[#a68b59]/55 bg-[#f5f0e6] px-1.5 py-1.5 text-center text-stone-900 dark:bg-[#1c1917] dark:text-stone-100 sm:p-2"
 
-export function BeerPongPageHeader() {
+export function BeerPongPageHeader({ isHome = false }: { isHome?: boolean }) {
   return (
-    <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 border-b border-border px-1 pb-2 sm:gap-x-6 sm:gap-y-4 sm:pb-4">
-      <h1 className="flex w-fit max-w-full items-center gap-2 text-[clamp(1.875rem,8.5vw,2.25rem)] font-bold leading-tight tracking-tight sm:text-3xl sm:font-semibold lg:text-4xl">
+    <header className={cn(
+      "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 border-b border-border px-1 pb-2 sm:gap-x-6 sm:gap-y-4 sm:pb-4",
+      isHome && "max-sm:grid-cols-1 max-sm:justify-items-center max-sm:gap-y-3",
+    )}>
+      <h1 className={cn(
+        "flex w-fit max-w-full items-center gap-2 text-[clamp(1.875rem,8.5vw,2.25rem)] font-bold leading-tight tracking-tight sm:text-3xl sm:font-semibold lg:text-4xl",
+        isHome && "max-sm:text-center",
+      )}>
         <span className="min-w-0 text-balance">Bape Beer Pong League</span>
-        <CupAnimation besideTitle />
+        <span className={isHome ? "hidden sm:contents" : "contents"}>
+          <CupAnimation besideTitle />
+        </span>
       </h1>
-      <div className="col-start-2 row-start-1 flex items-center gap-3 sm:row-span-2">
-        <aside aria-label="Past champions" className="w-[clamp(4.5rem,24vw,7rem)] self-start">
+      <div className={cn(
+        "col-start-2 row-start-1 flex items-center gap-3 sm:row-span-2",
+        isHome && "max-sm:col-start-1 max-sm:row-start-2",
+      )}>
+        <aside aria-label="Past champions" className={cn(
+          "w-[clamp(4.5rem,24vw,7rem)] self-start",
+          isHome && "max-sm:hidden",
+        )}>
           <Link
             href="/bape/beerpong/2025-2026"
             className={`block hover:border-[#a68b59] ${BEERPONG_CHAMPION_BANNER_CLASS}`}
@@ -33,7 +47,10 @@ export function BeerPongPageHeader() {
           width={280}
           height={280}
           priority
-          className="hidden size-[4.5rem] object-contain sm:block"
+          className={cn(
+            "size-[4.5rem] object-contain",
+            isHome ? "max-sm:size-[clamp(11rem,52vw,14rem)]" : "hidden sm:block",
+          )}
         />
       </div>
       <BeerPongSectionNav />

@@ -1,26 +1,30 @@
 import type { OlympicPageData } from "@/lib/data/olympics/olympics-template"
 
+const rosterPhoto = "https://lh3.googleusercontent.com/d/1_e2sFrmJP01T7N1RymaHMFQbH1UFHaUE"
+
+export const OLYMPICS_2021_CHESS_PHOTO = "https://lh3.googleusercontent.com/d/15vYgrbW5eEMhr9I9Cj6lFG9DnYexs-kw"
+
 export const OLYMPICS_2021_DATA: OlympicPageData = {
   title: "Bape Olympics 2021",
   date: "2021",
   location: "Rockingham",
-  imageOfTheDay: "https://i.postimg.cc/JhNgyCnb/IMG-2088.jpg",
+  imageOfTheDay: rosterPhoto,
   // Add image links for the Images page here.
   images: [
     {
-      src: "https://i.postimg.cc/JhNgyCnb/IMG-2088.jpg",
+      src: rosterPhoto,
       caption: "The Rosters 2021",
     },
     {
-      src: "https://i.postimg.cc/x8JnMmg6/81A7CEEB-C84F-4834-93CD-4A3788ED1FAD-1-105-c.jpg",
-      caption: "Jack dominates the chess competition",
+      src: OLYMPICS_2021_CHESS_PHOTO,
+      caption: "The 2021 chess competition",
     },
     {
       src: "https://i.postimg.cc/qgHVK5z5/FD22329F-10EA-4BF6-B4BA-5C1A196A87B5-1-105-c.jpg",
       caption: "Aleksa looks scared for his life",
     },
     {
-      src: "https://i.postimg.cc/7ZmPvqCm/79012570-13F8-436B-8BBA-9BA27FD6744C-1-105-c.jpg",
+      src: "https://lh3.googleusercontent.com/d/1lhqGL3nwTI64sR36jnXycOYRj84gxNle",
       caption: "The drinks tallies across the weekend",
     },
   ],
@@ -56,27 +60,28 @@ export const OLYMPICS_2021_DATA: OlympicPageData = {
     Germany: "Noah Edge",
   },
 
+  // Each podium placement counts once for its country, including doubles and team events.
   medalTable: [
     {
       name: "Cote d'Ivoire",
-      gold: 12,
+      gold: 5,
       silver: 2,
-      bronze: 11,
-      pts: 51,
+      bronze: 5,
+      pts: 24,
     },
     {
       name: "Yugoslavia",
-      gold: 10,
-      silver: 8,
-      bronze: 4,
-      pts: 50,
+      gold: 4,
+      silver: 3,
+      bronze: 3,
+      pts: 21,
     },
     {
       name: "Germany",
       gold: 2,
-      silver: 13,
-      bronze: 8,
-      pts: 40,
+      silver: 6,
+      bronze: 3,
+      pts: 21,
     },
   ],
 
@@ -158,8 +163,8 @@ export const OLYMPICS_2021_DATA: OlympicPageData = {
       status: "completed",
       winner: "Cote d'Ivoire",
       gold: ["Jack Coleman"],
-      silver: ["Todd Williams"],
-      bronze: ["Aleksa Kvrgic"],
+      silver: ["Aleksa Kvrgic"],
+      bronze: ["Todd Williams"],
     },
     {
       id: "chess",

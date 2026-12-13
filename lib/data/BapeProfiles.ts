@@ -30,7 +30,7 @@ export type BapeProfile = {
 }
 
 export const DEFAULT_BAPE_PROFILE_AVATAR =
-  "https://i.postimg.cc/rpbnfSZH/hs-generic.png"
+  "https://lh3.googleusercontent.com/d/1zdl4LwJlPhIFl6M65PCc60BJogJPUM4T"
 
 export function getBapeProfileAvatar(
   profile: Pick<BapeProfile, "avatarUrl" | "portraitHistory">,

@@ -1,54 +1,61 @@
 import type { OlympicPageData } from "@/lib/data/olympics/olympics-template"
 
+const teamsPhoto = "https://lh3.googleusercontent.com/d/1FW3jidZiK2yC5sh5KNSmlrG5_7oc472U"
+
+const trophyPhoto = "https://lh3.googleusercontent.com/d/1AStturEnifPoAVoUsXuCtU4i36QGF4W-"
+
+export const OLYMPICS_2023_KAZAKHSTAN_PHOTO = "https://lh3.googleusercontent.com/d/12CvB7IDPNaDQ2lcv4LjTPy7P4hCgqHvN"
+export const OLYMPICS_2023_BASKETBALL_PHOTO = "https://lh3.googleusercontent.com/d/1ArwurKTozGTgHpRQ6Paf81dzWflDY2QC"
+
 export const OLYMPICS_2023_DATA: OlympicPageData = {
   title: "Bape Olympics 2023",
   date: "2023",
   location: "Perth CBD",
-  imageOfTheDay: "https://i.postimg.cc/XqCM53zH/IMG-0994.jpg",
+  imageOfTheDay: trophyPhoto,
   // Add image links for the Images page here.
   images: [
     {
-      src: "https://i.postimg.cc/XqCM53zH/IMG-0994.jpg",
+      src: trophyPhoto,
       caption: "Aleksa and Elvin kiss the trophy.",
     },
     {
-      src: "https://i.postimg.cc/wB8jxcqN/IMG-0666.jpg",
-      caption: "Team Kazakstan.",
+      src: OLYMPICS_2023_KAZAKHSTAN_PHOTO,
+      caption: "Team Kazakhstan.",
     },
     {
-      src: "https://i.postimg.cc/TwkWYBq0/IMG-0518.jpg",
+      src: teamsPhoto,
       caption: "Korea and Kazakhstan heading to their rooms.",
     },
     {
-      src: "https://i.postimg.cc/vTJzNxvy/IMG-0856.jpg",
-      caption: "Brady Swift on the cricket pitch.",
+      src: "https://lh3.googleusercontent.com/d/1NtglG3VB56PQHzbtoyW_Qr24pV53xtmx",
+      caption: "At the crease during the 2023 cricket event.",
     },
     {
-      src: "https://i.postimg.cc/B66pfv3j/bapesports.jpg",
-      caption: "Thomas Dempsey sizes up Elvin Lamprecht in the Basketball Event.",
+      src: OLYMPICS_2023_BASKETBALL_PHOTO,
+      caption: "The 2023 basketball event.",
     },
     {
-      src: "https://i.postimg.cc/DZzBJTz9/IMG-0205.png",
-      caption: "Norway and South Korea face off in the FIFA Singles event with their custom uniforms.",
+      src: "https://lh3.googleusercontent.com/d/160ayWRi49oKg8crjLEyK5tdnO0p6Anpo",
+      caption: "FIFA Singles and Doubles results from the 2023 event archive.",
     },
   ],
   highlights: [
     {
       title: "The Betrayal of Thomas",
       description: "A true machiavellian betrayal of Tom by both Kazakhstan and South Korea saw Norway fall out of the PVP eggs event early despite purchasing a lockbox.",
-      imageSrc: "https://i.postimg.cc/wMHNZrwm/IMG-0618.jpg",
+      imageSrc: "https://lh3.googleusercontent.com/d/1efd9b3psuD8B0k0Gun9wBGEoAQ2Ncrn6",
     },
     {
       title: "Andrew wins FIFA Singles",
       description:
         "An all-time darkhorse victory for Andrew and Norway saw heavy favourites Brady and Cian defeated. Norway took the first night in style.",
-      imageSrc: "https://i.postimg.cc/44bVVJ31/IMG-0591.png",
+      imageSrc: "https://lh3.googleusercontent.com/d/1VeZvyT5Gk_ZM1DK4AHqz1GGREUJmO6dc",
     },
     {
       title: "Jack's Tumultuous Morning",
       description:
         "After exploding his shoe, and a ball being thrown off his head by Brady to win the basketball event, Jack managed to turn around a rough morning for Norway by winning the 200m race.",
-      imageSrc: "https://i.postimg.cc/g0mPwqBm/IMG-0658.png",
+      imageSrc: "https://lh3.googleusercontent.com/d/13Ja8ZROuC5Khe9HyRKTXoVVP6gv_uAfE",
     },
   ],
   description:

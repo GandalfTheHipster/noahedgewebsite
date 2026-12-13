@@ -12,13 +12,16 @@ export type LeagueTeam = {
   players: number[]
 }
 
+export const BEERPONG_LEAGUE_LOGO = "https://lh3.googleusercontent.com/d/1wre_04fUNAqtreLqTUti-vuWVXCf1AW8"
+export const TAPLIN_BPC_LOGO = "https://lh3.googleusercontent.com/d/1vhilEztO4xT9OyD48hKnMTN09w8bsyRo"
+
 export const BEERPONG_TEAMS: LeagueTeam[] = [
   {
     name: "Dempsey BPC",
     shortName: "Dempsey",
     code: "DEM",
     color: "#8b9099",
-    logo: "https://i.postimg.cc/7bvb1tpF/dempsey-bpc.png",
+    logo: "https://lh3.googleusercontent.com/d/1CFmA--TW0xZQdecCaRmjnpghBIg06N9o",
     mp: 10,
     pts: 24,
     w: 8,
@@ -31,7 +34,7 @@ export const BEERPONG_TEAMS: LeagueTeam[] = [
     shortName: "Taplin",
     code: "TAP",
     color: "#a84282",
-    logo: "https://i.postimg.cc/0jS7qSxq/taplin-bpc.png",
+    logo: TAPLIN_BPC_LOGO,
     mp: 10,
     pts: 24,
     w: 8,
@@ -44,7 +47,7 @@ export const BEERPONG_TEAMS: LeagueTeam[] = [
     shortName: "Hart",
     code: "HAR",
     color: "#36a89a",
-    logo: "https://i.postimg.cc/4386vZwj/hart-bpc.png",
+    logo: "https://lh3.googleusercontent.com/d/18DItj8M1yzyw2shKnA5iHJ5GwPwxuNin",
     mp: 10,
     pts: 15,
     w: 5,
@@ -57,7 +60,7 @@ export const BEERPONG_TEAMS: LeagueTeam[] = [
     shortName: "Turnbull",
     code: "TUR",
     color: "#427bc3",
-    logo: "https://i.postimg.cc/rwMxvzPv/turnbull-city-bpc.png",
+    logo: "https://lh3.googleusercontent.com/d/1SYa0kzpB8ztIFvXJcw8t5EFSN1nOdIKI",
     mp: 10,
     pts: 12,
     w: 4,
@@ -70,7 +73,7 @@ export const BEERPONG_TEAMS: LeagueTeam[] = [
     shortName: "Kobe",
     code: "KOB",
     color: "#8762c3",
-    logo: "https://i.postimg.cc/rmKSQbPs/kobe-bpc.png",
+    logo: "https://lh3.googleusercontent.com/d/1Jt3JzLqgaMnRFUEUDOphm2HK5XTJ4oIX",
     mp: 10,
     pts: 9,
     w: 3,
@@ -83,7 +86,7 @@ export const BEERPONG_TEAMS: LeagueTeam[] = [
     shortName: "Kvrgic",
     code: "PCK",
     color: "#cf971d",
-    logo: "https://i.postimg.cc/VvrPxx4h/PCK.png",
+    logo: "https://lh3.googleusercontent.com/d/1yGQYjplk7i5gcWZyIEMLPSjiEKmpfEqz",
     mp: 10,
     pts: 6,
     w: 2,

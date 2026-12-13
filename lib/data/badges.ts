@@ -1,4 +1,5 @@
 import { BAPE_PROFILES } from "@/lib/data/BapeProfiles"
+import { TAPLIN_BPC_LOGO } from "@/lib/data/beerpong/beerpong"
 
 export type BapeBadge = {
   id: string
@@ -18,7 +19,7 @@ export const BAPE_BADGES: BapeBadge[] = [
     id: "beerpong_league_champion_2026",
     name: "2026 Beer Pong League Champion",
     description: "Awarded for winning the 2026 Bape Beer Pong League.",
-    imageUrl: "https://i.postimg.cc/0jS7qSxq/taplin-bpc.png",
+    imageUrl: TAPLIN_BPC_LOGO,
   },
   {
     id: "pistolshrimp",
