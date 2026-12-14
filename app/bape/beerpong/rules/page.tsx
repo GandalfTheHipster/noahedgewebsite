@@ -28,9 +28,9 @@ const rules = [
     ),
   },
   {
-    title: "Trick Shots",
+    title: "Rebounding",
     content: (
-      <p>Trick shots are prohibited except for legal bounce shots. If the ball rebounds to the shooter, the shooter must hand it to the opposing side.</p>
+      <p>If the ball rebounds to the shooter, the shooter must hand it to the opposing side, ending their turn.</p>
     ),
   },
   {

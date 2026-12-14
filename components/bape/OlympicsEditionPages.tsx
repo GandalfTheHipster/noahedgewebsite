@@ -89,7 +89,7 @@ export function OlympicsTeamsPage({ data }: OlympicsEditionPageProps) {
   )
 }
 
-export function OlympicsImagesPage({ data }: OlympicsEditionPageProps) {
+export function OlympicsImagesPage({ data, paginated }: OlympicsEditionPageProps & { paginated?: boolean }) {
   const images = getOlympicImages(data)
   const hasImages = images.length > 0
 
@@ -118,7 +118,7 @@ export function OlympicsImagesPage({ data }: OlympicsEditionPageProps) {
         />
 
         {hasImages ? (
-          <OlympicsImageGallery images={images} title={data.title} />
+          <OlympicsImageGallery images={images} title={data.title} paginated={paginated} />
         ) : (
           <BapePanel className="p-6">
             <p className="text-sm font-medium text-muted-foreground">

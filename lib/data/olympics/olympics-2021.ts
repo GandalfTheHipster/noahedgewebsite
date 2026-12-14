@@ -4,12 +4,60 @@ const rosterPhoto = "https://lh3.googleusercontent.com/d/1_e2sFrmJP01T7N1RymaHMF
 
 export const OLYMPICS_2021_CHESS_PHOTO = "https://lh3.googleusercontent.com/d/15vYgrbW5eEMhr9I9Cj6lFG9DnYexs-kw"
 
+const archivePhotoIds = [
+  "1t5RepqBFsSI-ehruz1PxGFIsJn2vUnf1",
+  "1EIDi2WZPNPEmhjOuOIjuIbzePLRcMVp8",
+  "1tcSAcMQbeXKbtoDjv5vOhsgdIXRPcCRb",
+  "1kz257Oatz6aRafnj-oZIjLuEaZ_c-soe",
+  "1ZvGFBU4EJnqK8Ch83SYchZbOkQSCIV_Z",
+  "1hlqACLkOYvzymZUcEw8P-6QKOp5OMgM3",
+  "1x0x9at5H8QZciTZfMOjWf1HB7lyCSS1y",
+  "1CKIAsrUkz8735yLi1PNCqyPf9_S-_FjZ",
+  "1Fm071RmPsCdiVVpu0coXMuC74FzcuQY8",
+  "1Uu099qHi0GTdxffr7pPoWMGNlj_ONtsl",
+  "1-VTWI6yZlidj9CzGCCWtoUld7jPl8kxk",
+  "1gYmOv5HFeOKPvLkP9UwnGJB1ztGlaZED",
+  "1J1bygYe7Mtystk3Bl-a1lEJMUfmlQxY7",
+  "1CsM2SLnhJt7tQvAReJa45nVbNFlKlxK4",
+  "1KnqDZJcesLxC57DSxWahrD-zcUxtwEXQ",
+  "1G7uLZcsQhT_Hd6K_qougKs0ZkTCrBRrC",
+  "1APZsU4dxWikiDTXsgBtw_QkRBGB4l_E7",
+  "1MFUG7z5xl0NXaxEXtf27uPaOdpf8NqO-",
+  "1Gx8yh399LNrQNYhKWYRpDCZmCiz33ET4",
+  "1TXwF8QI4RMY8_r2_t1ElvDmqNnJjvEXN",
+  "1cafMylWMPkTUonTLuJCMZTXlcUd5oYVw",
+  "16PvsJT-twfpYZpxaIQxwaVd8RS2p7iV6",
+  "1VQYepYrMg82wYBgpsvoAjifTnkzLuV-p",
+  "1mRF-4r1rp_KLgX-RhXIAOiB0izVG1Hfh",
+  "1BHwnwk1zv6hs0d7YE3VQCTaHQWfJl9h4",
+  "13Ui4BGKcumj0_0E3Rs1X0jpGWujq8VQL",
+  "1TEP9eQj_WETu8xJXKzGo413cVCJeBce-",
+  "1fgG-GtFqVdxuostOUV7r9X78sQTEceYG",
+  "1erCuzhQ3l0-q9M2pa_HOH-kJyn6_wSOI",
+  "1Bq_wVMi8hK6jnoMhA5wS0EpMsb27SH_Q",
+  "1r_UVmKXzVQZyfiRGqbMkIEyheo0Cth_a",
+  "13D7ousInzSNQIiN_MEM8anoUP5PJTaGK",
+  "1RJBQihEaHzdfK-M4CVBH3GOzTnrcXb-x",
+  "1Bs2_mORM7pjSGmRWZopHtOO_Ig4a6GOo",
+  "1QJWzzQh-WZB3E4CxAzGpIp86Rn-hH6_P",
+  "1ulZilofDcr5l2HXZ3C0QlWuxOk0l6iZz",
+  "1rHLaEqVUlm5OnhIe97_-jvOHriBMqJ3M",
+  "1aOK3Gi5hqtTHDDXU2ebaziA-nC9IuPjV",
+  "1YjfRuP0141ery-PCAQEY3poiI2fjDzad",
+  "12kskRQrFrrWJPrjDrVKzPZeKwLERTYlv",
+  "1yDjOV5QfMVqwhfN8LoXJesgAn2oztJjg",
+  "1-KPFduH0NRI5tMw_F4X0e0d8-aoc9UQB",
+  "1Yv36QbGhXNbBqOo9C-KL7ZmhxNGBgnt7",
+  "1fYqE2waGtzSGbjYXaAhiKxcTbVnecqEb",
+  "1t7y_5Dezswc-WtRDi7MJqLj0l5Z7ojog",
+  "1b0yXIJOYFNGpxFY948cuw75ufO-SiBAE",
+]
+
 export const OLYMPICS_2021_DATA: OlympicPageData = {
   title: "Bape Olympics 2021",
   date: "2021",
   location: "Rockingham",
   imageOfTheDay: rosterPhoto,
-  // Add image links for the Images page here.
   images: [
     {
       src: rosterPhoto,
@@ -27,6 +75,7 @@ export const OLYMPICS_2021_DATA: OlympicPageData = {
       src: "https://lh3.googleusercontent.com/d/1lhqGL3nwTI64sR36jnXycOYRj84gxNle",
       caption: "The drinks tallies across the weekend",
     },
+    ...archivePhotoIds.map((id) => ({ src: `https://lh3.googleusercontent.com/d/${id}` })),
   ],
   highlights: [
     {

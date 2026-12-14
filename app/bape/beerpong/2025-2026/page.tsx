@@ -8,6 +8,7 @@ import {
 import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
 import { BeerPongPlayoffBracket } from "@/components/bape/BeerPongPlayoffBracket"
 import { BeerPongLeagueTable } from "@/components/bape/BeerPongLeagueTable"
+import { BeerPongPointsChart } from "@/components/bape/BeerPongPointsChart"
 import { BeerPongSeasonResults } from "@/components/bape/BeerPongSeasonResults"
 import { OlympicsImageGallery } from "@/components/bape/OlympicsImageGallery"
 import { EntityTrigger } from "@/components/entity/EntityTrigger"
@@ -169,6 +170,7 @@ export default function BeerPongSeasonArchivePage() {
           <TabsContent value="results" className="min-w-0 space-y-5">
             <BapeSectionHeader title="Regular-season results" />
             <BeerPongSeasonResults fixtures={BEERPONG_COMPLETED_FIXTURES} />
+            <BeerPongPointsChart fixtures={BEERPONG_COMPLETED_FIXTURES} />
           </TabsContent>
 
           <TabsContent value="images" className="min-w-0 space-y-5">

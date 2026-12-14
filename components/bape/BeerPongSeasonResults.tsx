@@ -1,17 +1,6 @@
 import { TeamProfileButton } from "@/components/entity/TeamProfileButton"
-import type { BeerPongFixture } from "@/lib/data/beerpong/BeerPongFixture"
+import { getCompletedBeerPongRounds, type BeerPongFixture, type CompletedBeerPongFixture } from "@/lib/data/beerpong/BeerPongFixture"
 import { cn } from "@/lib/utils"
-
-type CompletedFixture = BeerPongFixture & {
-  scoreA: number
-  scoreB: number
-}
-
-function isCompletedFixture(
-  fixture: BeerPongFixture,
-): fixture is CompletedFixture {
-  return fixture.status === "completed" && fixture.scoreA !== null && fixture.scoreB !== null
-}
 
 function ResultScore({ score, winner }: { score: number; winner: boolean }) {
   return (
@@ -25,7 +14,7 @@ function ResultScore({ score, winner }: { score: number; winner: boolean }) {
   )
 }
 
-function ResultMatch({ fixture }: { fixture: CompletedFixture }) {
+function ResultMatch({ fixture }: { fixture: CompletedBeerPongFixture }) {
   const { teamA, teamB, scoreA, scoreB } = fixture
   const teamClassName = "min-h-10 [&_img]:size-6 [&_.truncate]:whitespace-normal [&_.truncate]:text-xs"
 
@@ -60,30 +49,18 @@ export function BeerPongSeasonResults({
 }: {
   fixtures: BeerPongFixture[]
 }) {
-  const rounds = fixtures
-    .filter(isCompletedFixture)
-    .reduce<CompletedFixture[][]>((groups, fixture) => {
-      const roundIndex = fixture.round - 1
-      const currentRound = groups[roundIndex] ?? []
-      currentRound.push(fixture)
-      groups[roundIndex] = currentRound
-      return groups
-    }, [])
-    .filter(Boolean)
-    .map((round) => [...round].sort((a, b) => a.game - b.game))
+  const rounds = getCompletedBeerPongRounds(fixtures)
 
   return (
     <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
-      {rounds.map((round) => {
-        const roundNumber = round[0].round
-
+      {rounds.map(({ round, matches }) => {
         return (
-          <section key={roundNumber} className="grid min-w-0 content-start gap-2">
+          <section key={round} className="grid min-w-0 content-start gap-2">
             <h3 className="px-1 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-              Round {roundNumber}
+              Round {round}
             </h3>
             <ul className="divide-y overflow-hidden rounded-xl border border-border/75 bg-background">
-              {round.map((fixture) => (
+              {matches.map((fixture) => (
                 <ResultMatch
                   key={`${fixture.round}-${fixture.game}-${fixture.teamA}-${fixture.teamB}`}
                   fixture={fixture}

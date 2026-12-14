@@ -10,6 +10,29 @@ export type BeerPongFixture = {
   status: BeerPongFixtureStatus
 }
 
+export type CompletedBeerPongFixture = BeerPongFixture & {
+  scoreA: number
+  scoreB: number
+}
+
+export function getCompletedBeerPongRounds(fixtures: BeerPongFixture[]) {
+  const rounds = new Map<number, CompletedBeerPongFixture[]>()
+
+  for (const fixture of fixtures) {
+    const { round, scoreA, scoreB, status } = fixture
+    if (status !== "completed" || scoreA === null || scoreB === null) continue
+
+    const matches = rounds.get(round) ?? []
+    matches.push({ ...fixture, scoreA, scoreB })
+    rounds.set(round, matches)
+  }
+
+  return [...rounds.entries()].sort(([a], [b]) => a - b).map(([round, matches]) => ({
+    round,
+    matches: matches.sort((a, b) => a.game - b.game),
+  }))
+}
+
 export const BEERPONG_FIXTURES: BeerPongFixture[] = [
   {
     round: 1,
