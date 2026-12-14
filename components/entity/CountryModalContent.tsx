@@ -1,11 +1,14 @@
+import Image from "next/image"
+
 import { OlympicMedalDisclosure } from "@/components/entity/OlympicMedalDisclosure"
 import { PersonProfileButton } from "@/components/entity/PersonProfileButton"
 import { BAPE_PROFILES } from "@/lib/data/BapeProfiles"
 import { OLYMPICS_2021_DATA } from "@/lib/data/olympics/olympics-2021"
 import { OLYMPICS_2023_DATA } from "@/lib/data/olympics/olympics-2023"
-import { OLYMPICS_2026_DATA } from "@/lib/data/olympics/olympics-2026"
+import { OLYMPICS_2026_DATA, OLYMPICS_2026_TEAM_PHOTOS } from "@/lib/data/olympics/olympics-2026"
 import { expandDivisionResults } from "@/lib/data/olympics/division-results"
 import { compareMedalStandings } from "@/lib/data/olympics/medal-standings"
+import { cn } from "@/lib/utils"
 import {
   getOlympicCountry,
   OLYMPIC_COUNTRIES,
@@ -32,6 +35,7 @@ export function CountryModalContent({ countryId }: { countryId: string }) {
   const edition = olympicEditions.find((olympics) =>
     olympics.medalTable.some((entry) => entry.name === country.name),
   )
+  const teamPhoto = edition === OLYMPICS_2026_DATA ? OLYMPICS_2026_TEAM_PHOTOS[country.name] : undefined
   const captain = edition?.captains?.[country.name]
   const members = BAPE_PROFILES
     .filter((profile) => profile.country.includes(country.rosterFlag ?? country.flag))
@@ -65,7 +69,21 @@ export function CountryModalContent({ countryId }: { countryId: string }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center gap-3 pr-10">
+      <div className={cn(
+        "relative isolate flex items-center gap-3 pr-10",
+        teamPhoto && "min-h-28 overflow-hidden rounded-xl border bg-muted/35 py-3 pl-3 sm:min-h-32 sm:pl-4",
+      )}>
+        {teamPhoto && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-[58%] max-w-60 [mask-image:linear-gradient(to_right,transparent,black_55%)]">
+            <Image
+              src={teamPhoto}
+              alt=""
+              fill
+              sizes="(max-width: 480px) 58vw, 240px"
+              className="object-cover object-[center_44%] opacity-45 dark:opacity-[0.55]"
+            />
+          </div>
+        )}
         <div aria-hidden="true" className="grid size-20 shrink-0 place-items-center rounded-xl border bg-muted/35 text-4xl">
           {country.flag}
         </div>

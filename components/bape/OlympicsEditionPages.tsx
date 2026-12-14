@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { CSSProperties, ReactNode } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowUpRight, CalendarDays, MapPin, Medal, Users } from "lucide-react"
@@ -442,11 +442,14 @@ function TeamRosterPanel({
               ) : null}
             </div>
 
-            <div className={cn(
-              "mt-3 grid grid-cols-2 gap-x-4 gap-y-1",
-              hasResults && !isWinner && "lg:grid-cols-1",
-              isWinner && "lg:grid-cols-4",
-            )}>
+            <div
+              className={cn(
+                "mt-3 grid grid-flow-col grid-cols-2 grid-rows-[repeat(var(--roster-rows),auto)] gap-x-4 gap-y-1 lg:grid-flow-row lg:grid-rows-none",
+                hasResults && !isWinner && "lg:grid-cols-1",
+                isWinner && "lg:grid-cols-4",
+              )}
+              style={{ "--roster-rows": Math.max(1, Math.ceil(roster.members.length / 2)) } as CSSProperties}
+            >
               {roster.members.map((member) => (
                 <RosterMemberRow
                   year={year}
@@ -764,7 +767,7 @@ function getTeamRosters(data: OlympicPageData): TeamRoster[] {
     })
     .sort((a, b) => {
       if (!hasResults) return 0
-      return b.entry.pts - a.entry.pts || a.team.localeCompare(b.team)
+      return compareMedalStandings(a.entry, b.entry) || a.team.localeCompare(b.team)
     })
 }
 

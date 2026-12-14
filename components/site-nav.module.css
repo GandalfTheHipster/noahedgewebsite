@@ -70,12 +70,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .scene[data-playing] .ball {
+  .scene[data-playing="hover"] .ball {
     animation: ball 1.9s linear infinite, throwPath 26.6s steps(1, end) infinite;
   }
 
-  .scene[data-playing] .cup,
-  .scene[data-playing]::after {
+  .scene[data-playing="hover"] .cup,
+  .scene[data-playing="hover"]::after {
     animation: throwReaction 26.6s ease-in-out infinite;
   }
 }
@@ -178,9 +178,9 @@
 }
 
 @keyframes cup {
-  0%, 49%, 68%, 100% { transform: rotate(0); }
-  53% { transform: rotate(8deg); }
-  59% { transform: rotate(-4deg); }
+  0%, 68%, 100% { transform: rotate(0); }
+  74% { transform: rotate(8deg); }
+  82% { transform: rotate(-4deg); }
 }
 
 @keyframes ball {
@@ -267,13 +267,17 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .trophyScene[data-playing] .trophy {
-    animation: trophyShine 2.8s ease-in-out infinite;
+    animation: trophyShine 2.8s ease-in-out;
   }
 
   .trophyScene[data-playing] .sparkle {
     animation-name: sparkle;
     animation-duration: 2.8s;
     animation-timing-function: ease-out;
+  }
+
+  .trophyScene[data-playing="hover"] .trophy,
+  .trophyScene[data-playing="hover"] .sparkle {
     animation-iteration-count: infinite;
   }
 
@@ -322,11 +326,30 @@
   }
 }
 
-@keyframes ballDrop {
-  0%, 8% { opacity: 0; offset-distance: 0%; }
-  17% { opacity: 1; offset-distance: 8%; animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.5); }
-  49% { opacity: 1; offset-distance: 100%; }
-  50%, 100% { opacity: 0; offset-distance: 100%; }
+@keyframes tapThrow {
+  0%   { opacity: 1; transform: translate(-108px, 12px); }
+  12%  { transform: translate(-88px, -2px); }
+  24%  { transform: translate(-68px, -12px); }
+  36%  { transform: translate(-48px, -17px); }
+  48%  { transform: translate(-28px, -13px); }
+  60%  { transform: translate(-8px, -3px); }
+  68%  { transform: translate(0, 7px); }
+  74%  { opacity: 1; transform: translate(0, 14px); }
+  75%, 100% { opacity: 0; transform: translate(0, 14px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-playing="once"] .ball {
+    left: auto;
+    right: 7px;
+    offset-path: none;
+    animation: tapThrow 1.2s linear;
+  }
+
+  .scene[data-playing="once"] .cup,
+  .scene[data-playing="once"]::after {
+    animation: cup 1.2s ease-in-out;
+  }
 }
 
 @media (width < 48rem) {
@@ -352,70 +375,14 @@
     right: 0;
   }
 
+  .beerPong > .scene[data-playing="once"] .ball {
+    right: 5px;
+  }
+
   .scene.titleScene {
     width: 18px;
     margin-inline-start: 0;
     transform: translateY(-3px) scale(0.9);
-  }
-}
-
-@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
-  .scene[data-playing] .ball {
-    left: auto;
-    right: 7px;
-    offset-anchor: center;
-    offset-path: path("M 0 -5 L 0 20");
-    animation: ballDrop 2.8s linear infinite;
-  }
-
-  .scene[data-playing] .cup,
-  .scene[data-playing]::after {
-    animation: cup 2.8s ease-in-out infinite;
-  }
-
-}
-
-@media (hover: none) and (prefers-reduced-motion: no-preference) {
-  .scene .ball {
-    left: auto;
-    right: 7px;
-    offset-anchor: center;
-    offset-path: path("M 0 -5 L 0 20");
-    animation: ballDrop 2.8s linear infinite;
-  }
-
-  .scene .cup,
-  .scene::after {
-    animation: cup 2.8s ease-in-out infinite;
-  }
-
-  .trophyScene .sparkle {
-    animation: sparkle 2.8s ease-out infinite;
-  }
-
-  .trophyScene .trophy {
-    animation: trophyShine 2.8s ease-in-out infinite;
-  }
-}
-
-@keyframes navBallDrop {
-  0%, 8% { opacity: 0; transform: translateY(-5px); }
-  17% { opacity: 1; transform: translateY(-3px); animation-timing-function: ease-in; }
-  49% { opacity: 1; transform: translateY(15px); }
-  50%, 100% { opacity: 0; transform: translateY(15px); }
-}
-
-@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
-  .beerPong > .scene .ball {
-    left: auto;
-    right: 5px;
-    offset-path: none;
-    animation: navBallDrop 2.8s linear infinite;
-  }
-
-  .beerPong > .scene .cup,
-  .beerPong > .scene::after {
-    animation: cup 2.8s ease-in-out infinite;
   }
 }
 

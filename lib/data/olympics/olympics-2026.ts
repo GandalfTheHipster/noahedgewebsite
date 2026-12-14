@@ -1,6 +1,13 @@
 import type { OlympicPageData } from "@/lib/data/olympics/olympics-template"
 import { dayOneImages2026 } from "./2026-day-one-images"
 
+export const OLYMPICS_2026_TEAM_PHOTOS: Readonly<Partial<Record<string, string>>> = {
+  Scotland: "https://lh3.googleusercontent.com/d/1OEYwPH1vBDwv1gldUTl4-1Q0uJc0Lm-G",
+  Mongolia: "https://lh3.googleusercontent.com/d/1x2YZ7YSknmSZaSLRKnwK-mYhE6ICicvG",
+  Estonia: "https://lh3.googleusercontent.com/d/1GnDImxQC216SdY8Iq8OKsqPuds80Yd40",
+  "South Africa": "https://lh3.googleusercontent.com/d/1mk0Y2s3oOe6Sul50ZdxrcLt1al4UVQzB",
+}
+
 export const OLYMPICS_2026_DATA: OlympicPageData = {
   title: "Bape Olympics 2026",
   date: "2026",
