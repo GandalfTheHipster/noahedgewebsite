@@ -5,7 +5,7 @@ import {
   BapePageShell,
   BapeSectionHeader,
 } from "@/components/bape/BapePageChrome"
-import { BEERPONG_CHAMPION_BANNER_CLASS, BeerPongChampionBannerContent, BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
+import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
 import { BeerPongPlayoffBracket } from "@/components/bape/BeerPongPlayoffBracket"
 import { BeerPongLeagueTable } from "@/components/bape/BeerPongLeagueTable"
 import { BeerPongSeasonResults } from "@/components/bape/BeerPongSeasonResults"
@@ -19,8 +19,13 @@ import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
 import { cn } from "@/lib/utils"
 
 export default function BeerPongSeasonArchivePage() {
-  const { champion, images, minorPremiers, photo, runnerUpCode, season } = BEERPONG_2025_26_ARCHIVE
-  const teams = [champion, ...BEERPONG_TEAMS.filter((team) => team.code !== champion.code)]
+  const { champion, images, minorPremiers, photo, runnerUpCode, title } = BEERPONG_2025_26_ARCHIVE
+  const honoursOrder = [champion.code, runnerUpCode, minorPremiers.code]
+  const getHonoursRank = (code: string) => {
+    const rank = honoursOrder.indexOf(code)
+    return rank === -1 ? honoursOrder.length : rank
+  }
+  const teams = [...BEERPONG_TEAMS].sort((a, b) => getHonoursRank(a.code) - getHonoursRank(b.code))
 
   const standingsSection = (
     <section className="space-y-4">
@@ -124,28 +129,20 @@ export default function BeerPongSeasonArchivePage() {
               className="-z-20 object-cover object-[center_35%] sm:scale-105 sm:opacity-65 sm:blur-[2px]"
             />
             <div className="absolute inset-0 -z-10 bg-gradient-to-br from-background/65 to-background/20" />
+            <Image
+              src={BEERPONG_LEAGUE_LOGO}
+              alt=""
+              width={280}
+              height={280}
+              sizes="(min-width: 640px) 128px, 80px"
+              className="size-20 object-contain drop-shadow-lg sm:size-32"
+            />
           </div>
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4 sm:gap-6 sm:p-6">
-            <div className="flex items-center gap-3">
-              <Image
-                src={BEERPONG_LEAGUE_LOGO}
-                alt=""
-                width={72}
-                height={72}
-                className="hidden size-[4.5rem] shrink-0 object-contain sm:block"
-              />
-              <div className="min-w-0">
-                <p className="hidden text-sm font-medium text-muted-foreground sm:block">Bape Beer Pong League</p>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-5xl">
-                  {season.replace("–", "/")}
-                </h1>
-              </div>
-            </div>
-            <div className="w-[clamp(5rem,28vw,8.5rem)] border-l border-border pl-2 sm:pl-6">
-              <div className={BEERPONG_CHAMPION_BANNER_CLASS}>
-                <BeerPongChampionBannerContent showSeason={false} />
-              </div>
-            </div>
+          <div className="p-4 sm:p-6">
+            <p className="hidden text-sm font-medium text-muted-foreground sm:block">Bape Beer Pong League</p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-5xl">
+              {title}
+            </h1>
           </div>
         </section>
 

@@ -3,44 +3,62 @@ import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 
 import { BapePageShell } from "@/components/bape/BapePageChrome"
-import { BEERPONG_CHAMPION_BANNER_CLASS, BeerPongChampionBannerContent, BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
+import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
 import { buttonVariants } from "@/components/ui/button"
+import { BEERPONG_LEAGUE_LOGO } from "@/lib/data/beerpong/beerpong"
 import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
 import { cn } from "@/lib/utils"
 
 const seasonHref = "/bape/beerpong/2025-2026"
 
 export default function BeerPongHistoryPage() {
-  const { season, photo } = BEERPONG_2025_26_ARCHIVE
+  const { title: seasonTitle, photo, champion } = BEERPONG_2025_26_ARCHIVE
 
   return (
     <BapePageShell>
       <div className="flex flex-col gap-4 sm:gap-8">
         <BeerPongPageHeader />
-        <article className="w-full max-w-md overflow-hidden rounded-[1.5rem] border border-amber-400/25 bg-card shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+        <article className="w-full max-w-[22rem] overflow-hidden rounded-[1.5rem] border border-amber-400/25 bg-card shadow-sm transition-shadow hover:shadow-lg">
           <div className="p-4 pb-0">
             <Link
               href={seasonHref}
-              aria-label={`View the ${season} season`}
-              className="group relative grid min-h-52 items-end justify-items-start p-3 overflow-hidden rounded-2xl border border-amber-400/25 bg-muted/30"
+              aria-label={`View the ${seasonTitle}`}
+              className="group relative isolate grid aspect-[16/10] place-items-center overflow-hidden rounded-2xl border border-amber-400/25 bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               <Image
                 src={photo}
                 alt=""
                 fill
-                sizes="(max-width: 480px) 100vw, 416px"
-                className="object-cover opacity-90 transition duration-500 group-hover:scale-105"
+                sizes="(max-width: 424px) 100vw, 318px"
+                className="scale-105 object-cover blur-[2px] motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-110"
               />
-              <div className="absolute inset-0 bg-gradient-to-br from-background/35 to-transparent" />
-              <div className={`relative shadow-lg ${BEERPONG_CHAMPION_BANNER_CLASS}`}>
-                <BeerPongChampionBannerContent showSeason={false} />
-              </div>
+              <div className="absolute inset-0 bg-gradient-to-br from-zinc-950/90 via-zinc-950/70 to-zinc-900/50" />
+              <Image
+                src={BEERPONG_LEAGUE_LOGO}
+                alt=""
+                width={280}
+                height={280}
+                sizes="(min-width: 640px) 128px, 96px"
+                className="relative size-24 object-contain drop-shadow-lg sm:size-32"
+              />
             </Link>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 p-5">
-            <h2 className="text-2xl font-semibold tracking-tight">{season.replace("–", "/")}</h2>
-            <Link href={seasonHref} className={cn(buttonVariants({ variant: "outline" }), "shrink-0")}>
-              View season
+          <div className="flex flex-col gap-4 p-5">
+            <h2 className="text-2xl font-semibold tracking-tight">{seasonTitle}</h2>
+            <div className="border-y border-border/70 py-3">
+              <Link
+                href={`/bape/beerpong/teams/${champion.code.toLowerCase()}`}
+                className="group flex w-fit items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Image src={champion.logo} alt="" width={36} height={36} className="size-9 shrink-0 object-contain" />
+                <div>
+                  <p className="text-xs font-semibold text-[#8a5b00] dark:text-[#f8c75c]">Champion</p>
+                  <p className="text-sm font-semibold group-hover:underline">{champion.name}</p>
+                </div>
+              </Link>
+            </div>
+            <Link href={seasonHref} aria-label={`View the ${seasonTitle}`} className={cn(buttonVariants(), "w-full")}>
+              View
               <ArrowUpRight aria-hidden="true" />
             </Link>
           </div>

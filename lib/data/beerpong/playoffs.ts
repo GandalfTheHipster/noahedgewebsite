@@ -144,6 +144,7 @@ const seasonPhotoIds = [
 
 export const BEERPONG_2025_26_ARCHIVE = {
   season: "2025–2026",
+  title: "2025/26 Season",
   images: seasonPhotoIds.map((id) => ({ src: `https://lh3.googleusercontent.com/d/${id}` })),
   photo: "https://lh3.googleusercontent.com/d/1dhCy3kdDUOh1TQrV3thm475oWnHEOOVH",
   champion,

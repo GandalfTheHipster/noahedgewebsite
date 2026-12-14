@@ -13,7 +13,7 @@ export default function BeerPong2026SeasonPage() {
   return (
     <BapePageShell>
       <div className="flex flex-col gap-5 sm:gap-8">
-        <BeerPongPageHeader showChampionBanner={false} />
+        <BeerPongPageHeader />
         <BapePanel className="grid overflow-hidden rounded-xl sm:grid-cols-[minmax(0,1fr)_minmax(16rem,0.72fr)]">
           <section aria-labelledby="season-heading" className="px-5 py-7 sm:px-8 sm:py-10 lg:p-10">
             <h2 id="season-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
