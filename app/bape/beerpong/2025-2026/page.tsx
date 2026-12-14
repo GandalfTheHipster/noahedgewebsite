@@ -16,9 +16,11 @@ import { BAPE_PROFILES, getBapeProfileAvatar } from "@/lib/data/BapeProfiles"
 import { BEERPONG_LEAGUE_LOGO, BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
 import { BEERPONG_COMPLETED_FIXTURES } from "@/lib/data/beerpong/BeerPongFixture"
 import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
+import { cn } from "@/lib/utils"
 
 export default function BeerPongSeasonArchivePage() {
-  const { images, photo, season } = BEERPONG_2025_26_ARCHIVE
+  const { champion, images, minorPremiers, photo, runnerUpCode, season } = BEERPONG_2025_26_ARCHIVE
+  const teams = [champion, ...BEERPONG_TEAMS.filter((team) => team.code !== champion.code)]
 
   const standingsSection = (
     <section className="space-y-4">
@@ -40,23 +42,43 @@ export default function BeerPongSeasonArchivePage() {
     <section className="space-y-4">
       <BapeSectionHeader title="Teams and players" />
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {BEERPONG_TEAMS.map((team) => {
+        {teams.map((team) => {
+          const isChampion = team.code === champion.code
+          const honours = [
+            team.code === minorPremiers.code ? "Minor Premiers" : null,
+            team.code === runnerUpCode ? "Runner Up" : null,
+          ].filter(Boolean)
           const players = Object.values(BAPE_PROFILES).filter((player) => team.players.includes(player.bapeID))
 
           return (
-            <li key={team.code} className="min-w-0 overflow-hidden rounded-2xl border border-border/80 bg-card">
-              <h3
-                className="border-b border-border/60 px-3 py-2.5 sm:px-4"
+            <li
+              key={team.code}
+              className={cn(
+                "min-w-0 overflow-hidden rounded-2xl border bg-card",
+                isChampion ? "border-[#b47a00]/40 dark:border-[#f8c75c]/40" : "border-border/80",
+              )}
+            >
+              <div
+                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border/60 px-3 py-2.5 sm:px-4"
                 style={{ backgroundColor: `color-mix(in srgb, ${team.color} 10%, transparent)` }}
               >
-                <Link
-                  href={`/bape/beerpong/teams/${team.code.toLowerCase()}`}
-                  className="flex items-center gap-2.5 text-base font-semibold hover:underline"
-                >
-                  <Image src={team.logo} alt="" width={32} height={32} className="size-9 shrink-0 object-contain" />
-                  {team.name}
-                </Link>
-              </h3>
+                <h3>
+                  <Link
+                    href={`/bape/beerpong/teams/${team.code.toLowerCase()}`}
+                    className="flex items-center gap-2.5 text-base font-semibold hover:underline"
+                  >
+                    <Image src={team.logo} alt="" width={32} height={32} className="size-9 shrink-0 object-contain" />
+                    {team.name}
+                  </Link>
+                </h3>
+                {(isChampion || honours.length > 0) && (
+                  <p className="text-xs font-semibold text-muted-foreground">
+                    {isChampion && <span className="text-[#8a5b00] dark:text-[#f8c75c]">Champion</span>}
+                    {isChampion && honours.length > 0 && " · "}
+                    {honours.join(" · ")}
+                  </p>
+                )}
+              </div>
               <ul className={`grid gap-2 px-3 py-2 sm:px-4 ${players.length > 1 ? "grid-cols-2" : ""}`}>
                 {players.map((player) => (
                   <li key={player.bapeID} className="min-w-0">
@@ -115,7 +137,7 @@ export default function BeerPongSeasonArchivePage() {
               <div className="min-w-0">
                 <p className="hidden text-sm font-medium text-muted-foreground sm:block">Bape Beer Pong League</p>
                 <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-5xl">
-                  {season.replace("–", "/")} Season
+                  {season.replace("–", "/")}
                 </h1>
               </div>
             </div>

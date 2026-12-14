@@ -38,7 +38,7 @@ export default function BeerPongHistoryPage() {
             </Link>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 p-5">
-            <h2 className="text-2xl font-semibold tracking-tight">{season.replace("–", "/")} Season</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">{season.replace("–", "/")}</h2>
             <Link href={seasonHref} className={cn(buttonVariants({ variant: "outline" }), "shrink-0")}>
               View season
               <ArrowUpRight aria-hidden="true" />

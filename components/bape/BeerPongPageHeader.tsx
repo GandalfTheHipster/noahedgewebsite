@@ -11,17 +11,18 @@ export const BEERPONG_CHAMPION_BANNER_CLASS =
   "w-full max-w-28 rounded-b-md border border-t-2 border-[#a68b59]/55 bg-[#f5f0e6] px-1.5 py-1.5 text-center text-stone-900 dark:bg-[#1c1917] dark:text-stone-100 sm:p-2"
 
 export function BeerPongPageHeader({
-  isHome = false,
   mobileOnly = false,
+  showChampionBanner = true,
 }: {
-  isHome?: boolean
   mobileOnly?: boolean
+  showChampionBanner?: boolean
 }) {
   const Title = mobileOnly ? "p" : "h1"
 
   return (
     <header className={cn(
-      "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-2 border-b border-border px-1 pb-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-3 sm:gap-y-4 sm:pb-4",
+      "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-2 border-b border-border px-1 pb-2 sm:gap-x-3 sm:gap-y-4 sm:pb-4",
+      showChampionBanner && !mobileOnly && "sm:grid-cols-[auto_minmax(0,1fr)_auto]",
       mobileOnly && "sm:hidden",
     )}>
       <Image
@@ -39,11 +40,8 @@ export function BeerPongPageHeader({
       </Title>
       <div className="col-span-full flex items-center justify-between gap-2 sm:contents">
         <BeerPongSectionNav />
-        {!mobileOnly && (
-          <aside aria-label="Past champions" className={cn(
-            "w-[4.5rem] shrink-0 self-start sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:w-28",
-            isHome && "max-sm:hidden",
-          )}>
+        {showChampionBanner && !mobileOnly && (
+          <aside aria-label="Past champions" className="w-[4.5rem] shrink-0 self-start sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:w-28">
             <Link
               href="/bape/beerpong/2025-2026"
               className={`block hover:border-[#a68b59] ${BEERPONG_CHAMPION_BANNER_CLASS}`}

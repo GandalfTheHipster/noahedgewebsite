@@ -15,7 +15,7 @@ export function OlympicsStatsNav() {
   const pathname = usePathname()
 
   return (
-    <nav aria-label="Olympics statistics" className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border bg-muted/30 p-1">
+    <nav aria-label="Olympics statistics" className="-mb-px flex flex-wrap gap-x-5 sm:gap-x-7">
       {items.map((item) => {
         const isActive = pathname === item.href
 
@@ -24,10 +24,10 @@ export function OlympicsStatsNav() {
             key={item.href}
             href={item.href}
             scroll={false}
+            aria-current={isActive ? "page" : undefined}
             className={cn(
-              "rounded-lg px-4 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-background hover:text-foreground",
-              isActive &&
-                "bg-background text-foreground shadow-sm hover:bg-background",
+              "border-b-2 border-transparent py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              isActive && "border-foreground text-foreground",
             )}
           >
             {item.label}

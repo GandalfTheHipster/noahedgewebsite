@@ -54,7 +54,7 @@ const editions = [
 const statsLinks = [
   {
     href: "/bape/olympics/stats",
-    title: "Athlete medal table",
+    title: "Medal table",
     image: OLYMPICS_2023_BASKETBALL_PHOTO,
     icon: Medal,
     accent: "border-sky-400/25",
@@ -62,7 +62,7 @@ const statsLinks = [
   },
   {
     href: "/bape/olympics/stats/titles",
-    title: "Titles ranking",
+    title: "Title rankings",
     image: OLYMPICS_2021_CHESS_PHOTO,
     icon: Trophy,
     accent: "border-orange-400/25",
