@@ -20,10 +20,9 @@ function PortraitDate({ value }: { value?: string | null }) {
   )
 }
 
-function PortraitCard({ portrait, current, swappedOutOn, name }: {
+function PortraitCard({ portrait, current, name }: {
   portrait: BapePortrait
   current?: boolean
-  swappedOutOn?: string | null
   name: string
 }) {
   return (
@@ -32,17 +31,9 @@ function PortraitCard({ portrait, current, swappedOutOn, name }: {
         <Image src={portrait.imageUrl} alt={`${current ? "Current" : "Previous"} portrait of ${name}`} fill sizes="(min-width: 640px) 112px, 96px" className="origin-top scale-110 object-cover" />
       </div>
       <div className="min-w-0 py-0.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <h3 className="text-sm font-semibold">{current ? "Current" : "Previous"}</h3>
-          {portrait.isAiGenerated !== undefined && (
-            <span className={`rounded-full border px-1.5 py-0.5 text-[10px] font-medium leading-none ${portrait.isAiGenerated ? "border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300" : "bg-muted text-muted-foreground"}`}>
-              {portrait.isAiGenerated ? "AI generated" : "Non-AI"}
-            </span>
-          )}
-        </div>
+        <h3 className="text-sm font-semibold">{current ? "Current" : "Previous"}</h3>
         <dl className="mt-2 space-y-1 text-xs">
           <div><dt className="inline text-muted-foreground">Added </dt><dd className="inline"><PortraitDate value={portrait.addedOn} /></dd></div>
-          {!current && <div><dt className="inline text-muted-foreground">Swapped out </dt><dd className="inline"><PortraitDate value={swappedOutOn} /></dd></div>}
         </dl>
       </div>
     </li>
@@ -77,9 +68,8 @@ export function PersonPortraitHistory({ profile }: { profile: BapeProfile }) {
           </Dialog.Close>
           <ol className="mt-4 grid gap-2 sm:grid-cols-2">
             <PortraitCard portrait={current} current name={name} />
-            {history.map((portrait, index) => <PortraitCard key={`${portrait.imageUrl}-${index}`} portrait={portrait} swappedOutOn={portrait.swappedOutOn} name={name} />)}
+            {history.map((portrait, index) => <PortraitCard key={`${portrait.imageUrl}-${index}`} portrait={portrait} name={name} />)}
           </ol>
-          {history.length === 0 && <p className="mt-3 text-xs text-muted-foreground">No previous portraits.</p>}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

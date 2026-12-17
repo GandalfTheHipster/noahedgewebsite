@@ -26,28 +26,28 @@ export const BAPE_BADGES: BapeBadge[] = [
     name: "Pistolshrimp",
     description:
       "Awarded for representing the Pistolshrimps mixed basketball team.",
-    imageUrl: "https://i.postimg.cc/Pq8StZ5z/pistolshrimp.png",
+    imageUrl: "https://lh3.googleusercontent.com/d/1r7bdTAwcEqSIXfx840W_tr9nlOWcNrbG",
   },
   {
     id: "dinoco",
     name: "Team Dinoco",
     description:
       "Awarded for representing the Team Dinoco men's basketball team.",
-    imageUrl: "https://i.postimg.cc/HxpLNmsm/dinocobadge.png",
+    imageUrl: "https://lh3.googleusercontent.com/d/1Sqm7HvlaU2o-lg4M6qNIP-mAaoC3z_Re",
   },
   {
     id: "olympicchampion_2021",
     name: "Ivory March",
     description:
       "Awarded for winning the 2021 Bape Olympics with Cote d'Ivoire.",
-    imageUrl: "https://i.postimg.cc/htvC5NFY/ivorycoastchamps.png",
+    imageUrl: "https://lh3.googleusercontent.com/d/1rg0oKOUWi9COPToXT4B1lCApVziW-7oL",
   },
   {
     id: "olympicchampion_2023",
     name: "Very Nice!",
     description:
       "Awarded for winning the 2023 Bape Olympics with Kazakhstan.",
-    imageUrl: "https://i.postimg.cc/7ZRB8XwZ/kazak.png",
+    imageUrl: "https://lh3.googleusercontent.com/d/1HlcnuedlCGw0NqCqgSL_tKxskGj0V0y2",
   },
   {
     id: "olympicchampion_2026",
@@ -60,21 +60,21 @@ export const BAPE_BADGES: BapeBadge[] = [
     name: "Van Buren Boy",
     description:
       "Awarded for representing the Van Buren Boys indoor soccer team.",
-    imageUrl: "https://i.postimg.cc/L5RcX26c/vanburen.png",
+    imageUrl: "https://lh3.googleusercontent.com/d/1gUag3uqjB0Nd7MCvCjdz3rwJTK4u8zh8",
   },
   {
     id: "l_oftheyear",
     name: "L of the Year",
     description:
       "Recognises a nomination for the annual L of the Year award.",
-    imageUrl: "https://i.postimg.cc/hjWphjJF/lossoftheyear.png",
+    imageUrl: "https://lh3.googleusercontent.com/d/1W7dsUslROt80M0HZihTVEKEW5CO00vVr",
   },
   {
     id: "w_oftheyear",
     name: "W of the Year",
     description:
       "Recognises a nomination for the annual W of the Year award.",
-    imageUrl: "https://i.postimg.cc/Ghq7zdfY/bigw.png",
+    imageUrl: "https://lh3.googleusercontent.com/d/1m0MVZ03nLW-oOm9vPP9I7pI6WTymhpRF",
   },
 ]
 

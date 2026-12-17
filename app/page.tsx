@@ -49,7 +49,7 @@ export default function Home() {
             <div className="relative order-first mx-auto w-full max-w-[11rem] md:order-none md:max-w-none">
               <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-muted">
                 <Image
-                  src="https://i.postimg.cc/ZqjfKrd3/IMG-8793.jpg"
+                  src="https://lh3.googleusercontent.com/d/1x23qIj86Ehu865whJM4O-KnyWgU1h73d"
                   alt="Noah Edge"
                   width={900}
                   height={1200}
@@ -58,7 +58,7 @@ export default function Home() {
                   className="aspect-square h-full w-full object-cover object-center md:hidden"
                 />
                 <Image
-                  src="https://i.postimg.cc/yYGh0bHx/IMG-8793.jpg"
+                  src="https://lh3.googleusercontent.com/d/1FTUekZzvg-0TOX_bx-d2M4K2VI021SDk"
                   alt="Noah Edge"
                   width={900}
                   height={1200}

@@ -58,7 +58,7 @@ export const BAPE_PROFILES: BapeProfile[] = [
     avatarIsAiGenerated: true,
     portraitHistory: [
       {
-        imageUrl: "/images/players/RFT8LHmj-hs-aleksa.webp",
+        imageUrl: "https://lh3.googleusercontent.com/d/1sbVeJeZvED4qDf1Cj6q0uJvG4J2Tqz5_",
         addedOn: "2023",
         isAiGenerated: false,
         olympicsYears: ["2021", "2023"],
@@ -80,7 +80,7 @@ export const BAPE_PROFILES: BapeProfile[] = [
     avatarIsAiGenerated: true,
     portraitHistory: [
       {
-        imageUrl: "/images/players/8C6Mj2Rn-hs-jack.webp",
+        imageUrl: "https://lh3.googleusercontent.com/d/1NBXx9khLiQMzgjjRjE3bomOkPLNMYPy8",
         addedOn: "2023",
         isAiGenerated: false,
         swappedOutOn: "2026",
@@ -101,7 +101,7 @@ export const BAPE_PROFILES: BapeProfile[] = [
     silver: 7,
     bronze: 7,
     pointsAllTime: 36,
-    avatarUrl: "/images/players/G2RVDjWF-hs-andrew.webp",
+    avatarUrl: "https://lh3.googleusercontent.com/d/1GHiHBkob9rLCvybrTEAfrKz4PkoNO3WP",
     avatarAddedOn: "2023",
     avatarIsAiGenerated: false,
     country: ["🇨🇮", "🇳🇴"],
@@ -114,7 +114,7 @@ export const BAPE_PROFILES: BapeProfile[] = [
     silver: 6,
     bronze: 6,
     pointsAllTime: 33,
-    avatarUrl: "/images/players/hPVGQK6m-hs-daniel.webp",
+    avatarUrl: "https://lh3.googleusercontent.com/d/1XCgSqMquZXRbLGEjwWOpqB_toO-f5ovt",
     avatarAddedOn: "2023",
     avatarIsAiGenerated: false,
     country: ["🇩🇪", "🇰🇷"],
@@ -132,7 +132,7 @@ export const BAPE_PROFILES: BapeProfile[] = [
     avatarIsAiGenerated: true,
     portraitHistory: [
       {
-        imageUrl: "/images/players/v8z9gLnM-hs-elvin.webp",
+        imageUrl: "https://lh3.googleusercontent.com/d/1QIzArlS8onPA9zw6Xo1nhQr8FRqKuTXo",
         addedOn: "2023",
         isAiGenerated: false,
         swappedOutOn: "2026-12-09",
@@ -158,7 +158,7 @@ export const BAPE_PROFILES: BapeProfile[] = [
     avatarIsAiGenerated: true,
     portraitHistory: [
       {
-        imageUrl: "/images/players/5N1PK9pf-hs-kyle.webp",
+        imageUrl: "https://lh3.googleusercontent.com/d/1-ZAq4UQVIVJVDDJycAB69U7LG84iyRAc",
         addedOn: "2023",
         isAiGenerated: false,
         swappedOutOn: "2026-12-09",
@@ -184,7 +184,7 @@ export const BAPE_PROFILES: BapeProfile[] = [
     avatarIsAiGenerated: true,
     portraitHistory: [
       {
-        imageUrl: "/images/players/MGVgXLFZ-hs-dempsey.webp",
+        imageUrl: "https://lh3.googleusercontent.com/d/1HKcuOpon27FwkOwIZa-vaR6YxIWBEK20",
         addedOn: "2023",
         isAiGenerated: false,
         olympicsYears: ["2021", "2023"],
@@ -201,7 +201,7 @@ export const BAPE_PROFILES: BapeProfile[] = [
     silver: 5,
     bronze: 2,
     pointsAllTime: 30,
-    avatarUrl: "/images/players/8PmyC6pr-hs-brady.webp",
+    avatarUrl: "https://lh3.googleusercontent.com/d/14UBWERSu257j_l_Ou8ZcaGJZCnSIg0hO",
     avatarAddedOn: "2023",
     avatarIsAiGenerated: false,
     country: ["🇰🇿"],
@@ -219,7 +219,7 @@ export const BAPE_PROFILES: BapeProfile[] = [
     avatarIsAiGenerated: true,
     portraitHistory: [
       {
-        imageUrl: "/images/players/yxYGQ8YW-hs-joe.webp",
+        imageUrl: "https://lh3.googleusercontent.com/d/1J8Lilp38d8LSnmEqxU9mSpko6SkfZuFU",
         addedOn: "2023",
         isAiGenerated: false,
         olympicsYears: ["2021", "2023"],
@@ -241,7 +241,7 @@ export const BAPE_PROFILES: BapeProfile[] = [
     avatarIsAiGenerated: true,
     portraitHistory: [
       {
-        imageUrl: "/images/players/PqsNFPD2-hs-lucas.webp",
+        imageUrl: "https://lh3.googleusercontent.com/d/16GcqCftD884av26OdXsE4qIb8BWul-Ao",
         addedOn: "2023",
         isAiGenerated: false,
         swappedOutOn: "2026",
@@ -258,7 +258,7 @@ export const BAPE_PROFILES: BapeProfile[] = [
     silver: 3,
     bronze: 6,
     pointsAllTime: 24,
-    avatarUrl: "/images/players/28LkRCrJ-hs-cian.webp",
+    avatarUrl: "https://lh3.googleusercontent.com/d/157j7yHyleHA4TxBtYC8xG8O-Uj7SMgPK",
     avatarAddedOn: "2023",
     avatarIsAiGenerated: false,
     country: ["🇰🇷"],
@@ -271,7 +271,7 @@ export const BAPE_PROFILES: BapeProfile[] = [
     silver: 4,
     bronze: 4,
     pointsAllTime: 15,
-    avatarUrl: "/images/players/hPNGff2c-hs-sam.webp",
+    avatarUrl: "https://lh3.googleusercontent.com/d/1D18hzdTN0lPqv92jM1r2iwzJp3X7Q1ej",
     avatarAddedOn: "2023",
     avatarIsAiGenerated: false,
     country: ["🇳🇴"],
@@ -284,8 +284,8 @@ export const BAPE_PROFILES: BapeProfile[] = [
     silver: 2,
     bronze: 1,
     pointsAllTime: 14,
-    avatarUrl: "/images/players/j5f5BRd4-hs-priyen.webp",
-    avatarAddedOn: "2023",
+    avatarUrl: "https://lh3.googleusercontent.com/d/1L01h4xqHqT0wKhpPbmuI65QQ6Tdwef3K",
+    avatarAddedOn: "2021",
     avatarIsAiGenerated: false,
     country: ["🇷🇸"],
   },
@@ -307,11 +307,11 @@ export const BAPE_PROFILES: BapeProfile[] = [
         swappedOutOn: "2026-12-09",
       },
       {
-        imageUrl: "/images/players/wMfGSY72-hs-noah.webp",
-        addedOn: "2019",
+        imageUrl: "https://lh3.googleusercontent.com/d/1e0IQe2sWGfDXWauEkZUkYUfxN0z09xfR",
+        addedOn: "2021",
         isAiGenerated: false,
         swappedOutOn: "2026-10-10",
-        olympicsYears: ["2021", "2023"],
+        olympicsYears: ["2021"],
       },
     ],
     country: ["🇩🇪", "🇿🇦"],
@@ -324,8 +324,8 @@ export const BAPE_PROFILES: BapeProfile[] = [
     silver: 3,
     bronze: 2,
     pointsAllTime: 8,
-    avatarUrl: "/images/players/5yxQP5gW-hs-todd.webp",
-    avatarAddedOn: "2023",
+    avatarUrl: "https://lh3.googleusercontent.com/d/1tx1x8dyQbBfk1n4r_1o03_6EpapaNKZk",
+    avatarAddedOn: "2021",
     avatarIsAiGenerated: false,
     country: ["🇩🇪"],
   },

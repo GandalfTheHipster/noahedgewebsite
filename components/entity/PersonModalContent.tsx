@@ -74,24 +74,22 @@ function getPersonStrengths(fullName: string) {
 function getOlympicsEditionLogo(year: string) {
   if (year === "2026") {
     return {
-      light: "https://i.postimg.cc/j5KKMgT0/lavendar.png",
-      dark: "https://i.postimg.cc/RFNrsj8m/Lavender-White.png",
+      light: "https://lh3.googleusercontent.com/d/17uin3KfxkBKEWJbwNBkc_n7_bjefVcFK",
+      dark: "https://lh3.googleusercontent.com/d/1_yYYpYCl1vdr3luHZf5gOOJUNvroDUZ2",
     }
   }
 
   if (year === "2023") {
     return {
-      light: "https://i.postimg.cc/T16hcGMv/Black-Bape-Olympics2023.png",
-      dark: "https://i.postimg.cc/J0LtQmVL/White-Bape-Olympics2023.png",
+      light: "https://lh3.googleusercontent.com/d/1QzeHh6ZsE1Y-X281lbsxbVH9tUP4dcPJ",
+      dark: "https://lh3.googleusercontent.com/d/1KTj3iVjm4bHpixPBtByO37g2wxPRddgY",
     }
   }
 
   if (year === "2021") {
     return {
-      light:
-        "https://i.postimg.cc/Kv1C5TNW/Bape-Olympics-Logo-Rockingham-Black.png",
-      dark:
-        "https://i.postimg.cc/hPN6ZGZh/Bape-Olympics-Rockingham-White.png",
+      light: "https://lh3.googleusercontent.com/d/1dbTueuAXjlo-FpuC-e7sD3St6Ilph49M",
+      dark: "https://lh3.googleusercontent.com/d/1Rk_ykqXzQXpvMT9L7Ap6Hb8uey1KTBOa",
     }
   }
 

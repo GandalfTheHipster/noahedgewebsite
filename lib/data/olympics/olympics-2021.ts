@@ -6,17 +6,8 @@ export const OLYMPICS_2021_CHESS_PHOTO = "https://lh3.googleusercontent.com/d/15
 
 const archivePhotoIds = [
   "1t5RepqBFsSI-ehruz1PxGFIsJn2vUnf1",
-  "1EIDi2WZPNPEmhjOuOIjuIbzePLRcMVp8",
-  "1tcSAcMQbeXKbtoDjv5vOhsgdIXRPcCRb",
-  "1kz257Oatz6aRafnj-oZIjLuEaZ_c-soe",
-  "1ZvGFBU4EJnqK8Ch83SYchZbOkQSCIV_Z",
-  "1hlqACLkOYvzymZUcEw8P-6QKOp5OMgM3",
-  "1x0x9at5H8QZciTZfMOjWf1HB7lyCSS1y",
-  "1CKIAsrUkz8735yLi1PNCqyPf9_S-_FjZ",
-  "1Fm071RmPsCdiVVpu0coXMuC74FzcuQY8",
   "1Uu099qHi0GTdxffr7pPoWMGNlj_ONtsl",
   "1-VTWI6yZlidj9CzGCCWtoUld7jPl8kxk",
-  "1gYmOv5HFeOKPvLkP9UwnGJB1ztGlaZED",
   "1J1bygYe7Mtystk3Bl-a1lEJMUfmlQxY7",
   "1CsM2SLnhJt7tQvAReJa45nVbNFlKlxK4",
   "1KnqDZJcesLxC57DSxWahrD-zcUxtwEXQ",
@@ -25,14 +16,7 @@ const archivePhotoIds = [
   "1MFUG7z5xl0NXaxEXtf27uPaOdpf8NqO-",
   "1Gx8yh399LNrQNYhKWYRpDCZmCiz33ET4",
   "1TXwF8QI4RMY8_r2_t1ElvDmqNnJjvEXN",
-  "1cafMylWMPkTUonTLuJCMZTXlcUd5oYVw",
   "16PvsJT-twfpYZpxaIQxwaVd8RS2p7iV6",
-  "1VQYepYrMg82wYBgpsvoAjifTnkzLuV-p",
-  "1mRF-4r1rp_KLgX-RhXIAOiB0izVG1Hfh",
-  "1BHwnwk1zv6hs0d7YE3VQCTaHQWfJl9h4",
-  "13Ui4BGKcumj0_0E3Rs1X0jpGWujq8VQL",
-  "1TEP9eQj_WETu8xJXKzGo413cVCJeBce-",
-  "1fgG-GtFqVdxuostOUV7r9X78sQTEceYG",
   "1erCuzhQ3l0-q9M2pa_HOH-kJyn6_wSOI",
   "1Bq_wVMi8hK6jnoMhA5wS0EpMsb27SH_Q",
   "1r_UVmKXzVQZyfiRGqbMkIEyheo0Cth_a",
@@ -40,7 +24,6 @@ const archivePhotoIds = [
   "1RJBQihEaHzdfK-M4CVBH3GOzTnrcXb-x",
   "1Bs2_mORM7pjSGmRWZopHtOO_Ig4a6GOo",
   "1QJWzzQh-WZB3E4CxAzGpIp86Rn-hH6_P",
-  "1ulZilofDcr5l2HXZ3C0QlWuxOk0l6iZz",
   "1rHLaEqVUlm5OnhIe97_-jvOHriBMqJ3M",
   "1aOK3Gi5hqtTHDDXU2ebaziA-nC9IuPjV",
   "1YjfRuP0141ery-PCAQEY3poiI2fjDzad",
@@ -49,7 +32,6 @@ const archivePhotoIds = [
   "1-KPFduH0NRI5tMw_F4X0e0d8-aoc9UQB",
   "1Yv36QbGhXNbBqOo9C-KL7ZmhxNGBgnt7",
   "1fYqE2waGtzSGbjYXaAhiKxcTbVnecqEb",
-  "1t7y_5Dezswc-WtRDi7MJqLj0l5Z7ojog",
   "1b0yXIJOYFNGpxFY948cuw75ufO-SiBAE",
 ]
 
@@ -68,12 +50,8 @@ export const OLYMPICS_2021_DATA: OlympicPageData = {
       caption: "The 2021 chess competition",
     },
     {
-      src: "https://i.postimg.cc/qgHVK5z5/FD22329F-10EA-4BF6-B4BA-5C1A196A87B5-1-105-c.jpg",
+      src: "https://lh3.googleusercontent.com/d/1t7y_5Dezswc-WtRDi7MJqLj0l5Z7ojog",
       caption: "Aleksa looks scared for his life",
-    },
-    {
-      src: "https://lh3.googleusercontent.com/d/1lhqGL3nwTI64sR36jnXycOYRj84gxNle",
-      caption: "The drinks tallies across the weekend",
     },
     ...archivePhotoIds.map((id) => ({ src: `https://lh3.googleusercontent.com/d/${id}` })),
   ],
@@ -82,19 +60,19 @@ export const OLYMPICS_2021_DATA: OlympicPageData = {
       title: "Priyen claims FIFA Singles",
       description:
         "Priyen Moodley won FIFA Singles with Manchester United, after some roster editing shenanigans. Still an all-time dark horse victory.",
-      imageSrc: "https://i.postimg.cc/SRjT2JhS/Screenshot-2026-06-27-at-1-45-41-pm.png",
+      imageSrc: "https://lh3.googleusercontent.com/d/1UAVys2Ke_hlWdOnecscP15iy86aM7GFU",
     },
     {
       title: "Culinary Chocolate Fizzer Crime",
       description:
         "Noah attempted to innovate on the second morning with a chocolate milk and fizzer breakfast, much to everyone's digust.",
-      imageSrc: "https://i.postimg.cc/V6fHwKZC/Screenshot-2026-06-27-at-1-49-15-pm.png",
+      imageSrc: "https://lh3.googleusercontent.com/d/1vMFitx0D0qRVzFQO9EDDBZIcXjdcMGGf",
     },
     {
       title: "The Most Devious Lick",
       description:
         "Tom and Daniel violated Priyen's wardrobe and pulled off the most devious lick of 2021, wearing ALL his clothes.",
-      imageSrc: "https://i.postimg.cc/vHfjWxnF/Screenshot-2026-06-27-at-1-52-21-pm.png",
+      imageSrc: "https://lh3.googleusercontent.com/d/1T4AOdSu6dOVwuzTV-6v_B0sJLbbuscB-",
     },
   ],
   description:
