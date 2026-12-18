@@ -43,12 +43,12 @@ export default function BeerPongHistoryPage() {
               />
             </Link>
           </div>
-          <div className="flex flex-col gap-4 p-5">
+          <div className="flex flex-col gap-4 p-5 text-center">
             <h2 className="text-2xl font-semibold tracking-tight">{seasonTitle}</h2>
             <div className="border-y border-border/70 py-3">
               <Link
                 href={`/bape/beerpong/teams/${champion.code.toLowerCase()}`}
-                className="group flex w-fit items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group mx-auto flex w-fit items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Image src={champion.logo} alt="" width={36} height={36} className="size-9 shrink-0 object-contain" />
                 <div>
