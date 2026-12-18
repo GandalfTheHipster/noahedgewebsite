@@ -4,8 +4,8 @@ import styles from "./site-nav.module.css";
 
 const navItems = [
   { href: "/", label: "Home" },
-  { href: "/bape/olympics", label: "Olympics" },
-  { href: "/bape/beerpong/2026-2027", label: "Beer Pong" },
+  { href: "/olympics", label: "Olympics" },
+  { href: "/beerpong", label: "Beer Pong" },
 ] as const;
 
 export function SiteNav({ compactContent = false }: { compactContent?: boolean }) {

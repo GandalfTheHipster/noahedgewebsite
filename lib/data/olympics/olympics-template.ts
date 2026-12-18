@@ -80,7 +80,7 @@ export type OlympicPageData = {
     date: string
     label: string
     items: Array<
-      | { eventId: string; eventNightId?: string }
+      | { eventId: string; eventNightId?: string; time?: string; location?: string }
       | { name: string; time: string; location?: string }
     >
   }>
@@ -90,6 +90,7 @@ export type OlympicPageData = {
   location: string
   imageOfTheDay: string
   images?: Array<string | OlympicImage>
+  photoDays?: Array<{ title: string; photoGroups: Array<{ title: string; images: OlympicImage[] }> }>
   highlights?: OlympicHighlight[]
   description: string
   host?: string

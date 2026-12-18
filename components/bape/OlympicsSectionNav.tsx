@@ -8,11 +8,13 @@ import { cn } from "@/lib/utils"
 type OlympicsSectionNavProps = {
   year: string
   isUpcoming?: boolean
+  hasCalendar?: boolean
 }
 
 export function OlympicsSectionNav({
   year,
   isUpcoming = false,
+  hasCalendar = false,
 }: OlympicsSectionNavProps) {
   const pathname = usePathname()
   const baseHref = `/bape/olympics/${year}`
@@ -21,7 +23,7 @@ export function OlympicsSectionNav({
     ...(!isUpcoming || year === "2026"
       ? [{ href: `${baseHref}/medaltable`, label: year === "2026" ? "Results" : "Medal Table" }]
       : []),
-    ...(year === "2026" ? [{ href: `${baseHref}/calendar`, label: "Calendar" }] : []),
+    ...(hasCalendar ? [{ href: `${baseHref}/calendar`, label: "Calendar" }] : []),
     ...(year !== "2026" ? [{ href: `${baseHref}/events`, label: "Events" }] : []),
     ...(!isUpcoming || year === "2026"
       ? [{ href: `${baseHref}/images`, label: "Images" }]

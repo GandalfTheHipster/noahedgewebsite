@@ -14,14 +14,14 @@ const projects = [
     title: "Bape Olympics",
     description:
       "Events, medals and questionable athleticism.",
-    href: "/bape/olympics",
+    href: "/olympics",
   },
   {
     imageSrc: BEERPONG_LEAGUE_LOGO,
     title: "Bape Beer Pong League",
     description:
       "Fixtures, results and standings.",
-    href: "/bape/beerpong",
+    href: "/beerpong",
   },
 ]
 
@@ -96,7 +96,7 @@ export default function Home() {
                         width={700}
                         height={400}
                         sizes="(min-width: 1152px) 532px, (min-width: 768px) 46vw, 100vw"
-                        className={`h-full w-full motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03] ${project.href === "/bape/beerpong" ? "object-contain p-5" : "object-cover"}`}
+                        className={`h-full w-full motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03] ${project.href === "/beerpong" ? "object-contain p-5" : "object-cover"}`}
                       />
                     </div>
                     <div className="flex flex-1 flex-col pt-5">

@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 
 const items = [
-  { href: "/bape/beerpong/2026-2027", label: "Home" },
+  { href: "/beerpong", label: "Home" },
   { href: "/bape/beerpong/teams", label: "Teams" },
   { href: "/bape/beerpong/history", label: "History" },
   { href: "/bape/beerpong/rules", label: "Rules" },

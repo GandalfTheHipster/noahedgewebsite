@@ -1,4 +1,7 @@
 import type { OlympicPageData } from "@/lib/data/olympics/olympics-template"
+import { photoDays2023 } from "./2023-images"
+
+const hotel = "Comfort Inn & Suites Goodearth"
 
 const teamsPhoto = "https://lh3.googleusercontent.com/d/1FW3jidZiK2yC5sh5KNSmlrG5_7oc472U"
 
@@ -11,8 +14,54 @@ export const OLYMPICS_2023_DATA: OlympicPageData = {
   title: "Bape Olympics 2023",
   date: "2023",
   location: "Perth CBD",
+  startDate: "November 24th – 27th 2023",
+  calendar: [
+    {
+      date: "2023-11-24",
+      label: "Friday, 24 November",
+      items: [
+        { name: "Team Rallies", time: "10:30 am–12 pm", location: "Noah’s House" },
+        { name: "Opening Ceremony 🎉", time: "2:30–3:30 pm", location: hotel },
+        { name: "🇳🇴 Cooking – Norway", time: "4:30–6 pm", location: hotel },
+        { eventId: "trivia", time: "6–7 pm", location: hotel },
+        { eventId: "fifa-singles", time: "7–10:30 pm", location: hotel },
+        { eventId: "fifa-doubles", time: "10:30 pm–1 am", location: hotel },
+      ],
+    },
+    {
+      date: "2023-11-25",
+      label: "Saturday, 25 November",
+      items: [
+        { eventId: "basketball", time: "12:30–2 pm", location: "Lords Recreation" },
+        { eventId: "futsal", time: "2–3:30 pm", location: "Lords Recreation" },
+        { name: "🇰🇿 Cooking – Kazakhstan", time: "4:30–6 pm", location: hotel },
+        { eventId: "pool", time: "7:30–9 pm", location: "Pot Black Northbridge" },
+        { eventId: "darts", time: "9:30–11:30 pm", location: "Flight Club" },
+      ],
+    },
+    {
+      date: "2023-11-26",
+      label: "Sunday, 26 November",
+      items: [
+        { eventId: "sprint", time: "12:30–1 pm", location: "Wellington Square" },
+        { eventId: "two-square", time: "1–2 pm", location: "Wellington Square" },
+        { eventId: "cricket", time: "2–3:30 pm", location: "Wellington Square" },
+        { name: "🇰🇷 Cooking – South Korea", time: "4:30–6 pm", location: hotel },
+        { eventId: "beer-pong", time: "7–10 pm", location: hotel },
+        { name: "Closing Ceremony 🏆", time: "11 pm–12 am", location: hotel },
+      ],
+    },
+    {
+      date: "2023-11-27",
+      label: "Monday, 27 November",
+      items: [
+        { name: "Debrief & End of Olympics", time: "11 am–12:30 pm", location: "Noah’s House" },
+      ],
+    },
+  ],
   imageOfTheDay: trophyPhoto,
-  // Add image links for the Images page here.
+  photoDays: photoDays2023,
+  // Original featured photo captions retained for other archive consumers.
   images: [
     {
       src: trophyPhoto,

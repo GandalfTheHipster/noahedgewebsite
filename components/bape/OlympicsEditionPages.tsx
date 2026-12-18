@@ -68,7 +68,6 @@ export function OlympicsOverviewPage({ data }: OlympicsEditionPageProps) {
         />
 
         {teamRosterPanel}
-        {!is2026 && data.calendar?.length ? <OlympicsCalendar data={data} /> : null}
       </section>
     </OlympicsPageFrame>
   )
@@ -92,6 +91,26 @@ export function OlympicsTeamsPage({ data }: OlympicsEditionPageProps) {
 export function OlympicsImagesPage({ data, paginated }: OlympicsEditionPageProps & { paginated?: boolean }) {
   const images = getOlympicImages(data)
   const hasImages = images.length > 0
+
+  if (data.photoDays?.length) {
+    const featuredPhotos = new Map(images.map((image) => [image.src, image]))
+    return (
+      <OlympicsPageFrame data={data}>
+        <section className="grid gap-7 sm:gap-9" aria-label="Photo galleries by day">
+          {data.photoDays.map((day) => (
+            <OlympicsPhotoDay
+              key={day.title}
+              title={day.title}
+              photoGroups={day.photoGroups.map((group) => ({
+                ...group,
+                images: group.images.map((image) => ({ ...image, ...featuredPhotos.get(image.src) })),
+              }))}
+            />
+          ))}
+        </section>
+      </OlympicsPageFrame>
+    )
+  }
 
   if (data.date === "2026" && hasImages) {
     return (
@@ -250,7 +269,7 @@ function OlympicsCalendar({ data }: OlympicsEditionPageProps) {
                     const eventNight = event && "eventNightId" in item
                       ? event.nights?.find((night) => night.id === item.eventNightId)
                       : undefined
-                    const time = "time" in item ? item.time : eventNight?.scheduledTime ?? event?.scheduledTime
+                    const time = ("time" in item ? item.time : undefined) ?? eventNight?.scheduledTime ?? event?.scheduledTime
                     const location = ("location" in item ? item.location : undefined) ?? eventNight?.location ?? event?.location
                     const hasMedalGames = Boolean(event && (
                       ["Team Sports", "Athletics"].includes(getEventCategory(event)) ||
@@ -275,7 +294,7 @@ function OlympicsCalendar({ data }: OlympicsEditionPageProps) {
           </div>
         ))}
       </div>
-      <p className="text-sm leading-6 text-muted-foreground">Calendar subject to change.</p>
+      {data.date === "2023" ? null : <p className="text-sm leading-6 text-muted-foreground">Calendar subject to change.</p>}
     </section>
   )
 }
@@ -296,6 +315,7 @@ export function OlympicsPageFrame({
         />
         <OlympicsSectionNav
           year={data.date}
+          hasCalendar={Boolean(data.calendar?.length)}
           isUpcoming={!hasOlympicsResults(data)}
         />
         {children}
