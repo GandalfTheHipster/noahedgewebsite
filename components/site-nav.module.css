@@ -313,16 +313,13 @@
 }
 
 .trophyScene.titleScene {
-  margin-inline: 3px 25px;
+  transform-origin: center;
+  transform: translateY(-2px) scale(1.25);
 }
 
 @media (max-width: 639px) {
   .titleScene {
     transform: scale(1.25);
-  }
-
-  .trophyScene.titleScene {
-    margin-inline-end: 6px;
   }
 }
 

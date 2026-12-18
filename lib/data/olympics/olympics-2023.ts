@@ -10,6 +10,11 @@ const trophyPhoto = "https://lh3.googleusercontent.com/d/1AStturEnifPoAVoUsXuCtU
 export const OLYMPICS_2023_KAZAKHSTAN_PHOTO = "https://lh3.googleusercontent.com/d/12CvB7IDPNaDQ2lcv4LjTPy7P4hCgqHvN"
 export const OLYMPICS_2023_BASKETBALL_PHOTO = "https://lh3.googleusercontent.com/d/1ArwurKTozGTgHpRQ6Paf81dzWflDY2QC"
 
+export const OLYMPICS_2023_TEAM_PHOTOS: Readonly<Partial<Record<string, string>>> = {
+  Kazakhstan: OLYMPICS_2023_KAZAKHSTAN_PHOTO,
+  "South Korea": "https://lh3.googleusercontent.com/d/1yLH80lphD3rYQtWVYlsXHfMoRswjT3r6",
+}
+
 export const OLYMPICS_2023_DATA: OlympicPageData = {
   title: "Bape Olympics 2023",
   date: "2023",

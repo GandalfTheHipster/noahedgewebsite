@@ -230,8 +230,8 @@ export const BEERPONG_FIXTURES: BeerPongFixture[] = [
     game: 2,
     teamA: "TUR",
     teamB: "PCK",
-    scoreA: 0,
-    scoreB: 3,
+    scoreA: 1,
+    scoreB: 0,
     status: "completed",
   },
   {

@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
+import { pageTab, pageTabList } from "@/components/bape/BapePageChrome"
 import { cn } from "@/lib/utils"
 
 const items = [
@@ -16,7 +17,7 @@ export function BeerPongSectionNav() {
   const pathname = usePathname()
 
   return (
-    <nav aria-label="Beer Pong League" className="col-span-full flex flex-wrap items-center gap-1 sm:col-span-2 sm:col-start-1 sm:row-start-2">
+    <nav aria-label="Beer Pong League" className={pageTabList}>
       {items.map((item) => {
         const isCurrentPage = pathname === item.href
         const isActive = isCurrentPage || pathname.startsWith(`${item.href}/`) || (item.label === "History" && /\/beerpong\/\d{4}-\d{4}$/.test(pathname) && pathname !== items[0].href)
@@ -28,7 +29,7 @@ export function BeerPongSectionNav() {
             scroll={false}
             aria-current={isCurrentPage ? "page" : undefined}
             className={cn(
-              "inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm sm:min-h-0 font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground",
+              pageTab,
               isActive && "bg-muted text-foreground hover:bg-muted hover:text-foreground",
             )}
           >

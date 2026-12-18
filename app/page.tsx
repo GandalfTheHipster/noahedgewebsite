@@ -4,7 +4,8 @@ import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import { SocialLinks } from "@/components/landing/SocialLinks"
-import { SiteNav } from "@/components/site-nav"
+import { BapePageTitle } from "@/components/bape/BapePageChrome"
+import { SiteNav, siteContainer } from "@/components/site-nav"
 import { BEERPONG_LEAGUE_LOGO } from "@/lib/data/beerpong/beerpong"
 import { OLYMPICS_2023_KAZAKHSTAN_PHOTO } from "@/lib/data/olympics/olympics-2023"
 
@@ -31,14 +32,12 @@ export default function Home() {
       <div className="flex min-h-screen w-full flex-col items-center">
         <SiteNav />
 
-        <div className="flex w-full max-w-6xl flex-col items-center px-5 sm:px-8">
-          <section className="grid w-full items-center gap-8 py-12 sm:py-16 md:grid-cols-[1fr_320px] md:gap-16 md:py-20 lg:gap-24">
+        <div className={`${siteContainer} flex flex-col items-center`}>
+          <section className="grid w-full items-center gap-8 py-8 sm:py-12 md:grid-cols-[1fr_320px] md:gap-16 lg:gap-24">
             <div className="flex flex-col items-center gap-6 text-center md:items-start md:text-left">
-              <div className="space-y-5">
-                <h1 className="text-5xl font-semibold leading-[1.05] tracking-[-0.045em] sm:text-6xl lg:text-7xl">
-                  Noah Edge
-                </h1>
-                <p className="mx-auto max-w-lg text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8 md:mx-0">
+              <div className="space-y-4">
+                <BapePageTitle>Noah Edge</BapePageTitle>
+                <p className="mx-auto max-w-lg text-base leading-relaxed text-muted-foreground md:mx-0">
                   Software engineering student at Curtin, based in Perth. Into
                   history, politics and video games.
                 </p>

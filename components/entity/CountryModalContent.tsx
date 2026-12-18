@@ -3,8 +3,12 @@ import Image from "next/image"
 import { OlympicMedalDisclosure } from "@/components/entity/OlympicMedalDisclosure"
 import { PersonProfileButton } from "@/components/entity/PersonProfileButton"
 import { BAPE_PROFILES } from "@/lib/data/BapeProfiles"
-import { OLYMPICS_2021_DATA } from "@/lib/data/olympics/olympics-2021"
-import { OLYMPICS_2023_DATA } from "@/lib/data/olympics/olympics-2023"
+import {
+  OLYMPICS_2021_DATA,
+  OLYMPICS_2021_ROSTER_PHOTO,
+  OLYMPICS_2021_TEAM_PHOTO_CROPS,
+} from "@/lib/data/olympics/olympics-2021"
+import { OLYMPICS_2023_DATA, OLYMPICS_2023_TEAM_PHOTOS } from "@/lib/data/olympics/olympics-2023"
 import { OLYMPICS_2026_DATA, OLYMPICS_2026_TEAM_PHOTOS } from "@/lib/data/olympics/olympics-2026"
 import { expandDivisionResults } from "@/lib/data/olympics/division-results"
 import { compareMedalStandings } from "@/lib/data/olympics/medal-standings"
@@ -35,7 +39,13 @@ export function CountryModalContent({ countryId }: { countryId: string }) {
   const edition = olympicEditions.find((olympics) =>
     olympics.medalTable.some((entry) => entry.name === country.name),
   )
-  const teamPhoto = edition === OLYMPICS_2026_DATA ? OLYMPICS_2026_TEAM_PHOTOS[country.name] : undefined
+  const crop = edition === OLYMPICS_2021_DATA ? OLYMPICS_2021_TEAM_PHOTO_CROPS[country.name] : undefined
+  const teamPhoto = edition === OLYMPICS_2026_DATA
+    ? OLYMPICS_2026_TEAM_PHOTOS[country.name]
+    : edition === OLYMPICS_2023_DATA ? OLYMPICS_2023_TEAM_PHOTOS[country.name]
+    : crop ? OLYMPICS_2021_ROSTER_PHOTO.src : undefined
+  const cropWidth = crop ? crop.right - crop.left : 0
+  const photoScale = crop ? OLYMPICS_2021_ROSTER_PHOTO.width / cropWidth : 1
   const captain = edition?.captains?.[country.name]
   const members = BAPE_PROFILES
     .filter((profile) => profile.country.includes(country.rosterFlag ?? country.flag))
@@ -74,13 +84,24 @@ export function CountryModalContent({ countryId }: { countryId: string }) {
         teamPhoto && "min-h-28 overflow-hidden rounded-xl border bg-muted/35 py-3 pl-3 sm:min-h-32 sm:pl-4",
       )}>
         {teamPhoto && (
-          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-[58%] max-w-60 [mask-image:linear-gradient(to_right,transparent,black_55%)]">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-[58%] max-w-60 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_55%)]">
             <Image
               src={teamPhoto}
               alt=""
-              fill
-              sizes="(max-width: 480px) 58vw, 240px"
-              className="object-cover object-[center_44%] opacity-45 dark:opacity-[0.55]"
+              fill={!crop}
+              width={crop ? OLYMPICS_2021_ROSTER_PHOTO.width : undefined}
+              height={crop ? OLYMPICS_2021_ROSTER_PHOTO.height : undefined}
+              sizes={`(max-width: 480px) ${Math.round(58 * photoScale)}vw, ${Math.round(240 * photoScale)}px`}
+              className={cn(
+                "opacity-45 dark:opacity-[0.55]",
+                crop ? "absolute top-1/2 h-auto max-w-none" : "object-cover",
+                !crop && (country.name === "South Korea" ? "object-[center_18%]" : "object-[center_44%]"),
+              )}
+              style={crop ? {
+                width: `${100 * photoScale}%`,
+                left: `${-100 * crop.left / cropWidth}%`,
+                transform: `translateY(${-100 * crop.centerY / OLYMPICS_2021_ROSTER_PHOTO.height}%)`,
+              } : undefined}
             />
           </div>
         )}

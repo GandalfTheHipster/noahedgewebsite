@@ -1,6 +1,21 @@
 import type { OlympicPageData } from "@/lib/data/olympics/olympics-template"
 
-const rosterPhoto = "https://lh3.googleusercontent.com/d/1_e2sFrmJP01T7N1RymaHMFQbH1UFHaUE"
+export const OLYMPICS_2021_ROSTER_PHOTO = {
+  src: "https://lh3.googleusercontent.com/d/1_e2sFrmJP01T7N1RymaHMFQbH1UFHaUE",
+  width: 1600,
+  height: 1066,
+}
+
+// Horizontal bounds and vertical center in pixels on the shared roster photo.
+export const OLYMPICS_2021_TEAM_PHOTO_CROPS: Readonly<Partial<Record<string, {
+  left: number
+  right: number
+  centerY: number
+}>>> = {
+  "Cote d'Ivoire": { left: 26, right: 600, centerY: 530 },
+  Yugoslavia: { left: 600, right: 1018, centerY: 495 },
+  Germany: { left: 1018, right: 1590, centerY: 500 },
+}
 
 export const OLYMPICS_2021_CHESS_PHOTO = "https://lh3.googleusercontent.com/d/15vYgrbW5eEMhr9I9Cj6lFG9DnYexs-kw"
 
@@ -29,10 +44,10 @@ export const OLYMPICS_2021_DATA: OlympicPageData = {
   title: "Bape Olympics 2021",
   date: "2021",
   location: "Rockingham",
-  imageOfTheDay: rosterPhoto,
+  imageOfTheDay: OLYMPICS_2021_ROSTER_PHOTO.src,
   images: [
     {
-      src: rosterPhoto,
+      src: OLYMPICS_2021_ROSTER_PHOTO.src,
       caption: "The Rosters 2021",
     },
     {

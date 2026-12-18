@@ -6,10 +6,28 @@ import { cn } from "@/lib/utils"
 export function BapePageShell({ children }: { children: ReactNode }) {
   return (
     <main className="flex w-full flex-1 flex-col items-center">
-      <div className="w-full max-w-7xl px-4 py-4 sm:px-5 sm:py-6">
+      <div className="w-full py-8 sm:py-12">
         {children}
       </div>
     </main>
+  )
+}
+
+export const pageTabList = "flex flex-wrap items-center gap-1"
+export const pageTab = "inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground sm:min-h-0 sm:px-3"
+export const pageHeader = "flex flex-col gap-2.5 border-b border-border pb-2.5 sm:gap-3 sm:pb-3"
+
+export function BapePageTitle({
+  children,
+  as: Title = "h1",
+}: {
+  children: ReactNode
+  as?: "h1" | "p"
+}) {
+  return (
+    <Title className="text-balance text-[clamp(2.25rem,5vw,3.25rem)] font-bold leading-none tracking-tight">
+      {children}
+    </Title>
   )
 }
 

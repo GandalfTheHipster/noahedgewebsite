@@ -1,3 +1,4 @@
+import { SeasonStats } from "./SeasonStats"
 import Image from "next/image"
 import Link from "next/link"
 
@@ -19,7 +20,12 @@ import { BEERPONG_COMPLETED_FIXTURES } from "@/lib/data/beerpong/BeerPongFixture
 import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
 import { cn } from "@/lib/utils"
 
-export default function BeerPongSeasonArchivePage() {
+export default async function BeerPongSeasonArchivePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string | string[] }>
+}) {
+  const { tab } = await searchParams
   const { champion, images, minorPremiers, photo, runnerUpCode, title } = BEERPONG_2025_26_ARCHIVE
   const honoursOrder = [champion.code, runnerUpCode, minorPremiers.code]
   const getHonoursRank = (code: string) => {
@@ -118,7 +124,7 @@ export default function BeerPongSeasonArchivePage() {
   return (
     <BapePageShell>
       <div className="flex flex-col gap-5 sm:gap-8">
-        <BeerPongPageHeader mobileOnly />
+        <BeerPongPageHeader seasonTitle={title} />
         <section className="overflow-hidden rounded-[1.5rem] border border-border/70 bg-card shadow-sm">
           <div className="relative isolate grid min-h-28 place-items-center overflow-hidden bg-muted/30 sm:min-h-52">
             <Image
@@ -139,20 +145,15 @@ export default function BeerPongSeasonArchivePage() {
               className="size-20 object-contain drop-shadow-lg sm:size-32"
             />
           </div>
-          <div className="p-4 sm:p-6">
-            <p className="hidden text-sm font-medium text-muted-foreground sm:block">Bape Beer Pong League</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-5xl">
-              {title}
-            </h1>
-          </div>
         </section>
 
-        <Tabs defaultValue="overview" className="gap-5">
+        <Tabs defaultValue={tab === "stats" ? "stats" : "overview"} className="gap-5">
           <div className="overflow-x-auto border-b border-border">
             <TabsList variant="line" aria-label="Season archive" className="h-11 w-full justify-start sm:w-fit">
               <TabsTrigger value="overview" className="px-2 sm:px-5">Overview</TabsTrigger>
               <TabsTrigger value="playoffs" className="px-2 sm:px-5">Playoffs</TabsTrigger>
               <TabsTrigger value="results" className="px-2 sm:px-5">Results</TabsTrigger>
+              <TabsTrigger value="stats" className="px-2 sm:px-5">Stats</TabsTrigger>
               <TabsTrigger value="images" className="px-2 sm:px-5">Images</TabsTrigger>
             </TabsList>
           </div>
@@ -171,6 +172,10 @@ export default function BeerPongSeasonArchivePage() {
             <BapeSectionHeader title="Regular-season results" />
             <BeerPongSeasonResults fixtures={BEERPONG_COMPLETED_FIXTURES} />
             <BeerPongPointsChart fixtures={BEERPONG_COMPLETED_FIXTURES} />
+          </TabsContent>
+
+          <TabsContent value="stats" className="min-w-0">
+            <SeasonStats />
           </TabsContent>
 
           <TabsContent value="images" className="min-w-0 space-y-5">

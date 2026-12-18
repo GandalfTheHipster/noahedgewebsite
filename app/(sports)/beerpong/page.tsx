@@ -1,49 +1,91 @@
-import { ArrowRight } from "lucide-react"
+import { ArrowRight, Trophy } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 
-import { BapePageShell, BapePanel } from "@/components/bape/BapePageChrome"
+import { BapePageShell } from "@/components/bape/BapePageChrome"
 import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
+import { BEERPONG_LEAGUE_LOGO } from "@/lib/data/beerpong/beerpong"
 import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
 
 export default function BeerPong2027SeasonPage() {
-  const { title: championSeason, champion } = BEERPONG_2025_26_ARCHIVE
+  const { champion, photo } = BEERPONG_2025_26_ARCHIVE
 
   return (
     <BapePageShell>
       <div className="flex flex-col gap-5 sm:gap-8">
         <BeerPongPageHeader />
-        <BapePanel className="grid overflow-hidden rounded-xl sm:grid-cols-[minmax(0,1fr)_minmax(16rem,0.72fr)]">
-          <section aria-labelledby="season-heading" className="px-5 py-7 sm:px-8 sm:py-10 lg:p-10">
-            <h2 id="season-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
-              2027 Season
-            </h2>
-            <p className="mt-2 text-lg text-muted-foreground sm:text-xl">
-              Returns <time dateTime="2027-02-06" className="font-semibold text-foreground">6 February 2027</time>
-            </p>
-          </section>
-          <section
-            aria-labelledby="current-champion-heading"
-            className="flex flex-col justify-center border-t border-amber-900/15 bg-[#f6f1e8] px-5 py-5 text-stone-900 dark:border-amber-100/15 dark:bg-[#24211c] dark:text-stone-100 sm:border-l sm:border-t-0 sm:px-6 lg:px-8"
+        <article
+          aria-labelledby="expansion-headline"
+          className="grid overflow-hidden rounded-xl border bg-card sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]"
+        >
+          <div
+            role="img"
+            aria-label="The league logo above two placeholder team crests marked with question marks"
+            className="grid min-h-56 place-items-center bg-[radial-gradient(ellipse_at_top,#354963,#101622_75%)] px-4 py-6 text-white"
           >
-            <h2 id="current-champion-heading" className="text-xs font-semibold uppercase tracking-wider text-[#775b2f] dark:text-[#d6bd8e]">
-              Current Champion
+            <div aria-hidden="true" className="flex w-full max-w-72 flex-col items-center gap-4">
+              <div className="grid size-14 place-items-center">
+                <Image src={BEERPONG_LEAGUE_LOGO} alt="" width={48} height={48} className="object-contain" />
+              </div>
+              <div className="flex w-full items-center justify-center gap-6">
+                <span className="grid h-24 w-20 place-items-center bg-sky-300/20 text-4xl font-bold text-sky-100 [clip-path:polygon(0_0,100%_0,100%_68%,50%_100%,0_68%)]">?</span>
+                <span className="grid h-24 w-20 place-items-center bg-amber-300/20 text-4xl font-bold text-amber-100 [clip-path:polygon(0_0,100%_0,100%_68%,50%_100%,0_68%)]">?</span>
+              </div>
+            </div>
+          </div>
+          <div className="px-5 py-6 sm:px-8 sm:py-8">
+            <p className="text-sm font-medium text-muted-foreground">Expansion rumours</p>
+            <h2 id="expansion-headline" className="mt-2 text-2xl font-semibold leading-tight">
+              Could two new teams join the BBPL?
             </h2>
+            <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+              The Bape Beer Pong League could grow from six teams to eight. Steph Payne, Connor Lukosius and
+              Roisin Robinson are among the names rumoured to be involved.
+            </p>
+            <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+              The expansion, team names and lineups are all still unconfirmed.
+            </p>
+          </div>
+        </article>
+
+        <article
+          aria-labelledby="championship-headline"
+          className="grid overflow-hidden rounded-xl border bg-card sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]"
+        >
+          <div className="relative aspect-video sm:aspect-auto">
+            <Image
+              src={photo}
+              alt=""
+              fill
+              sizes="(min-width: 1280px) 520px, (min-width: 640px) 42vw, 100vw"
+              className="object-cover"
+            />
+            <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-4 bg-gradient-to-t from-black/85 to-transparent px-5 pb-4 pt-12 sm:px-6">
+              <Image src={champion.logo} alt="Taplin BPC crest" width={80} height={80} className="size-16 object-contain drop-shadow-lg sm:size-20" />
+              <Trophy aria-hidden="true" className="size-12 text-amber-300 drop-shadow-lg sm:size-16" strokeWidth={1.75} />
+            </div>
+          </div>
+          <div className="px-5 py-6 sm:px-8 sm:py-8">
+            <p className="text-sm font-medium text-muted-foreground">2025/26 Playoffs</p>
+            <h2 id="championship-headline" className="mt-2 text-2xl font-semibold leading-tight">
+              Taplin BPC wins the 2025/26 championship
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+              Taplin BPC defeated Kobe Beer Pong 1–0 in the Grand Final to claim the Bape Beer Pong League title.
+            </p>
+            <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+              Taplin reached the final with a 4–0 semifinal win over Pong Club Kvrgic. Kobe booked its spot by beating
+              minor premiers Dempsey BPC 1–0 before facing Taplin for the title.
+            </p>
             <Link
               href="/bape/beerpong/2025-2026"
-              className="group mt-3 flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-4"
+              className="mt-5 inline-flex items-center gap-2 rounded text-sm font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-amber-900/15 bg-white/60 dark:border-amber-100/15 dark:bg-white/10 sm:size-14">
-                <Image src={champion.logo} alt="" width={40} height={40} className="size-8 object-contain sm:size-10" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-lg font-semibold leading-tight tracking-tight group-hover:underline sm:text-xl">{champion.name}</p>
-                <p className="mt-0.5 text-sm text-[#775b2f] dark:text-[#d6bd8e]">{championSeason}</p>
-              </div>
-              <ArrowRight aria-hidden="true" className="ml-auto size-4 shrink-0 text-[#775b2f] dark:text-[#d6bd8e] motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
+              View the 2025/26 season results
+              <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
-          </section>
-        </BapePanel>
+          </div>
+        </article>
       </div>
     </BapePageShell>
   )

@@ -28,7 +28,7 @@ export function OlympicsEventResultsList({
   return (
     <div aria-label={`${category} results, ${year}`} className="grid min-w-0 divide-y divide-border/40 rounded-2xl border border-border/60 bg-background px-3 sm:px-4">
       {events.map((event) => (
-        <div key={event.id} className="grid min-w-0 grid-cols-2 items-center gap-2 py-2.5 sm:gap-4">
+        <div key={event.id} id={`event-${event.id}`} className="grid min-w-0 scroll-mt-24 target:bg-muted/50 grid-cols-2 items-center gap-2 py-2.5 sm:gap-4">
           <h3 className="min-w-0">
             <UpcomingOlympicsEvent event={event} teamRosters={teamRosters} result />
           </h3>

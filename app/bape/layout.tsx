@@ -1,4 +1,4 @@
-import { SiteNav } from "@/components/site-nav"
+import { SiteNav, siteContainer } from "@/components/site-nav"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 
 export default function BapeLayout({
@@ -7,21 +7,21 @@ export default function BapeLayout({
   children: React.ReactNode
 }) {
   return (
-    <main className="min-h-screen flex flex-col items-center">
+    <div className="min-h-screen flex flex-col items-center">
       <div className="flex-1 w-full flex flex-col items-center">
         <SiteNav compactContent />
 
         {/* CONTENT */}
-        <div className="flex-1 flex flex-col items-center max-w-5xl w-full px-5 pb-10 pt-4 sm:pt-6">
+        <div className={`${siteContainer} flex flex-1 flex-col items-center pb-10`}>
           {children}
         </div>
 
         {/* FOOTER */}
-        <footer className="w-full flex items-center justify-center border-t mx-auto text-center text-xs gap-8 py-16">
+        <footer className="w-full flex items-center justify-center border-t border-border/60 mx-auto text-center text-xs gap-8 py-8">
           <ThemeSwitcher />
         </footer>
 
       </div>
-    </main>
+    </div>
   )
 }

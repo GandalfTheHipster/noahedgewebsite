@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 
-import { BapePageShell, BapePanel, BapeSectionHeader } from "@/components/bape/BapePageChrome"
+import { ArrowDown, ArrowUp } from "lucide-react"
+
+import { BapePageShell } from "@/components/bape/BapePageChrome"
 import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
 
 export const metadata: Metadata = {
@@ -8,12 +10,6 @@ export const metadata: Metadata = {
 }
 
 const rules = [
-  {
-    title: "Starting Play",
-    content: (
-      <p>The higher-seeded side takes the first shot in every game.</p>
-    ),
-  },
   {
     title: "Beverages",
     content: (
@@ -28,15 +24,27 @@ const rules = [
     ),
   },
   {
-    title: "Rebounding",
+    title: "Elbow Limit",
     content: (
-      <p>If the ball rebounds to the shooter, the shooter must hand it to the opposing side, ending their turn.</p>
+      <p>Players must agree on the elbow line before the competition begins. At release, the shooter’s elbow must stay behind or level with the vertical plane above that line. If the elbow crosses the plane, the shot is forfeited and the ball passes to the opposing side. Stepping back from the line (a Turnbull) is permitted.</p>
+    ),
+  },
+  {
+    title: "Starting Play",
+    content: (
+      <p>The higher-seeded side takes the first shot in every game.</p>
     ),
   },
   {
     title: "Bounce Shots",
     content: (
       <p>Players may bounce the ball off the table toward the opposing cups. The defending side may swipe the ball away as soon as it contacts the table.</p>
+    ),
+  },
+  {
+    title: "Rebounding",
+    content: (
+      <p>If the ball rebounds to the shooter, the shooter must hand it to the opposing side, ending their turn.</p>
     ),
   },
   {
@@ -52,12 +60,6 @@ const rules = [
         <p>If a player knocks over any of their own side’s cups, each cup they knock over is removed from play.</p>
         <p>If a defender catches an incoming shot before it touches the table, the defending side forfeits one cup.</p>
       </>
-    ),
-  },
-  {
-    title: "Elbow Limit",
-    content: (
-      <p>Players must agree on the elbow line before the competition begins. At release, the shooter’s elbow must stay behind or level with the vertical plane above that line. If the elbow crosses the plane, the shot is forfeited and the ball passes to the opposing side. Stepping back from the line (a Turnbull) is permitted.</p>
     ),
   },
   {
@@ -81,29 +83,67 @@ const rules = [
       </>
     ),
   },
-]
+].map(rule => ({ ...rule, id: rule.title.toLowerCase().replaceAll(" ", "-") }))
 
 export default function BeerPongRulesPage() {
   return (
     <BapePageShell>
       <div className="flex flex-col gap-4 sm:gap-8">
         <BeerPongPageHeader />
-        <section aria-labelledby="league-rules" className="w-full max-w-3xl space-y-4">
-          <div id="league-rules">
-            <BapeSectionHeader title="League Rules" description="Version 1.0 · 14 December 2026" />
+        <section aria-labelledby="league-rules" className="space-y-5 sm:space-y-6">
+          <header id="rules-top" className="flex scroll-mt-24 flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+            <h2 id="league-rules" className="text-2xl font-semibold tracking-tight sm:text-3xl">League Rules</h2>
+            <p className="text-sm text-muted-foreground">
+              Version 1.0 · <time dateTime="2026-12-14">14 December 2026</time>
+            </p>
+          </header>
+
+          <div className="grid items-start gap-5 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8">
+            <nav aria-labelledby="rule-contents" className="rounded-xl border bg-muted/30 p-3 sm:p-4 lg:sticky lg:top-24">
+              <h3 id="rule-contents" className="px-2 pb-2 text-sm font-semibold">On this page</h3>
+              <ul className="grid gap-0.5 sm:grid-cols-2 lg:grid-cols-1">
+                {rules.map(({ title, id }, index) => (
+                  <li key={id}>
+                    <a
+                      href={`#${id}`}
+                      className="group flex min-h-10 items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <span className="w-5 shrink-0 text-xs tabular-nums">{index + 1}.</span>
+                      <span className="flex-1">{title}</span>
+                      <ArrowDown aria-hidden="true" className="size-3 shrink-0 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <div className="min-w-0 space-y-4">
+              <ol className="space-y-3">
+                {rules.map(({ title, id, content }, index) => (
+                  <li
+                    key={id}
+                    id={id}
+                    className="grid scroll-mt-24 grid-cols-[auto_minmax(0,1fr)] gap-x-3 rounded-xl border bg-card p-4 target:border-foreground/40 target:bg-muted/40 sm:gap-x-4 sm:p-5"
+                  >
+                    <span aria-hidden="true" className="grid size-8 place-items-center rounded-md bg-muted text-sm font-medium tabular-nums text-muted-foreground">
+                      {index + 1}
+                    </span>
+                    <div>
+                      <h3 className="pt-0.5 text-lg font-semibold leading-snug tracking-tight">{title}</h3>
+                      <div className="mt-2 max-w-prose space-y-2 text-base leading-relaxed text-muted-foreground">
+                        {content}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+
+              <a href="#rules-top" className="inline-flex min-h-11 items-center gap-2 rounded text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <ArrowUp aria-hidden="true" className="size-4" />
+                Back to top
+              </a>
+            </div>
           </div>
-          <BapePanel className="px-5 sm:px-8">
-            <ol className="divide-y divide-border">
-              {rules.map(({ title, content }, index) => (
-                <li key={title} className="py-4 sm:py-5">
-                  <h3 className="text-lg font-semibold tracking-tight">{index + 1}. {title}</h3>
-                  <div className="mt-2 space-y-2 text-sm leading-6 text-muted-foreground">
-                    {content}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </BapePanel>
         </section>
       </div>
     </BapePageShell>

@@ -28,7 +28,7 @@ export const BEERPONG_TEAMS: LeagueTeam[] = [
     pts: 24,
     w: 8,
     l: 2,
-    netCups: 14,
+    netCups: 15,
     players: [6], // Thomas
   },
   {
@@ -56,7 +56,7 @@ export const BEERPONG_TEAMS: LeagueTeam[] = [
     pts: 15,
     w: 5,
     l: 5,
-    netCups: 8,
+    netCups: 7,
     players: [4, 8], // Lucas and Joseph
   },
   {
@@ -67,10 +67,10 @@ export const BEERPONG_TEAMS: LeagueTeam[] = [
     color: "#427bc3",
     logo: "https://lh3.googleusercontent.com/d/1SYa0kzpB8ztIFvXJcw8t5EFSN1nOdIKI",
     mp: 10,
-    pts: 12,
-    w: 4,
-    l: 6,
-    netCups: -9,
+    pts: 15,
+    w: 5,
+    l: 5,
+    netCups: -10,
     players: [3], // Andrew
   },
   {
@@ -95,10 +95,10 @@ export const BEERPONG_TEAMS: LeagueTeam[] = [
     color: "#cf971d",
     logo: "https://lh3.googleusercontent.com/d/1yGQYjplk7i5gcWZyIEMLPSjiEKmpfEqz",
     mp: 10,
-    pts: 6,
-    w: 2,
-    l: 8,
-    netCups: -7,
+    pts: 3,
+    w: 1,
+    l: 9,
+    netCups: -16,
     players: [5], // Aleksa
   },
 ]
