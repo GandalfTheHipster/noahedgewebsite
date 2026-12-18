@@ -4,11 +4,11 @@ import { ChevronRight, Medal, Award, Sparkles, Trophy, BarChart3 } from "lucide-
 import {
   BapePageShell,
   BapePageTitle,
-  pageHeader,
   BapeSectionHeader,
 } from "@/components/bape/BapePageChrome"
 import { Button } from "@/components/ui/button"
 import { OlympicsEditionCard } from "@/components/bape/OlympicsEditionCard"
+import { TrophyAnimation } from "@/components/sports-animations"
 import { OLYMPICS_2021_DATA } from "@/lib/data/olympics/olympics-2021"
 import { OLYMPICS_2023_DATA } from "@/lib/data/olympics/olympics-2023"
 import { OLYMPICS_2026_DATA } from "@/lib/data/olympics/olympics-2026"
@@ -81,8 +81,13 @@ export function OlympicsHub({ view }: { view: "Home" | "Editions" | "Stats" }) {
   return (
     <BapePageShell>
       <div className="flex flex-col gap-5 sm:gap-8">
-        <header className={pageHeader}>
-          <BapePageTitle>Bape Olympics</BapePageTitle>
+        <header>
+          <BapePageTitle>
+            <span className="inline-flex items-center gap-2 sm:gap-3">
+              <span>Bape Olympics</span>
+              <TrophyAnimation besideTitle />
+            </span>
+          </BapePageTitle>
         </header>
 
         {view !== "Stats" && (

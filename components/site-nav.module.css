@@ -313,8 +313,34 @@
 }
 
 .trophyScene.titleScene {
-  transform-origin: center;
-  transform: translateY(-2px) scale(1.25);
+  width: 0.9em;
+  height: 1em;
+  transform: none;
+}
+
+.trophyScene.titleScene::before {
+  inset: 27% 0 auto;
+  height: 34%;
+  border: 0;
+  background: linear-gradient(155deg, #f8fafc 6%, #9ca5b0 30%, #4b5563 58%, #dce2e8 82%, #687281);
+  mask: radial-gradient(ellipse at center, transparent 53%, #000 56%, #000 71%, transparent 74%);
+}
+
+.trophyScene.titleScene .trophy {
+  inset: 0;
+  background:
+    linear-gradient(90deg, #20232a, #707985 32%, #343a44 65%, #181c22)
+      center bottom / 67% 16% no-repeat,
+    linear-gradient(115deg, transparent 40%, #fff9 49%, transparent 58%)
+      160% center / 220% 100% no-repeat,
+    linear-gradient(90deg, #4b5360 15%, #aeb9c4 27%, #fafcff 39%, #c4cdd7 51%, #737e8b 65%, #dce2e8 81%)
+      center / 100% 100% no-repeat;
+}
+
+.trophyScene.titleScene .trophy::before {
+  top: 26%;
+  height: 5%;
+  background: linear-gradient(#fff, #b6c1cc 45%, #687281);
 }
 
 @media (max-width: 639px) {
