@@ -6,7 +6,7 @@ import { BEERPONG_LEAGUE_LOGO } from "@/lib/data/beerpong/beerpong"
 
 export function BeerPongPageHeader({ seasonTitle }: { seasonTitle?: string }) {
   return (
-    <header className="flex flex-col gap-4 sm:gap-5">
+    <header className="flex flex-col gap-4 border-b border-border pb-2.5 sm:gap-5 sm:pb-3">
       <BapePageTitle>
         <span className="inline-flex items-center gap-2 sm:gap-3">
           {seasonTitle ? <span>{seasonTitle}</span> : (
