@@ -4,7 +4,7 @@ import { getSpotlightFacts } from "@/lib/data/olympics/spotlight"
 
 export default function OlympicsSpotlightPage() {
   return (
-    <OlympicsStatsFrame title="Bape Olympics Spotlight">
+    <OlympicsStatsFrame>
       <OlympicsSpotlight facts={getSpotlightFacts()} />
     </OlympicsStatsFrame>
   )

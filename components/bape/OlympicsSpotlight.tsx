@@ -41,39 +41,18 @@ function linkNames(text: string, linkedNames: Set<string>) {
   })
 }
 
-function BowlingLineup({ players, onPhoto }: { players: NonNullable<SpotlightFact["lineup"]>; onPhoto: boolean }) {
-  return (
-    <ul aria-label="Estonia’s Wii Bowling scores" className={cn("grid grid-cols-2 gap-px", onPhoto ? "bg-white/15" : "bg-border")}>
-      {players.map(player => (
-        <li key={player.id} className={cn("min-w-0", onPhoto ? "bg-slate-950/25" : "bg-muted/60")}>
-          <EntityTrigger
-            type="person"
-            id={player.id}
-            className={cn("grid h-full w-full justify-items-center gap-1 p-2 text-center", onPhoto && "focus-visible:ring-inset focus-visible:ring-white")}
-            aria-label={`${player.name}, ${player.score} pins`}
-          >
-            <Image src={player.image} alt="" width={72} height={72} className="size-16 rounded-full object-cover object-top sm:size-[4.5rem]" />
-            <span className="text-xs font-medium leading-tight">{player.name}</span>
-            <span className="text-sm font-semibold tabular-nums">{player.score}</span>
-          </EntityTrigger>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
 const layouts = {
   "widest-win": "feature",
   "beer-pong": "photo",
   "medal-lead": "landscape",
   "silver-and-bronze": "landscape",
   "pickleball-division-1": "photo",
-  "team-bowling": "feature",
+  "kyle-taplin-titles": "feature",
   "mario-kart": "landscape",
   drinking: "landscape",
   "team-rankings": "feature",
   "individual-bowling": "stat",
-  "fifa-singles": "stat",
+  "team-bowling": "photo",
   pool: "photo",
   cooking: "photo",
 } as const satisfies Record<SpotlightFact["id"], "feature" | "landscape" | "stat" | "photo">
@@ -81,46 +60,39 @@ const layouts = {
 export function OlympicsSpotlight({ facts }: { facts: SpotlightFact[] }) {
   return (
     <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:gap-5">
-      {facts.map(({ id, label, emoji, subject, image, lineupPhoto, photo, portrait, portraitOverlay, lineup, value, headline, detail, href }) => {
+      {facts.map(({ id, label, emoji, subject, image, photo, portrait, portraitOverlay, portraitBackground, value, headline, detail, href }) => {
         const layout = layouts[id]
         const feature = layout === "feature"
         const landscape = layout === "landscape"
         const stat = layout === "stat"
-        const media = photo?.src || image
+        const showPortraitBackground = Boolean(portraitBackground && (!photo || portraitOverlay))
+        const media = (showPortraitBackground && portraitOverlay ? portraitBackground : photo?.src) || image
         const portraitPanel = landscape && portrait && !photo
-        const hasLineup = Boolean(lineup?.length)
-        const hasMedia = Boolean(media) || hasLineup
+        const hasMedia = Boolean(media)
         const linkedNames = new Set<string>()
-        const picture = lineup?.length ? (
-          <div className={cn(
-            "relative isolate grid min-w-0 overflow-hidden lg:order-last",
-            lineupPhoto ? "bg-slate-950 text-white" : "bg-muted/40",
-          )}>
-            {lineupPhoto && (
-              <div className="pointer-events-none absolute inset-0 -z-10">
-                <Image
-                  src={lineupPhoto}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1024px) 340px, 100vw"
-                  className="object-cover object-[40%_45%]"
-                />
-                <div className="absolute inset-0 bg-slate-950/55" />
-              </div>
-            )}
-            <BowlingLineup players={lineup} onPhoto={Boolean(lineupPhoto)} />
-          </div>
-        ) : media && (
+        const picture = media && (
           <div className={cn(
             "relative isolate overflow-hidden bg-muted",
             stat ? "size-[4.5rem] shrink-0 rounded-xl sm:size-20" : "h-36 sm:h-40",
             !stat && photo && "h-40 sm:h-44",
+            id === "widest-win" && "h-52 sm:h-64",
+            id === "team-bowling" && "aspect-video h-auto sm:h-auto",
             feature && "lg:h-full lg:min-h-52",
             feature && id !== "widest-win" && "lg:order-last",
             landscape && "lg:h-44",
+            (id === "mario-kart" || id === "drinking") && photo && "aspect-[2/1] h-auto sm:h-auto lg:h-auto",
             portraitPanel && "lg:h-full lg:min-h-40",
 
           )}>
+            {showPortraitBackground && !portraitOverlay && portraitBackground && (
+              <Image
+                src={portraitBackground}
+                alt=""
+                fill
+                sizes={stat ? "96px" : "(min-width: 1024px) 320px, 50vw"}
+                className="scale-110 object-cover brightness-[.35] blur-sm"
+              />
+            )}
             <Image
               src={media}
               alt=""
@@ -128,7 +100,9 @@ export function OlympicsSpotlight({ facts }: { facts: SpotlightFact[] }) {
               sizes={stat ? "96px" : landscape ? "(min-width: 1024px) 510px, 50vw" : "(min-width: 1024px) 350px, (min-width: 640px) 50vw, 100vw"}
               style={photo?.position ? { objectPosition: photo.position } : undefined}
               className={cn(
-                portrait && !photo && !stat ? "object-contain object-bottom" : "object-cover",
+                id === "pickleball-division-1" && photo && "origin-[49%_63%] scale-[1.25]",
+                showPortraitBackground && portraitOverlay && "scale-110 brightness-[.35] blur-sm",
+                portrait && !photo && (showPortraitBackground || !stat) ? "object-contain object-bottom" : "object-cover",
                 portrait && !photo && stat && "object-[center_26%]",
               )}
             />
@@ -138,11 +112,6 @@ export function OlympicsSpotlight({ facts }: { facts: SpotlightFact[] }) {
                   <Image src={image} alt={subject} width={192} height={192} className="size-36 object-contain object-bottom sm:size-44" />
                 </EntityTrigger>
               </div>
-            )}
-            {photo && !stat && (
-              <span className="absolute bottom-2 left-2 rounded-md bg-black/75 px-2 py-1 text-xs text-white">
-                {photo.caption}
-              </span>
             )}
           </div>
         )
@@ -168,37 +137,27 @@ export function OlympicsSpotlight({ facts }: { facts: SpotlightFact[] }) {
             )}
           >
             {!stat && picture}
-            <div className={cn("flex min-w-0 flex-col p-4", feature && "lg:justify-center lg:p-5")}>
-              {stat ? (
-                <div className="mb-1 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-medium text-muted-foreground">
-                      {emoji && <span aria-hidden="true">{emoji}</span>}
-                      {eventLink}
-                    </p>
-                    <p className="mt-2 break-words text-2xl font-semibold leading-tight tracking-tight text-amber-700 tabular-nums dark:text-amber-300">
-                      {value}
-                    </p>
-                  </div>
-                  {picture}
+            <div className={cn("flex min-w-0 flex-col p-4", feature && "lg:p-5")}>
+              <div className={cn(stat && "flex items-center justify-between gap-3")}>
+                <div className="min-w-0">
+                  {value && (
+                    <p className={cn(
+                      "mb-1.5 font-semibold text-amber-700 tabular-nums dark:text-amber-300",
+                      stat && "text-2xl leading-tight tracking-tight",
+                      feature && "lg:text-3xl lg:tracking-tight",
+                    )}>{value}</p>
+                  )}
+                  <h2 className={cn("text-lg font-semibold leading-snug tracking-tight", feature && "lg:text-2xl")}>
+                    {linkNames(headline, linkedNames)}
+                  </h2>
                 </div>
-              ) : (
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
-                  <p className="flex items-center gap-1.5 font-medium text-muted-foreground">
-                    {emoji && <span aria-hidden="true">{emoji}</span>}
-                    {eventLink}
-                  </p>
-                  <span className={cn(
-                    "font-semibold text-amber-700 tabular-nums dark:text-amber-300",
-                    feature && "lg:basis-full lg:pt-2 lg:text-3xl lg:tracking-tight",
-                  )}>{value}</span>
-                </div>
-              )}
-              <h2 className={cn("mt-3 text-lg font-semibold leading-snug tracking-tight", feature && "lg:text-2xl")}>
-                {linkNames(headline, linkedNames)}
-              </h2>
+                {stat && picture}
+              </div>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{linkNames(detail, linkedNames)}</p>
-
+              <p className="mt-auto flex flex-wrap items-center gap-x-1.5 gap-y-1 pt-3 text-sm font-medium text-muted-foreground">
+                {emoji && <span aria-hidden="true">{emoji}</span>}
+                {eventLink}
+              </p>
             </div>
           </article>
         )

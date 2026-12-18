@@ -7,10 +7,10 @@ import {
   BapeSortableTable,
   BapeTableRank,
 } from "@/components/bape/BapeSortableTable"
+import { OlympicsMedalCount, olympicsMedals } from "@/components/bape/OlympicsMedalCount"
 import { OlympicsStatsAthlete } from "@/components/bape/OlympicsStatsAthlete"
 import { EntityTrigger } from "@/components/entity/EntityTrigger"
 import { getOlympicCountry } from "@/lib/data/olympics/countries"
-import { cn } from "@/lib/utils"
 
 export type AllTimeLeaderboardAthlete = {
   id: number
@@ -23,12 +23,6 @@ export type AllTimeLeaderboardAthlete = {
   bronze: number
   medals: number
 }
-
-const medals = [
-  { key: "gold", label: "Gold", shortLabel: "G", color: "bg-[#f8c75c] text-neutral-950 ring-[#b47a00]/35" },
-  { key: "silver", label: "Silver", shortLabel: "S", color: "bg-[#e5e7e9] text-neutral-950 ring-black/10 dark:bg-[#d8dde3]" },
-  { key: "bronze", label: "Bronze", shortLabel: "B", color: "bg-[#9a5724] text-white ring-[#7a3f16]/40" },
-] as const
 
 const columns: ColumnDef<AllTimeLeaderboardAthlete>[] = [
   {
@@ -51,16 +45,10 @@ const columns: ColumnDef<AllTimeLeaderboardAthlete>[] = [
       </div>
     ),
   },
-  ...medals.map(({ key, label, shortLabel, color }): ColumnDef<AllTimeLeaderboardAthlete> => ({
+  ...olympicsMedals.map(({ key, label, shortLabel, color }): ColumnDef<AllTimeLeaderboardAthlete> => ({
     accessorKey: key,
     header: ({ column }) => <BapeSortableHeader label={label} shortLabel={shortLabel} column={column} />,
-    cell: ({ row }) => (
-      <div className="flex justify-center">
-        <span className={cn("grid size-6 place-items-center rounded-full text-xs font-bold tabular-nums ring-1 ring-inset sm:size-8 sm:text-sm", color)}>
-          {row.original[key]}
-        </span>
-      </div>
-    ),
+    cell: ({ row }) => <OlympicsMedalCount value={row.original[key]} color={color} />,
   })),
 ]
 

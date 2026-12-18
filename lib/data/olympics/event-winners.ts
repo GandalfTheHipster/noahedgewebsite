@@ -1,5 +1,6 @@
 import { BAPE_PROFILES } from "@/lib/data/BapeProfiles"
 import { get2026OlympicCountry } from "@/lib/data/olympics/all-time"
+import { getOlympicCountry } from "@/lib/data/olympics/countries"
 import { OLYMPICS_2021_DATA } from "@/lib/data/olympics/olympics-2021"
 import { OLYMPICS_2023_DATA } from "@/lib/data/olympics/olympics-2023"
 import { OLYMPICS_2026_DATA } from "@/lib/data/olympics/olympics-2026"
@@ -23,12 +24,17 @@ for (const profile of BAPE_PROFILES) {
 export type EventWinners = {
   name: string
   emoji: string
-  results: { year: number; division?: string; winners: string[]; athletes?: string[] }[]
+  results: { year: number; division?: string; winners: string[]; athletes?: string[]; nations: string[] }[]
 }
 
 const events = new Map<string, EventWinners>()
+const profilesByName = new Map(BAPE_PROFILES.map(profile => [
+  `${profile.firstName} ${profile.lastName}`,
+  profile,
+]))
 
-for (const { year, events: editionEvents } of editions) {
+for (const { year, events: editionEvents, medalTable } of editions) {
+  const countries = medalTable.map(entry => getOlympicCountry(entry.name))
   for (const event of editionEvents) {
     if (event.status !== "completed") continue
 
@@ -58,7 +64,17 @@ for (const { year, events: editionEvents } of editions) {
       emoji: id === "team-drinking" ? "🍻" : event.emoji,
       results: [],
     }
-    group.results.push(...results)
+    group.results.push(...results.map(result => ({
+      ...result,
+      nations: [...new Set(result.winners.flatMap(winner => {
+        const country = getOlympicCountry(winner)
+        if (country) return [country.name]
+
+        const profile = profilesByName.get(winner)
+        const teams = countries.filter(team => team && profile?.country.includes(team.rosterFlag ?? team.flag))
+        return teams.length === 1 && teams[0] ? [teams[0].name] : []
+      }))],
+    })))
     events.set(id, group)
   }
 }

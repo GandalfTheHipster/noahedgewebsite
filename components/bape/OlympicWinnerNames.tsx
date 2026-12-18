@@ -21,7 +21,9 @@ export function OlympicWinnerNames({ names }: { names: string[] }) {
           <EntityTrigger
             type={country ? "country" : "person"}
             id={id}
-            className="max-w-full rounded-sm text-inherit underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current"
+            className={country
+              ? "max-w-full rounded-sm text-foreground hover:bg-muted hover:no-underline"
+              : "max-w-full rounded-sm text-inherit underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current"}
           >
             {country && <span aria-hidden="true" className="mr-1.5">{country.flag}</span>}
             {country?.name ?? name}

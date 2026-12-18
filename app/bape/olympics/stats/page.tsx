@@ -6,7 +6,7 @@ const athletes = getAllTimeOlympicAthletes()
 
 export default function OlympicsStatsPage() {
   return (
-    <OlympicsStatsFrame title="Medal table">
+    <OlympicsStatsFrame>
       <AllTimeLeaderboardTable athletes={athletes} />
     </OlympicsStatsFrame>
   )

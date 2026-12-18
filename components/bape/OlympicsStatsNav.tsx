@@ -6,11 +6,11 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 
 const items = [
-  { href: "/bape/olympics/stats/spotlight", label: "Spotlight" },
-  { href: "/bape/olympics/stats", label: "Medals" },
-  { href: "/bape/olympics/stats/teams", label: "Team rankings" },
-  { href: "/bape/olympics/stats/titles", label: "Titles" },
-  { href: "/bape/olympics/stats/event-winners", label: "Event winners" },
+  { href: "/bape/olympics/stats/spotlight", label: "Fun Stats" },
+  { href: "/bape/olympics/stats", label: "All-Time Medal Table" },
+  { href: "/bape/olympics/stats/teams", label: "All-Time Team Rankings" },
+  { href: "/bape/olympics/stats/titles", label: "All-Time Title Rankings" },
+  { href: "/bape/olympics/stats/event-winners", label: "All-Time Event Results" },
 ]
 
 export function OlympicsStatsNav() {
@@ -20,7 +20,7 @@ export function OlympicsStatsNav() {
     <nav aria-label="Olympics statistics" className="-mb-px flex flex-wrap gap-x-5 sm:gap-x-7">
       {items.map((item) => {
         const isCurrentPage = pathname === item.href
-        const isActive = isCurrentPage || (item.label === "Event winners" && pathname.startsWith(`${item.href}/`))
+        const isActive = isCurrentPage || (item.href === "/bape/olympics/stats/event-winners" && pathname.startsWith(`${item.href}/`))
 
         return (
           <Link

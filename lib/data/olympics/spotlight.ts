@@ -1,5 +1,5 @@
 import { getOlympicTeamRankings } from "./team-rankings"
-import { getAllTimeOlympicAthletes } from "./all-time"
+import { getAllTimeOlympicAthletes, getAllTimeOlympicChampions } from "./all-time"
 import { BAPE_PROFILES, getBapeProfileAvatar } from "@/lib/data/BapeProfiles"
 import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
 import { photoDays2023 } from "./2023-images"
@@ -15,12 +15,12 @@ const spotlightOrder = [
   "medal-lead",
   "silver-and-bronze",
   "pickleball-division-1",
-  "team-bowling",
+  "kyle-taplin-titles",
   "mario-kart",
   "drinking",
   "team-rankings",
   "individual-bowling",
-  "fifa-singles",
+  "team-bowling",
   "pool",
   "cooking",
 ] as const
@@ -29,14 +29,13 @@ export type SpotlightFact = {
   id: (typeof spotlightOrder)[number]
   subject: string
   image: string
-  lineupPhoto?: string
   portrait?: boolean
   portraitOverlay?: boolean
-  lineup?: { name: string; image: string; score: number; id: string }[]
+  portraitBackground?: string
   photo?: { src: string; caption: string; position?: string }
   emoji?: string
   label: string
-  value: string
+  value?: string
   headline: string
   detail: string
   href: string
@@ -44,13 +43,22 @@ export type SpotlightFact = {
 
 const editions = [OLYMPICS_2026_DATA, OLYMPICS_2023_DATA, OLYMPICS_2021_DATA]
 
-function subjectDetails(subject: string, year?: string): Pick<SpotlightFact, "subject" | "image" | "portrait"> {
+const bowling2026 = OLYMPICS_2026_DATA.events.find(event => event.id === "wii-bowling")
+
+function subjectDetails(
+  subject: string,
+  year?: string,
+): Pick<SpotlightFact, "subject" | "image" | "portrait" | "portraitBackground"> {
   const profile = BAPE_PROFILES.find(person => `${person.firstName} ${person.lastName}` === subject)
   if (profile) {
+    const team = year === "2026"
+      ? Object.entries(bowling2026?.bowlingScores ?? {}).find(([, scores]) => Object.hasOwn(scores, subject))?.[0]
+      : undefined
     return {
       subject,
       image: getBapeProfileAvatar(profile, year),
       portrait: true,
+      portraitBackground: team ? OLYMPICS_2026_TEAM_PHOTOS[team] : undefined,
     }
   }
 
@@ -95,7 +103,7 @@ function spotlightPhoto(year: string, event: string): SpotlightFact["photo"] {
   const groups = year === "2023"
     ? photoDays2023.flatMap(day => day.photoGroups)
     : year === "2026" ? [...dayTwoPhotoGroups2026, ...dayThreePhotoGroups2026] : []
-  const group = groups.find(group => group.title.includes(event === "FIFA Singles" ? "FIFA Singles & Doubles" : event))
+  const group = groups.find(group => group.title.includes(event))
   const photo = group?.images[1] ?? group?.images[0]
 
   if (photo) return { src: photo.src, caption: `${event} · ${year} archive` }
@@ -111,6 +119,9 @@ export function getSpotlightFacts(): SpotlightFact[] {
     const names = new Intl.ListFormat("en-AU").format(leaders.map(athlete => athlete.name))
     facts.push({
       ...subjectDetails(leaders[0].name),
+      portraitBackground: leaders[0].name === "Jack Coleman"
+        ? "https://lh3.googleusercontent.com/d/1pp1SodFzMYOt02rkiM3tVzA0Wdg-IbEM"
+        : undefined,
       id: "medal-lead",
       emoji: "🏅",
       label: "All-time medals",
@@ -129,15 +140,19 @@ export function getSpotlightFacts(): SpotlightFact[] {
     facts.push({
       ...subjectDetails("Aleksa Kvrgic", "2026"),
       id: "drinking",
+      photo: {
+        src: "https://lh3.googleusercontent.com/d/14p_wpzFDAjQXpZ26PNutCnw1PERuJty0",
+        caption: "2026 Drinking",
+        position: "50% 35%",
+      },
       label: "2026 · Drinking",
-      value: contribution.toFixed(1),
-      headline: "Aleksa Kvrgic led the 2026 Drinking standings",
+      headline: "A Valiant Drinking Defeat",
       detail: `After winning the individual event in 2021 and 2023, Kvrgic posted the highest individual contribution in 2026, scoring ${contribution.toFixed(1)} for bronze medallists Mongolia.`,
       ...eventLink("2026", "drinking", "Drinking"),
     })
   }
 
-  const bowling = OLYMPICS_2026_DATA.events.find(event => event.id === "wii-bowling")
+  const bowling = bowling2026
   const scores = Object.values(bowling?.bowlingScores ?? {}).flatMap(team => Object.entries(team))
   scores.sort(([, a], [, b]) => b - a)
   const [best, secondBest] = scores
@@ -165,10 +180,15 @@ export function getSpotlightFacts(): SpotlightFact[] {
     facts.push({
       ...subjectDetails(gold ?? "", "2026"),
       id: "mario-kart",
+      photo: {
+        src: "https://lh3.googleusercontent.com/d/1MVatSq1p-1J6sng5_8WEJPaQHKEjyxKW",
+        caption: "2026 Mario Kart",
+        position: "50% 34%",
+      },
       label: "2026 · Mario Kart",
-      value: String(margin),
-      headline: `${gold} won Mario Kart by ${margin} ${margin === 1 ? "point" : "points"}`,
-      detail: `${gold} scored ${first}, ahead of ${silver} on ${second} and ${bronze} on ${third}. Just ${first - third} points separated the podium.`,
+      value: `+${margin} ${margin === 1 ? "point" : "points"}`,
+      headline: `${gold} edged ${silver} for Mario Kart gold`,
+      detail: `${gold} took gold with ${first} points, just ahead of ${silver} on ${second}. ${bronze} finished on ${third}, putting the entire podium within ${first - third} points.`,
       ...eventLink("2026", "mario-kart", "Mario Kart"),
     })
   }
@@ -179,6 +199,9 @@ export function getSpotlightFacts(): SpotlightFact[] {
   if (doubleRecord) {
     facts.push({
       ...subjectDetails(doubleRecord.name),
+      portraitBackground: doubleRecord.name === "Thomas Dempsey"
+        ? "https://lh3.googleusercontent.com/d/1cZ5ro1k3T8gnyNsnhEHICWP7wp8fhBMG"
+        : undefined,
       id: "silver-and-bronze",
       emoji: "🥈🥉",
       label: "All-time medals",
@@ -232,20 +255,15 @@ export function getSpotlightFacts(): SpotlightFact[] {
   const [topBowlingTeam, nextBowlingTeam] = bowlingTotals
   if (topBowlingTeam && nextBowlingTeam && bowling?.gold?.includes(topBowlingTeam.team)) {
     const margin = topBowlingTeam.total - nextBowlingTeam.total
-    const lineup = Object.entries(bowling.bowlingScores?.[topBowlingTeam.team] ?? {})
-      .sort(([, a], [, b]) => b - a)
-      .flatMap(([name, score]) => {
-        const profile = BAPE_PROFILES.find(person => `${person.firstName} ${person.lastName}` === name)
-        return profile ? [{ name, image: getBapeProfileAvatar(profile, "2026"), score, id: String(profile.bapeID) }] : []
-      })
+    const teamPhoto = OLYMPICS_2026_TEAM_PHOTOS[topBowlingTeam.team]
     facts.push({
+      ...subjectDetails(topBowlingTeam.team, "2026"),
       id: "team-bowling",
-      subject: topBowlingTeam.team,
-      image: "",
-      lineupPhoto: topBowlingTeam.team === "Estonia"
-        ? "https://lh3.googleusercontent.com/d/1vLYuBWfbyyi4PuTb4qaNzI4xfYzqUYhm"
-        : undefined,
-      lineup,
+      photo: teamPhoto ? {
+        src: teamPhoto,
+        caption: `${topBowlingTeam.team} · 2026 Bape Olympics`,
+        position: "50% 30%",
+      } : undefined,
       label: "2026 · Wii Bowling",
       value: `+${margin} pins`,
       headline: `${topBowlingTeam.team} won Wii Bowling by ${margin} pins`,
@@ -254,16 +272,28 @@ export function getSpotlightFacts(): SpotlightFact[] {
     })
   }
 
+  const taplin = getAllTimeOlympicChampions().find(champion => champion.name === "Kyle Taplin")
+  if (taplin && taplin.championships === editions.length) {
+    const winningTeams = new Intl.ListFormat("en-AU").format(
+      taplin.wins.map(({ country, year }) => `${country} in ${year}`),
+    )
+    facts.push({
+      ...subjectDetails(taplin.name, taplin.wins.at(-1)?.year),
+      id: "kyle-taplin-titles",
+      emoji: "🏆",
+      label: "All-time title rankings",
+      value: `${taplin.championships} for ${editions.length}`,
+      headline: `${taplin.name} has won every Bape Olympics team title`,
+      detail: `He won with ${winningTeams}, taking the overall title with a different team each time.`,
+      href: "/bape/olympics/stats/titles",
+    })
+  }
+
   const archiveStories = [
     {
-      subject: "Noah Edge", year: "2026", event: "Beer Pong", id: "beer-pong", value: "Gold + silver",
+      subject: "Noah Edge", year: "2026", event: "Beer Pong", id: "beer-pong",
       headline: "Double Trouble",
       detail: "Noah Edge reached the 2026 Beer Pong final with both of his pairs, winning gold and silver for South Africa.",
-    },
-    {
-      subject: "Andrew Turnbull", year: "2023", event: "FIFA Singles", id: "fifa-singles", value: "Silver → gold",
-      headline: "Andrew Turnbull converted FIFA silver into gold",
-      detail: "Priyen Moodley took gold ahead of Turnbull in 2021. Two years later, Turnbull won the event with Brady Swift in second.",
     },
     {
       subject: "Scotland", year: "2026", event: "Pickleball", id: "pickleball-division-1", value: "2 of 2",
@@ -271,7 +301,7 @@ export function getSpotlightFacts(): SpotlightFact[] {
       detail: "Elvin Lamprecht and Jack Coleman beat Mongolia in Division 1. Kyle Taplin and Steven Aldrin beat Estonia in Division 2.",
     },
     {
-      subject: "Elvin Lamprecht", year: "2023", event: "Pool", id: "pool", value: "2 editions",
+      subject: "Elvin Lamprecht", year: "2023", event: "Pool", id: "pool",
       headline: "Elvin Lamprecht won individual and team gold in pool",
       detail: "He won the individual event in 2021, then shared the 2023 gold with Aleksa Kvrgic, Brady Swift and Kyle Taplin.",
     },
@@ -289,7 +319,7 @@ export function getSpotlightFacts(): SpotlightFact[] {
     photo: spotlightPhoto(story.year, story.event),
     portraitOverlay: story.headline === "Double Trouble",
     label: `${story.year} · ${story.event}`,
-    value: story.value,
+    value: "value" in story ? story.value : undefined,
     headline: story.headline,
     detail: story.detail,
     ...eventLink(story.year, story.id, story.event),

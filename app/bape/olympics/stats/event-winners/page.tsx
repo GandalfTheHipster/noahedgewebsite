@@ -1,100 +1,95 @@
-import { ArrowUpRight } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import Link from "next/link"
 
 import { OlympicWinnerNames } from "@/components/bape/OlympicWinnerNames"
 import { OlympicsStatsFrame } from "@/components/bape/OlympicsStatsFrame"
-import { eventGroups, type EventWinners } from "@/lib/data/olympics/event-winners"
+import { eventGroups } from "@/lib/data/olympics/event-winners"
 
-const categoryEvents = [
-  ["sports", "Sports", ["basketball", "cricket", "futsal", "pickleball", "sprint", "table-tennis", "two-square"]],
-  ["video-games", "Video games", ["fifa-singles", "fifa-doubles", "mario-kart", "wii-bowling", "wii-tennis"]],
-  ["food-and-drink", "Food & drink", ["beer-pong", "cooking", "individual-drinker", "team-drinking"]],
-] as const
+const eventRows = eventGroups.map(([id, { name, emoji, results }]) => {
+  const nationsByYear = new Map<number, Set<string>>()
+  for (const { year, nations } of results) {
+    const winners = nationsByYear.get(year) ?? new Set<string>()
+    nations.forEach(nation => winners.add(nation))
+    nationsByYear.set(year, winners)
+  }
 
-const categories = [
-  ...categoryEvents.map(([id, name, ids]) => ({
+  return {
     id,
     name,
-    events: eventGroups.filter(([eventId]) => (ids as readonly string[]).includes(eventId)),
-  })),
-  {
-    id: "other-games",
-    name: "Other games",
-    events: eventGroups.filter(([eventId]) => !categoryEvents.some(([, , ids]) => (ids as readonly string[]).includes(eventId))),
-  },
-].filter((category) => category.events.length > 0)
+    emoji,
+    href: `/bape/olympics/stats/event-winners/${id}`,
+    resultsByYear: new Map([...nationsByYear].map(([year, nations]) => [year, [...nations]])),
+  }
+})
+
+const years = [...new Set(eventRows.flatMap(event => [...event.resultsByYear.keys()]))].sort((a, b) => b - a)
 
 export default function OlympicsEventWinnersPage() {
   return (
-    <OlympicsStatsFrame title="Event winners">
-      <nav aria-label="Event categories" className="mb-6 grid grid-cols-2 gap-1 rounded-xl border bg-muted/30 p-1 sm:inline-flex sm:flex-wrap">
-        {categories.map(({ id, name }) => (
-          <a
-            key={id}
-            href={`#${id}`}
-            className="rounded-lg px-3 py-2 text-center text-sm font-medium text-muted-foreground hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {name}
-          </a>
-        ))}
-      </nav>
-      <div className="space-y-6 sm:space-y-8">
-        {categories.map(({ id, name, events }) => (
-          <section key={id} id={id} tabIndex={-1} aria-labelledby={`${id}-heading`} className="scroll-mt-20 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <h2 id={`${id}-heading`} className="mb-3 border-b pb-2 text-lg font-semibold tracking-tight sm:text-xl">
-              {name}
-            </h2>
-            <div className="columns-1 gap-3 sm:columns-2 lg:columns-3 lg:gap-4">
-              {events.map(([eventId, event]) => <EventWinnersCard key={eventId} eventId={eventId} event={event} />)}
-            </div>
-          </section>
-        ))}
+    <OlympicsStatsFrame>
+      <div className="hidden overflow-hidden rounded-xl border bg-card lg:block">
+        <table className="w-full table-fixed text-left text-sm">
+          <caption className="sr-only">Winning nations by event and year</caption>
+          <thead className="border-b bg-muted/40">
+            <tr>
+              <th scope="col" className="w-[28%] px-4 py-3 font-semibold">Event</th>
+              {years.map(year => (
+                <th key={year} scope="col" className="px-4 py-3 font-semibold tabular-nums">{year}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {eventRows.map(({ id, name, emoji, href, resultsByYear }) => (
+              <tr key={id} className="hover:bg-muted/30 focus-within:bg-muted/30">
+                <th scope="row" className="p-0 font-semibold">
+                  <Link href={href} className="flex items-center gap-2.5 px-4 py-3 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+                    <span aria-hidden="true" className="w-5 shrink-0 text-center">{emoji}</span>
+                    {name}
+                  </Link>
+                </th>
+                {years.map(year => (
+                  <td key={year} className="px-4 py-3 text-muted-foreground">
+                    <WinningNations nations={resultsByYear.get(year)} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
+      <ul aria-label="Event results" className="divide-y overflow-hidden rounded-xl border bg-card lg:hidden">
+        {eventRows.map(event => <EventResultRow key={event.id} event={event} />)}
+      </ul>
     </OlympicsStatsFrame>
   )
 }
 
-function EventWinnersCard({ eventId, event }: { eventId: string; event: EventWinners }) {
-  return (
-    <article className="mb-3 inline-block w-full break-inside-avoid overflow-hidden rounded-xl border bg-card align-top lg:mb-4">
-      <h3 className="border-b text-sm font-semibold tracking-tight sm:text-base">
-        <Link
-          href={`/bape/olympics/stats/event-winners/${eventId}`}
-          className="group flex items-center gap-2 px-3 py-2 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-        >
-          <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-md bg-muted/60">
-            {event.emoji}
-          </span>
-          <span className="group-hover:underline">{event.name}</span>
-          <ArrowUpRight aria-hidden="true" className="ml-auto size-4 shrink-0 text-muted-foreground" />
-        </Link>
-      </h3>
-      <dl className="divide-y">
-        {[...new Set(event.results.map(result => result.year))].map(year => {
-          const results = event.results.filter((result) => result.year === year)
+function WinningNations({ nations }: { nations?: string[] }) {
+  if (!nations) return <><span aria-hidden="true">—</span><span className="sr-only">No recorded result</span></>
+  return nations.length ? <OlympicWinnerNames names={nations} /> : "Nation unrecorded"
+}
 
-          return (
-            <div key={year} className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-start gap-2 px-3 py-2.5">
-              <dt className="w-fit rounded-md bg-muted/60 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground">
-                {year}
-              </dt>
-              <dd className="grid gap-2 min-[480px]:grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
-                {results.map(({ division, winners, athletes }) => (
-                  <div key={division ?? winners.join(", ")} className="min-w-0 text-sm">
-                    {division && <p className="text-xs font-medium text-muted-foreground">{division}</p>}
-                    <p className="break-words font-semibold leading-5"><OlympicWinnerNames names={winners} /></p>
-                    {!!athletes?.length && (
-                      <p className="mt-0.5 break-words text-xs leading-relaxed text-muted-foreground">
-                        <OlympicWinnerNames names={athletes} />
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </dd>
-            </div>
-          )
-        })}
+function EventResultRow({ event }: { event: (typeof eventRows)[number] }) {
+  return (
+    <li className="px-3 py-3 sm:px-4">
+      <Link
+        href={event.href}
+        className="group grid grid-cols-[2rem_minmax(0,1fr)_1rem] items-center gap-3 rounded-md text-sm font-semibold hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-muted/60">
+          {event.emoji}
+        </span>
+        <span className="group-hover:underline">{event.name}</span>
+        <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
+      </Link>
+      <dl className="ml-11 mt-1 grid gap-0.5 text-sm text-muted-foreground">
+        {[...event.resultsByYear].map(([year, nations]) => (
+          <div key={year} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-2">
+            <dt className="tabular-nums">{year}</dt>
+            <dd><WinningNations nations={nations} /></dd>
+          </div>
+        ))}
       </dl>
-    </article>
+    </li>
   )
 }

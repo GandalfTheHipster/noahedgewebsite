@@ -6,7 +6,7 @@ const champions = getAllTimeOlympicChampions()
 
 export default function OlympicsTitlesRankingPage() {
   return (
-    <OlympicsStatsFrame title="Title rankings">
+    <OlympicsStatsFrame>
       <AllTimeChampionsList champions={champions} />
     </OlympicsStatsFrame>
   )

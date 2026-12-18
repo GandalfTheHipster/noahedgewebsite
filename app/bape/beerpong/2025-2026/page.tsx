@@ -1,6 +1,7 @@
 import { SeasonStats } from "./SeasonStats"
 import Image from "next/image"
 import Link from "next/link"
+import { Suspense, type ReactNode } from "react"
 
 import {
   BapePageShell,
@@ -20,12 +21,11 @@ import { BEERPONG_COMPLETED_FIXTURES } from "@/lib/data/beerpong/BeerPongFixture
 import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
 import { cn } from "@/lib/utils"
 
-export default async function BeerPongSeasonArchivePage({
+export default function BeerPongSeasonArchivePage({
   searchParams,
 }: {
   searchParams: Promise<{ tab?: string | string[] }>
 }) {
-  const { tab } = await searchParams
   const { champion, images, minorPremiers, photo, runnerUpCode, title } = BEERPONG_2025_26_ARCHIVE
   const honoursOrder = [champion.code, runnerUpCode, minorPremiers.code]
   const getHonoursRank = (code: string) => {
@@ -147,47 +147,65 @@ export default async function BeerPongSeasonArchivePage({
           </div>
         </section>
 
-        <Tabs defaultValue={tab === "stats" ? "stats" : "overview"} className="gap-5">
-          <div className="overflow-x-auto border-b border-border">
-            <TabsList variant="line" aria-label="Season archive" className="h-11 w-full justify-start sm:w-fit">
-              <TabsTrigger value="overview" className="px-2 sm:px-5">Overview</TabsTrigger>
-              <TabsTrigger value="playoffs" className="px-2 sm:px-5">Playoffs</TabsTrigger>
-              <TabsTrigger value="results" className="px-2 sm:px-5">Results</TabsTrigger>
-              <TabsTrigger value="stats" className="px-2 sm:px-5">Stats</TabsTrigger>
-              <TabsTrigger value="images" className="px-2 sm:px-5">Images</TabsTrigger>
-            </TabsList>
-          </div>
+        <Suspense fallback={<p className="text-sm text-muted-foreground">Loading season archive…</p>}>
+          <SeasonArchiveTabs searchParams={searchParams}>
+            <div className="overflow-x-auto border-b border-border">
+              <TabsList variant="line" aria-label="Season archive" className="h-11 w-full justify-start sm:w-fit">
+                <TabsTrigger value="overview" className="px-2 sm:px-5">Overview</TabsTrigger>
+                <TabsTrigger value="playoffs" className="px-2 sm:px-5">Playoffs</TabsTrigger>
+                <TabsTrigger value="results" className="px-2 sm:px-5">Results</TabsTrigger>
+                <TabsTrigger value="stats" className="px-2 sm:px-5">Stats</TabsTrigger>
+                <TabsTrigger value="images" className="px-2 sm:px-5">Images</TabsTrigger>
+              </TabsList>
+            </div>
 
-          <TabsContent value="overview" className="min-w-0 space-y-8">
-            {teamsSection}
-            {playoffsSection}
-            {standingsSection}
-          </TabsContent>
+            <TabsContent value="overview" className="min-w-0 space-y-8">
+              {teamsSection}
+              {playoffsSection}
+              {standingsSection}
+            </TabsContent>
 
-          <TabsContent value="playoffs" className="min-w-0">
-            {playoffsSection}
-          </TabsContent>
+            <TabsContent value="playoffs" className="min-w-0">
+              {playoffsSection}
+            </TabsContent>
 
-          <TabsContent value="results" className="min-w-0 space-y-5">
-            <BapeSectionHeader title="Regular-season results" />
-            <BeerPongSeasonResults fixtures={BEERPONG_COMPLETED_FIXTURES} />
-            <BeerPongPointsChart fixtures={BEERPONG_COMPLETED_FIXTURES} />
-          </TabsContent>
+            <TabsContent value="results" className="min-w-0 space-y-5">
+              <BapeSectionHeader title="Regular-season results" />
+              <BeerPongSeasonResults fixtures={BEERPONG_COMPLETED_FIXTURES} />
+              <BeerPongPointsChart fixtures={BEERPONG_COMPLETED_FIXTURES} />
+            </TabsContent>
 
-          <TabsContent value="stats" className="min-w-0">
-            <SeasonStats />
-          </TabsContent>
+            <TabsContent value="stats" className="min-w-0">
+              <SeasonStats />
+            </TabsContent>
 
-          <TabsContent value="images" className="min-w-0 space-y-5">
-            <BapeSectionHeader title="Season photos" />
-            <OlympicsImageGallery
-              title="2025/2026 Beer Pong League"
-              images={images}
-              showDirectLink
-            />
-          </TabsContent>
-        </Tabs>
+            <TabsContent value="images" className="min-w-0 space-y-5">
+              <BapeSectionHeader title="Season photos" />
+              <OlympicsImageGallery
+                title="2025/2026 Beer Pong League"
+                images={images}
+                showDirectLink
+              />
+            </TabsContent>
+          </SeasonArchiveTabs>
+        </Suspense>
       </div>
     </BapePageShell>
+  )
+}
+
+async function SeasonArchiveTabs({
+  searchParams,
+  children,
+}: {
+  searchParams: Promise<{ tab?: string | string[] }>
+  children: ReactNode
+}) {
+  const { tab } = await searchParams
+
+  return (
+    <Tabs defaultValue={tab === "stats" ? "stats" : "overview"} className="gap-5">
+      {children}
+    </Tabs>
   )
 }
