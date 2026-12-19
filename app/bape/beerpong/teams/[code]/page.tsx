@@ -1,14 +1,14 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ChevronDown } from "lucide-react"
 import { notFound } from "next/navigation"
 
 import { BapePageShell, BapePanel, BapeSectionHeader } from "@/components/bape/BapePageChrome"
+import { BeerPongFixtureCard } from "@/components/bape/BeerPongFixtureCard"
 import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
 import { BeerPongSeasonResults } from "@/components/bape/BeerPongSeasonResults"
 import { BAPE_PROFILES, getBapeProfileAvatar } from "@/lib/data/BapeProfiles"
 import { BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
-import { BEERPONG_COMPLETED_FIXTURES } from "@/lib/data/beerpong/BeerPongFixture"
+import { BEERPONG_COMPLETED_FIXTURES, BEERPONG_UPCOMING_FIXTURES } from "@/lib/data/beerpong/BeerPongFixture"
 import { BEERPONG_2025_26_ARCHIVE, BEERPONG_2025_26_PLAYOFFS, getBeerPongPlayoffFinish } from "@/lib/data/beerpong/playoffs"
 
 type Match = {
@@ -52,6 +52,9 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
 
   const players = Object.values(BAPE_PROFILES).filter((player) => team.players.includes(player.bapeID))
   const results = BEERPONG_COMPLETED_FIXTURES.filter(
+    (match) => match.teamA === team.code || match.teamB === team.code,
+  )
+  const upcoming = BEERPONG_UPCOMING_FIXTURES.filter(
     (match) => match.teamA === team.code || match.teamB === team.code,
   )
   const playoffs = BEERPONG_2025_26_PLAYOFFS.filter(
@@ -103,7 +106,7 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
               </ul>
             </div>
           </section>
-          <dl className="grid grid-cols-2 bg-muted/30 text-center sm:grid-cols-4">
+          <dl id="stats" className="scroll-mt-24 grid grid-cols-2 bg-muted/30 text-center sm:grid-cols-4">
             {stats.map(({ label, value }) => (
               <div key={label} className="flex flex-col items-center gap-1 border-t px-2 py-4 odd:border-r sm:border-r sm:py-5 sm:last:border-r-0">
                 <dt className="order-2 text-xs font-medium text-muted-foreground sm:text-sm">{label}</dt>
@@ -187,16 +190,25 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
               })}
             </ul>
           </BapePanel>
+        </section>
 
-          <details className="group rounded-xl border bg-card">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 font-semibold [&::-webkit-details-marker]:hidden">
-              Regular-season results
-              <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
-            </summary>
-            <div className="px-4 pb-4">
-              <BeerPongSeasonResults fixtures={results} />
+        <section id="schedule" className="flex scroll-mt-24 flex-col gap-4">
+          <BapeSectionHeader title="Schedule" />
+          {upcoming.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {upcoming.map((fixture) => (
+                <BeerPongFixtureCard key={`${fixture.round}-${fixture.game}`} fixture={fixture} />
+              ))}
             </div>
-          </details>
+          ) : (
+            <p className="text-sm text-muted-foreground">No upcoming matches are scheduled.</p>
+          )}
+          {results.length > 0 && (
+            <>
+              <h3 className="font-semibold">Regular-season results</h3>
+              <BeerPongSeasonResults fixtures={results} />
+            </>
+          )}
         </section>
       </div>
     </BapePageShell>

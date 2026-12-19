@@ -1,4 +1,5 @@
 import { SeasonStats } from "./SeasonStats"
+import { seasonArchiveTabs } from "./archive-tabs"
 import Image from "next/image"
 import Link from "next/link"
 import { Suspense, type ReactNode } from "react"
@@ -151,11 +152,11 @@ export default function BeerPongSeasonArchivePage({
           <SeasonArchiveTabs searchParams={searchParams}>
             <div className="overflow-x-auto border-b border-border">
               <TabsList variant="line" aria-label="Season archive" className="h-11 w-full justify-start sm:w-fit">
-                <TabsTrigger value="overview" className="px-2 sm:px-5">Overview</TabsTrigger>
-                <TabsTrigger value="playoffs" className="px-2 sm:px-5">Playoffs</TabsTrigger>
-                <TabsTrigger value="results" className="px-2 sm:px-5">Results</TabsTrigger>
-                <TabsTrigger value="stats" className="px-2 sm:px-5">Stats</TabsTrigger>
-                <TabsTrigger value="images" className="px-2 sm:px-5">Images</TabsTrigger>
+                {seasonArchiveTabs.map(({ value, label }) => (
+                  <TabsTrigger key={value} value={value} className="px-2 sm:px-5">
+                    {label}
+                  </TabsTrigger>
+                ))}
               </TabsList>
             </div>
 
@@ -202,9 +203,10 @@ async function SeasonArchiveTabs({
   children: ReactNode
 }) {
   const { tab } = await searchParams
+  const selectedTab = seasonArchiveTabs.find(({ value }) => value === tab)?.value ?? "overview"
 
   return (
-    <Tabs defaultValue={tab === "stats" ? "stats" : "overview"} className="gap-5">
+    <Tabs key={selectedTab} defaultValue={selectedTab} className="gap-5">
       {children}
     </Tabs>
   )
