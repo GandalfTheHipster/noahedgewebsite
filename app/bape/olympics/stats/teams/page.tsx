@@ -1,6 +1,11 @@
+import type { Metadata } from "next"
 import { OlympicsStatsFrame } from "@/components/bape/OlympicsStatsFrame"
 import { OlympicsTeamRankingsTable } from "@/components/bape/OlympicsTeamRankingsTable"
 import { getOlympicTeamRankings } from "@/lib/data/olympics/team-rankings"
+
+export const metadata: Metadata = {
+  title: "All-Time Team Rankings | Bape Olympics",
+}
 
 export default function OlympicsTeamRankingsPage() {
   const teams = getOlympicTeamRankings()

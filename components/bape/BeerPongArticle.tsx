@@ -2,7 +2,6 @@ import { ArrowRight } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 
-import { Button } from "@/components/ui/button"
 import { BEERPONG_LEAGUE_LOGO, BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
 import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
 
@@ -51,7 +50,7 @@ const articleDetails = {
   },
 }
 
-function ArticleArtwork({ slug, preview }: { slug: BeerPongArticleSlug; preview: boolean }) {
+export function BeerPongArticleArtwork({ slug, preview = false }: { slug: BeerPongArticleSlug; preview?: boolean }) {
   switch (slug) {
     case "league-expansion":
       return (
@@ -87,7 +86,7 @@ function ArticleArtwork({ slug, preview }: { slug: BeerPongArticleSlug; preview:
           src={photo}
           alt=""
           fill
-          sizes={preview ? "(min-width: 1280px) 1152px, 100vw" : "(min-width: 1024px) 70vw, 100vw"}
+          sizes={preview ? "(min-width: 1152px) 766px, (min-width: 1024px) 69vw, calc(100vw - 2.5rem)" : "(min-width: 1024px) 70vw, 100vw"}
           className="object-cover"
         />
         <div className="absolute inset-0 flex items-center justify-center bg-black/35 px-4">
@@ -100,23 +99,9 @@ function ArticleArtwork({ slug, preview }: { slug: BeerPongArticleSlug; preview:
 }
 
 
-export function BeerPongArticle({ slug, preview = false }: { slug: BeerPongArticleSlug; preview?: boolean }) {
+export function BeerPongArticle({ slug }: { slug: BeerPongArticleSlug }) {
   const title = beerPongArticleTitles[slug]
   const { category, author, date, dateLabel, summary, body } = articleDetails[slug]
-
-  if (preview) {
-    return (
-      <article aria-labelledby={slug + "-headline"} className="overflow-hidden rounded-xl border bg-card">
-        <ArticleArtwork slug={slug} preview />
-        <div data-article-content className="self-center px-5 py-5 lg:px-7">
-          <h2 id={slug + "-headline"} className="text-2xl font-semibold leading-tight">{title}</h2>
-          <Button asChild className="mt-4">
-            <Link href={`/beerpong/articles/${slug}`}>Read</Link>
-          </Button>
-        </div>
-      </article>
-    )
-  }
 
   return (
     <article className="rounded-2xl border bg-card px-5 py-6 text-card-foreground sm:p-8 lg:p-10">
@@ -132,7 +117,7 @@ export function BeerPongArticle({ slug, preview = false }: { slug: BeerPongArtic
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,26%)]">
         <div className="min-w-0">
           <div className="aspect-video overflow-hidden rounded-xl bg-muted [&_img:not([data-nimg=fill])]:max-w-[clamp(7rem,20vw,15rem)]">
-            <ArticleArtwork slug={slug} preview={false} />
+            <BeerPongArticleArtwork slug={slug} />
           </div>
           <div className="mt-6 max-w-prose space-y-5 text-lg leading-relaxed">
             {body.map((paragraph) => (

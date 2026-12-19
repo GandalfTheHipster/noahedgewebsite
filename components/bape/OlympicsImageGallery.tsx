@@ -1,8 +1,9 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useRef, useState } from "react"
 import Image from "next/image"
 import { ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react"
+import { Dialog } from "radix-ui"
 
 import type { OlympicImage } from "@/lib/data/olympics/olympics-template"
 import { cn } from "@/lib/utils"
@@ -29,9 +30,18 @@ export function OlympicsPhotoDay({ title, photoGroups }: { title: string; photoG
 
 function OlympicsPhotoGroup({ title, images }: PhotoGroup) {
   const [isOpen, setIsOpen] = useState(false)
+  const attachDetails = useCallback((element: HTMLDetailsElement | null) => {
+    // The browser can open a disclosure before React attaches the toggle handler.
+    if (element?.open) setIsOpen(true)
+  }, [])
 
   return (
-    <details className="border-b border-border/60" onToggle={(event) => setIsOpen(event.currentTarget.open)}>
+    <details
+      ref={attachDetails}
+      suppressHydrationWarning
+      className="border-b border-border/60"
+      onToggle={(event) => setIsOpen(event.currentTarget.open)}
+    >
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md px-2 py-3 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-3 [&::-webkit-details-marker]:hidden">
         <span className="flex flex-wrap items-baseline gap-x-3">
           <span className="text-base font-medium">{title}</span>
@@ -63,44 +73,38 @@ export function OlympicsImageGallery({
   const visibleImages = paginated ? images.slice(0, visibleCount) : images
   const remainingCount = images.length - visibleImages.length
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const activeImage = activeIndex === null ? null : images[activeIndex]
   const hasMultipleImages = images.length > 1
 
-  const showPrevious = useCallback(() => {
+  function showPrevious() {
     setActiveIndex((currentIndex) => {
       if (currentIndex === null) return currentIndex
       return (currentIndex - 1 + images.length) % images.length
     })
-  }, [images.length])
+  }
 
-  const showNext = useCallback(() => {
+  function showNext() {
     setActiveIndex((currentIndex) => {
       if (currentIndex === null) return currentIndex
       return (currentIndex + 1) % images.length
     })
-  }, [images.length])
-
-  useEffect(() => {
-    if (activeIndex === null) return
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setActiveIndex(null)
-      if (event.key === "ArrowLeft") showPrevious()
-      if (event.key === "ArrowRight") showNext()
-    }
-
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [activeIndex, showNext, showPrevious])
+  }
 
   return (
-    <>
+    <Dialog.Root open={activeIndex !== null} onOpenChange={(open) => {
+      if (!open) setActiveIndex(null)
+    }}>
       <div className={paginated ? "grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4" : "columns-1 gap-4 space-y-4 sm:columns-2 lg:columns-3"}>
         {visibleImages.map((image, index) => (
           <button
             key={`${image.src}-${index}`}
             type="button"
-            onClick={() => setActiveIndex(index)}
+            aria-haspopup="dialog"
+            onClick={(event) => {
+              triggerRef.current = event.currentTarget
+              setActiveIndex(index)
+            }}
             className="group block w-full break-inside-avoid overflow-hidden rounded-2xl border bg-card text-left transition hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
           >
             <div
@@ -143,80 +147,91 @@ export function OlympicsImageGallery({
         </div>
       )}
 
-      {activeImage && activeIndex !== null ? (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-3 sm:p-6"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${title} image preview`}
-        >
-          <button
-            type="button"
-            className="absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-full border border-white/15 bg-black/40 text-white transition hover:bg-black/60 sm:right-5 sm:top-5"
-            onClick={() => setActiveIndex(null)}
-            aria-label="Close image preview"
+      <Dialog.Portal>
+        {activeImage && activeIndex !== null && (
+          <Dialog.Content
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-3 sm:p-6"
+            aria-describedby={undefined}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault()
+              triggerRef.current?.focus({ preventScroll: true })
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                event.preventDefault()
+                if (event.key === "ArrowLeft") showPrevious()
+                else showNext()
+              }
+            }}
           >
-            <X className="size-5" aria-hidden="true" />
-          </button>
-
-          {hasMultipleImages ? (
-            <button
+            <Dialog.Title className="sr-only">{title} image preview</Dialog.Title>
+            <Dialog.Close
               type="button"
-            className="absolute left-3 top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/40 text-white transition hover:bg-black/60 sm:left-5"
-              onClick={showPrevious}
-              aria-label="Previous image"
+              className="absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-full border border-white/15 bg-black/40 text-white transition hover:bg-black/60 sm:right-5 sm:top-5"
+              aria-label="Close image preview"
             >
-              <ChevronLeft className="size-6" aria-hidden="true" />
-            </button>
-          ) : null}
+              <X className="size-5" aria-hidden="true" />
+            </Dialog.Close>
 
-          <div className="flex h-full w-full max-w-6xl flex-col items-center justify-center gap-4">
-            <div className="relative h-[72vh] w-full overflow-hidden rounded-2xl bg-black sm:h-[78vh]">
-              <Image
-                src={activeImage.src}
-                alt={activeImage.caption ?? `${title} image ${activeIndex + 1}`}
-                fill
-                sizes="100vw"
-                className="object-contain"
-                priority
-              />
-            </div>
+            {hasMultipleImages ? (
+              <button
+                type="button"
+              className="absolute left-3 top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/40 text-white transition hover:bg-black/60 sm:left-5"
+                onClick={showPrevious}
+                aria-label="Previous image"
+              >
+                <ChevronLeft className="size-6" aria-hidden="true" />
+              </button>
+            ) : null}
 
-            <div className="w-full max-w-3xl text-center text-white">
-              <p className="text-sm font-semibold text-white/95 sm:text-base">
-                {activeImage.caption ?? `Image ${activeIndex + 1}`}
-              </p>
-              {showDirectLink && (
-                <a
-                  href={activeImage.src}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-1 inline-block text-sm underline underline-offset-4"
-                >
-                  Open direct image
-                </a>
-              )}
-              {hasMultipleImages ? (
-                <p className="mt-1 text-xs font-medium uppercase tracking-[0.2em] text-white/45">
-                  {activeIndex + 1} / {images.length}
+            <div className="flex h-full w-full max-w-6xl flex-col items-center justify-center gap-4">
+              <div className="relative h-[72vh] w-full overflow-hidden rounded-2xl bg-black sm:h-[78vh]">
+                <Image
+                  src={activeImage.src}
+                  alt={activeImage.caption ?? `${title} image ${activeIndex + 1}`}
+                  fill
+                  sizes="100vw"
+                  className="object-contain"
+                  priority
+                />
+              </div>
+
+              <div className="w-full max-w-3xl text-center text-white">
+                <p className="text-sm font-semibold text-white/95 sm:text-base">
+                  {activeImage.caption ?? `Image ${activeIndex + 1}`}
                 </p>
-              ) : null}
+                {showDirectLink && (
+                  <a
+                    href={activeImage.src}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-block text-sm underline underline-offset-4"
+                  >
+                    Open direct image
+                  </a>
+                )}
+                {hasMultipleImages ? (
+                  <p className="mt-1 text-xs font-medium uppercase tracking-[0.2em] text-white/45">
+                    {activeIndex + 1} / {images.length}
+                  </p>
+                ) : null}
+              </div>
             </div>
-          </div>
 
-          {hasMultipleImages ? (
-            <button
-              type="button"
-            className="absolute right-3 top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/40 text-white transition hover:bg-black/60 sm:right-5"
-              onClick={showNext}
-              aria-label="Next image"
-            >
-              <ChevronRight className="size-6" aria-hidden="true" />
-            </button>
-          ) : null}
-        </div>
-      ) : null}
-    </>
+            {hasMultipleImages ? (
+              <button
+                type="button"
+              className="absolute right-3 top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/40 text-white transition hover:bg-black/60 sm:right-5"
+                onClick={showNext}
+                aria-label="Next image"
+              >
+                <ChevronRight className="size-6" aria-hidden="true" />
+              </button>
+            ) : null}
+          </Dialog.Content>
+        )}
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }
 

@@ -1,9 +1,14 @@
+import type { Metadata } from "next"
 import { ChevronRight } from "lucide-react"
 import Link from "next/link"
 
 import { OlympicWinnerNames } from "@/components/bape/OlympicWinnerNames"
 import { OlympicsStatsFrame } from "@/components/bape/OlympicsStatsFrame"
 import { eventGroups } from "@/lib/data/olympics/event-winners"
+
+export const metadata: Metadata = {
+  title: "All-Time Event Results | Bape Olympics",
+}
 
 const eventRows = eventGroups.map(([id, { name, emoji, results }]) => {
   const nationsByYear = new Map<number, Set<string>>()

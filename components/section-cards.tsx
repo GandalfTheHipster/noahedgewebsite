@@ -1,4 +1,4 @@
-import { IconRotate360, IconTrendingUp } from "@tabler/icons-react"
+import { IconRotate360 } from "@tabler/icons-react"
 
 import { Badge } from "@/components/ui/badge"
 import {

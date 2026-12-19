@@ -12,6 +12,7 @@ import { TrophyAnimation } from "@/components/sports-animations"
 import { OLYMPICS_2021_DATA } from "@/lib/data/olympics/olympics-2021"
 import { OLYMPICS_2023_DATA } from "@/lib/data/olympics/olympics-2023"
 import { OLYMPICS_2026_DATA } from "@/lib/data/olympics/olympics-2026"
+import { cn } from "@/lib/utils"
 
 const editions = [
   {
@@ -88,6 +89,28 @@ export function OlympicsHub({ view }: { view: "Home" | "Editions" | "Stats" }) {
               <TrophyAnimation besideTitle />
             </span>
           </BapePageTitle>
+          <nav aria-label="Olympics sections" className="mt-3 flex flex-wrap gap-2">
+            {[
+              { label: "Editions", href: "/olympics/editions" },
+              { label: "Stats", href: "/olympics/stats" },
+            ].map(({ label, href }) => {
+              const isCurrentPage = view === label
+
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={isCurrentPage ? "page" : undefined}
+                  className={cn(
+                    "inline-flex min-h-11 items-center rounded-md border px-4 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    isCurrentPage ? "bg-muted text-foreground" : "text-muted-foreground",
+                  )}
+                >
+                  {label}
+                </Link>
+              )
+            })}
+          </nav>
         </header>
 
         {view !== "Stats" && (

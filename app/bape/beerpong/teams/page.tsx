@@ -1,9 +1,14 @@
+import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 
 import { BapePageShell } from "@/components/bape/BapePageChrome"
 import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
 import { BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
+
+export const metadata: Metadata = {
+  title: "Teams | Bape Beer Pong League",
+}
 
 export default function BeerPongTeamsPage() {
   return (

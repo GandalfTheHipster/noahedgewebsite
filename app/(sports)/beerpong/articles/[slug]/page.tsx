@@ -1,17 +1,29 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { BapePageShell } from "@/components/bape/BapePageChrome"
-import { BeerPongArticle, beerPongArticleSlugs } from "@/components/bape/BeerPongArticle"
+import { BeerPongArticle, beerPongArticleSlugs, beerPongArticleTitles } from "@/components/bape/BeerPongArticle"
+
+type ArticlePageProps = { params: Promise<{ slug: string }> }
 
 export function generateStaticParams() {
   return beerPongArticleSlugs.map((slug) => ({ slug }))
 }
 
-export default async function BeerPongArticlePage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params
+function getArticleSlug(slug: string) {
   const articleSlug = beerPongArticleSlugs.find((candidate) => candidate === slug)
   if (!articleSlug) notFound()
+  return articleSlug
+}
+
+export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
+  const articleSlug = getArticleSlug((await params).slug)
+  return { title: `${beerPongArticleTitles[articleSlug]} | Bape Beer Pong League` }
+}
+
+export default async function BeerPongArticlePage({ params }: ArticlePageProps) {
+  const articleSlug = getArticleSlug((await params).slug)
 
   return (
     <BapePageShell>

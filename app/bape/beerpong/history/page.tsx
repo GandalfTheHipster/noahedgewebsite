@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 
@@ -7,6 +8,10 @@ import { BEERPONG_LEAGUE_LOGO } from "@/lib/data/beerpong/beerpong"
 import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
 
 import { seasonArchiveTabs } from "../2025-2026/archive-tabs"
+
+export const metadata: Metadata = {
+  title: "History | Bape Beer Pong League",
+}
 
 const seasonHref = "/bape/beerpong/2025-2026"
 

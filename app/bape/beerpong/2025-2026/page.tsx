@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { SeasonStats } from "./SeasonStats"
 import { seasonArchiveTabs } from "./archive-tabs"
 import Image from "next/image"
@@ -21,6 +22,10 @@ import { BEERPONG_LEAGUE_LOGO, BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpo
 import { BEERPONG_COMPLETED_FIXTURES } from "@/lib/data/beerpong/BeerPongFixture"
 import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
 import { cn } from "@/lib/utils"
+
+export const metadata: Metadata = {
+  title: "2025/26 Season | Bape Beer Pong League",
+}
 
 export default function BeerPongSeasonArchivePage({
   searchParams,

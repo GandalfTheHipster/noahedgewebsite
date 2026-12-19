@@ -1,14 +1,48 @@
 "use client"
 
-import { Children, useEffect, useState, type ReactNode } from "react"
+import Link from "next/link"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 
+import { Button } from "@/components/ui/button"
 import styles from "./BeerPongArticleCarousel.module.css"
 
 const cycleDuration = 8_000
 
-export function BeerPongArticleCarousel({ articles }: { articles: ReactNode[] }) {
+type CarouselArticle = {
+  slug: string
+  title: string
+  artwork: ReactNode
+}
+
+export function BeerPongArticleCarousel({ articles }: { articles: CarouselArticle[] }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const [hasFocus, setHasFocus] = useState(false)
+  const [artworkThrough, setArtworkThrough] = useState(0)
+  const activeSlideRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (activeIndex >= articles.length - 1) return
+
+    const images = Array.from(activeSlideRef.current?.querySelectorAll("img") ?? [])
+    function prepareNextSlide() {
+      if (images.every((image) => image.complete)) {
+        setArtworkThrough((current) => Math.max(current, activeIndex + 1))
+      }
+    }
+
+    for (const image of images) {
+      image.addEventListener("load", prepareNextSlide)
+      image.addEventListener("error", prepareNextSlide)
+    }
+    prepareNextSlide()
+
+    return () => {
+      for (const image of images) {
+        image.removeEventListener("load", prepareNextSlide)
+        image.removeEventListener("error", prepareNextSlide)
+      }
+    }
+  }, [activeIndex, articles.length])
 
   useEffect(() => {
     if (hasFocus || articles.length < 2) return
@@ -30,14 +64,27 @@ export function BeerPongArticleCarousel({ articles }: { articles: ReactNode[] })
         if (!event.currentTarget.contains(event.relatedTarget)) setHasFocus(false)
       }}
     >
-      {Children.map(articles, (article, index) => (
-        <div className={styles.slide} data-active={index === activeIndex} inert={index !== activeIndex}>
-          {article}
-        </div>
-      ))}
+      {articles.map(({ slug, title, artwork }, index) => {
+        const isActive = index === activeIndex
+
+        return (
+          <div key={slug} ref={isActive ? activeSlideRef : undefined} className={styles.slide} data-active={isActive} inert={!isActive}>
+            <article aria-labelledby={`${slug}-headline`} className="overflow-hidden rounded-xl border bg-card">
+              {(isActive || index <= artworkThrough) && artwork}
+              <div data-article-content className="self-center px-5 py-5 lg:px-7">
+                <h2 id={`${slug}-headline`} className="text-2xl font-semibold leading-tight">{title}</h2>
+                <Button asChild className="mt-4">
+                  <Link href={`/beerpong/articles/${slug}`}>Read</Link>
+                </Button>
+              </div>
+            </article>
+          </div>
+        )
+      })}
       <div className={styles.progress} aria-hidden="true">
-        {Children.map(articles, (_, index) => (
+        {articles.map(({ slug }, index) => (
           <span
+            key={slug}
             data-state={index === activeIndex ? "active" : index < activeIndex ? "complete" : "upcoming"}
           >
             <span />

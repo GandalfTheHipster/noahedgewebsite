@@ -51,9 +51,8 @@ export function OlympicsEditionHeader({
           src={data.imageOfTheDay}
           alt=""
           fill
-          priority
           className="scale-105 object-cover opacity-35 blur-[2px]"
-          sizes="(max-width: 768px) 100vw, 1100px"
+          sizes="(min-width: 1152px) 544px, 50vw"
         />
         <div className="absolute inset-0 bg-gradient-to-br from-background/85 via-background/65 to-background/50 dark:from-zinc-950/75 dark:via-zinc-900/65 dark:to-zinc-800/50" />
         <div
@@ -67,7 +66,7 @@ export function OlympicsEditionHeader({
               alt={logo.alt}
               width={420}
               height={240}
-              priority
+              fetchPriority="high"
               className="h-full w-full object-contain drop-shadow-lg dark:hidden"
             />
             <Image
@@ -75,7 +74,7 @@ export function OlympicsEditionHeader({
               alt={logo.alt}
               width={420}
               height={240}
-              priority
+              fetchPriority="high"
               className="hidden h-full w-full object-contain drop-shadow-2xl dark:block"
             />
           </div>

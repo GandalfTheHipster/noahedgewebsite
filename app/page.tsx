@@ -1,4 +1,4 @@
-import Image from "next/image"
+import Image, { getImageProps } from "next/image"
 import Link from "next/link"
 
 import { ArrowUpRight } from "lucide-react"
@@ -26,6 +26,20 @@ const projects = [
   },
 ]
 
+const portrait = { alt: "Noah Edge", width: 900, height: 1200 }
+const { props: mobilePortrait } = getImageProps({
+  ...portrait,
+  src: "https://lh3.googleusercontent.com/d/1x23qIj86Ehu865whJM4O-KnyWgU1h73d",
+  sizes: "176px",
+  loading: "eager",
+  fetchPriority: "high",
+})
+const { props: desktopPortrait } = getImageProps({
+  ...portrait,
+  src: "https://lh3.googleusercontent.com/d/1FTUekZzvg-0TOX_bx-d2M4K2VI021SDk",
+  sizes: "300px",
+})
+
 export default function Home() {
   return (
     <main className="relative min-h-screen overflow-hidden bg-background text-foreground">
@@ -33,7 +47,7 @@ export default function Home() {
         <SiteNav />
 
         <div className={`${siteContainer} flex flex-col items-center`}>
-          <section className="grid w-full items-center gap-8 py-8 sm:py-12 md:grid-cols-[1fr_320px] md:gap-16 lg:gap-24">
+          <section className="grid w-full items-center gap-8 py-8 md:grid-cols-[1fr_300px] md:gap-16 lg:gap-24">
             <div className="flex flex-col items-center gap-6 text-center md:items-start md:text-left">
               <div className="space-y-4">
                 <BapePageTitle>Noah Edge</BapePageTitle>
@@ -47,24 +61,14 @@ export default function Home() {
 
             <div className="relative order-first mx-auto w-full max-w-[11rem] md:order-none md:max-w-none">
               <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-muted">
-                <Image
-                  src="https://lh3.googleusercontent.com/d/1x23qIj86Ehu865whJM4O-KnyWgU1h73d"
-                  alt="Noah Edge"
-                  width={900}
-                  height={1200}
-                  priority
-                  sizes="176px"
-                  className="aspect-square h-full w-full object-cover object-center md:hidden"
-                />
-                <Image
-                  src="https://lh3.googleusercontent.com/d/1FTUekZzvg-0TOX_bx-d2M4K2VI021SDk"
-                  alt="Noah Edge"
-                  width={900}
-                  height={1200}
-                  priority
-                  sizes="320px"
-                  className="hidden h-full w-full object-cover md:block md:aspect-[4/5] md:object-[center_30%]"
-                />
+                <picture>
+                  <source media="(min-width: 768px)" srcSet={desktopPortrait.srcSet} sizes={desktopPortrait.sizes} />
+                  <img
+                    {...mobilePortrait}
+                    alt={portrait.alt}
+                    className="block aspect-square w-full object-cover object-center md:aspect-[5/4] md:object-[center_30%]"
+                  />
+                </picture>
               </div>
             </div>
           </section>
@@ -72,11 +76,11 @@ export default function Home() {
           <section
             id="projects"
             aria-labelledby="projects-heading"
-            className="w-full border-t border-border/60 pt-10 pb-12 sm:pt-12 md:pb-20"
+            className="w-full border-t border-border/60 pt-8 pb-12 md:pb-20"
           >
             <h2
               id="projects-heading"
-              className="mb-6 text-2xl font-semibold tracking-tight sm:mb-8 sm:text-3xl"
+              className="mb-5 text-2xl font-semibold tracking-tight sm:text-3xl"
             >
               Projects
             </h2>
@@ -88,14 +92,14 @@ export default function Home() {
                     href={project.href}
                     className="group flex h-full flex-col rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
                   >
-                    <div className="aspect-video overflow-hidden rounded-lg bg-black">
+                    <div className="aspect-video overflow-hidden rounded-lg bg-black md:aspect-[2.35/1]">
                       <Image
                         src={project.imageSrc}
                         alt=""
                         width={700}
                         height={400}
                         sizes="(min-width: 1152px) 532px, (min-width: 768px) 46vw, 100vw"
-                        className={`h-full w-full motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03] ${project.href === "/beerpong" ? "object-contain p-5" : "object-cover"}`}
+                        className={`h-full w-full motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03] ${project.href === "/beerpong" ? "object-contain p-5" : "object-cover md:object-[center_15%]"}`}
                       />
                     </div>
                     <div className="flex flex-1 flex-col pt-5">
