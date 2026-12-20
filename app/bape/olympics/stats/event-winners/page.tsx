@@ -2,20 +2,27 @@ import type { Metadata } from "next"
 import { ChevronRight } from "lucide-react"
 import Link from "next/link"
 
-import { OlympicWinnerNames } from "@/components/bape/OlympicWinnerNames"
+import { OlympicIndividualWinner, OlympicWinnerNames } from "@/components/bape/OlympicWinnerNames"
 import { OlympicsStatsFrame } from "@/components/bape/OlympicsStatsFrame"
-import { eventGroups } from "@/lib/data/olympics/event-winners"
+import { eventGroups, getIndividualEventWinner } from "@/lib/data/olympics/event-winners"
 
 export const metadata: Metadata = {
   title: "All-Time Event Results | Bape Olympics",
 }
 
+type YearWinners = {
+  individuals: Map<string, NonNullable<ReturnType<typeof getIndividualEventWinner>>>
+  nations: Set<string>
+}
+
 const eventRows = eventGroups.map(([id, { name, emoji, results }]) => {
-  const nationsByYear = new Map<number, Set<string>>()
-  for (const { year, nations } of results) {
-    const winners = nationsByYear.get(year) ?? new Set<string>()
-    nations.forEach(nation => winners.add(nation))
-    nationsByYear.set(year, winners)
+  const resultsByYear = new Map<number, YearWinners>()
+  for (const result of results) {
+    const winners = resultsByYear.get(result.year) ?? { individuals: new Map(), nations: new Set<string>() }
+    const individual = getIndividualEventWinner(result)
+    if (individual) winners.individuals.set(individual.name, individual)
+    else result.nations.forEach(nation => winners.nations.add(nation))
+    resultsByYear.set(result.year, winners)
   }
 
   return {
@@ -23,7 +30,7 @@ const eventRows = eventGroups.map(([id, { name, emoji, results }]) => {
     name,
     emoji,
     href: `/bape/olympics/stats/event-winners/${id}`,
-    resultsByYear: new Map([...nationsByYear].map(([year, nations]) => [year, [...nations]])),
+    resultsByYear,
   }
 })
 
@@ -34,7 +41,7 @@ export default function OlympicsEventWinnersPage() {
     <OlympicsStatsFrame>
       <div className="hidden overflow-hidden rounded-xl border bg-card lg:block">
         <table className="w-full table-fixed text-left text-sm">
-          <caption className="sr-only">Winning nations by event and year</caption>
+          <caption className="sr-only">Winners by event and year</caption>
           <thead className="border-b bg-muted/40">
             <tr>
               <th scope="col" className="w-[28%] px-4 py-3 font-semibold">Event</th>
@@ -45,16 +52,16 @@ export default function OlympicsEventWinnersPage() {
           </thead>
           <tbody className="divide-y">
             {eventRows.map(({ id, name, emoji, href, resultsByYear }) => (
-              <tr key={id} className="hover:bg-muted/30 focus-within:bg-muted/30">
+              <tr key={id} className="h-11 hover:bg-muted/30 focus-within:bg-muted/30">
                 <th scope="row" className="p-0 font-semibold">
-                  <Link href={href} className="flex items-center gap-2.5 px-4 py-3 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+                  <Link href={href} className="flex min-h-11 items-center gap-2.5 px-4 py-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
                     <span aria-hidden="true" className="w-5 shrink-0 text-center">{emoji}</span>
                     {name}
                   </Link>
                 </th>
                 {years.map(year => (
-                  <td key={year} className="px-4 py-3 text-muted-foreground">
-                    <WinningNations nations={resultsByYear.get(year)} />
+                  <td key={year} className="px-4 py-2 text-muted-foreground">
+                    <YearWinnerDisplay year={year} winners={resultsByYear.get(year)} />
                   </td>
                 ))}
               </tr>
@@ -69,9 +76,17 @@ export default function OlympicsEventWinnersPage() {
   )
 }
 
-function WinningNations({ nations }: { nations?: string[] }) {
-  if (!nations) return <><span aria-hidden="true">—</span><span className="sr-only">No recorded result</span></>
-  return nations.length ? <OlympicWinnerNames names={nations} /> : "Nation unrecorded"
+function YearWinnerDisplay({ year, winners }: { year: number; winners?: YearWinners }) {
+  if (!winners) return <><span aria-hidden="true">—</span><span className="sr-only">No recorded result</span></>
+  const { individuals, nations } = winners
+  if (!individuals.size) return nations.size ? <OlympicWinnerNames names={[...nations]} /> : "Nation unrecorded"
+
+  return (
+    <div className="grid justify-items-start gap-1">
+      {[...individuals.values()].map(winner => <OlympicIndividualWinner key={winner.name} year={year} {...winner} />)}
+      {nations.size > 0 && <span><OlympicWinnerNames names={[...nations]} /></span>}
+    </div>
+  )
 }
 
 function EventResultRow({ event }: { event: (typeof eventRows)[number] }) {
@@ -88,10 +103,10 @@ function EventResultRow({ event }: { event: (typeof eventRows)[number] }) {
         <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
       </Link>
       <dl className="ml-11 mt-1 grid gap-0.5 text-sm text-muted-foreground">
-        {[...event.resultsByYear].map(([year, nations]) => (
-          <div key={year} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-2">
+        {years.map(year => (
+          <div key={year} className="grid min-h-5 grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-2">
             <dt className="tabular-nums">{year}</dt>
-            <dd><WinningNations nations={nations} /></dd>
+            <dd><YearWinnerDisplay year={year} winners={event.resultsByYear.get(year)} /></dd>
           </div>
         ))}
       </dl>

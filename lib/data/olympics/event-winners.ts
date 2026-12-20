@@ -27,6 +27,14 @@ export type EventWinners = {
   results: { year: number; division?: string; winners: string[]; athletes?: string[]; nations: string[] }[]
 }
 
+export function getIndividualEventWinner({ winners, athletes, nations }: EventWinners["results"][number]) {
+  const names = new Set(athletes?.length ? athletes : winners)
+  if (names.size !== 1) return
+
+  const [name] = names
+  if (!getOlympicCountry(name)) return { name, nation: nations.length === 1 ? nations[0] : undefined }
+}
+
 const events = new Map<string, EventWinners>()
 const profilesByName = new Map(BAPE_PROFILES.map(profile => [
   `${profile.firstName} ${profile.lastName}`,

@@ -3,9 +3,9 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
-import { OlympicWinnerNames } from "@/components/bape/OlympicWinnerNames"
+import { OlympicIndividualWinner, OlympicWinnerNames } from "@/components/bape/OlympicWinnerNames"
 import { OlympicsStatsFrame } from "@/components/bape/OlympicsStatsFrame"
-import { eventGroups } from "@/lib/data/olympics/event-winners"
+import { eventGroups, getIndividualEventWinner } from "@/lib/data/olympics/event-winners"
 
 const events = new Map(eventGroups)
 type PageProps = { params: Promise<{ eventId: string }> }
@@ -48,15 +48,24 @@ export default async function OlympicsEventHistoryPage({ params }: PageProps) {
                 <Link href={`/bape/olympics/${year}`} className="rounded-sm bg-muted px-2 py-1 hover:underline">{year}</Link>
               </dt>
               <dd className="grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))]">
-                {results.map(({ division, winners, athletes }) => (
-                  <div key={division ?? winners.join(", ")} className="min-w-0">
-                    {division && <p className="mb-1 text-xs font-medium text-muted-foreground">{division}</p>}
-                    <p className="font-semibold"><OlympicWinnerNames names={winners} /></p>
-                    {!!athletes?.length && (
-                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground"><OlympicWinnerNames names={athletes} /></p>
-                    )}
-                  </div>
-                ))}
+                {results.map(result => {
+                  const { division, winners, athletes } = result
+                  const individual = getIndividualEventWinner(result)
+
+                  return (
+                    <div key={division ?? winners.join(", ")} className="min-w-0">
+                      {division && <p className="mb-1 text-xs font-medium text-muted-foreground">{division}</p>}
+                      {individual ? <OlympicIndividualWinner year={year} {...individual} /> : (
+                        <>
+                          <p className="font-semibold"><OlympicWinnerNames names={winners} /></p>
+                          {!!athletes?.length && (
+                            <p className="mt-1 text-sm leading-relaxed text-muted-foreground"><OlympicWinnerNames names={athletes} /></p>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  )
+                })}
               </dd>
             </div>
           ))}

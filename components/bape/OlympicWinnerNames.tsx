@@ -1,18 +1,40 @@
+import Image from "next/image"
 import { Fragment } from "react"
 
 import { EntityTrigger } from "@/components/entity/EntityTrigger"
-import { BAPE_PROFILES } from "@/lib/data/BapeProfiles"
+import { BAPE_PROFILES, getBapeProfileAvatar } from "@/lib/data/BapeProfiles"
 import { getOlympicCountry } from "@/lib/data/olympics/countries"
 
-const profileIds = new Map(BAPE_PROFILES.map(profile => [
+const profilesByName = new Map(BAPE_PROFILES.map(profile => [
   `${profile.firstName} ${profile.lastName}`,
-  String(profile.bapeID),
+  profile,
 ]))
+
+export function OlympicIndividualWinner({ name, nation, year }: { name: string; nation?: string; year: number }) {
+  const profile = profilesByName.get(name)
+  const country = nation ? getOlympicCountry(nation) : undefined
+  if (!profile) return <OlympicWinnerNames names={[name]} />
+
+  return (
+    <EntityTrigger type="person" id={String(profile.bapeID)} className="inline-flex max-w-full items-center gap-2 rounded-sm align-middle font-medium text-foreground">
+      <span className="relative size-4 shrink-0">
+        <Image src={getBapeProfileAvatar(profile, String(year))} alt="" width={16} height={16} className="size-full rounded-sm object-cover" />
+        {country && (
+          <span className="absolute -bottom-0.5 -right-0.5 text-[8px] leading-none" role="img" aria-label={country.name}>
+            {country.flag}
+          </span>
+        )}
+      </span>
+      <span className="min-w-0">{name}</span>
+    </EntityTrigger>
+  )
+}
 
 export function OlympicWinnerNames({ names }: { names: string[] }) {
   return names.map((name, index) => {
     const country = getOlympicCountry(name)
-    const id = country?.name ?? profileIds.get(name)
+    const profile = profilesByName.get(name)
+    const id = country?.name ?? (profile && String(profile.bapeID))
 
     return (
       <Fragment key={name}>
@@ -22,11 +44,11 @@ export function OlympicWinnerNames({ names }: { names: string[] }) {
             type={country ? "country" : "person"}
             id={id}
             className={country
-              ? "max-w-full rounded-sm text-foreground hover:bg-muted hover:no-underline"
+              ? "inline-flex max-w-full items-center gap-2 rounded-sm align-middle text-foreground hover:bg-muted hover:no-underline"
               : "max-w-full rounded-sm text-inherit underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current"}
           >
-            {country && <span aria-hidden="true" className="mr-1.5">{country.flag}</span>}
-            {country?.name ?? name}
+            {country && <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center text-sm leading-none">{country.flag}</span>}
+            <span>{country?.name ?? name}</span>
           </EntityTrigger>
         ) : name}
       </Fragment>
