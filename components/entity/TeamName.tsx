@@ -1,6 +1,4 @@
-"use client"
-
-import { EntityTrigger } from "@/components/entity/EntityTrigger"
+import { TeamLink } from "@/components/entity/TeamLink"
 import { BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
 
 type TeamNameProps = {
@@ -16,18 +14,11 @@ export function TeamName({
 }: TeamNameProps) {
   const team = BEERPONG_TEAMS.find((team) => team.code === code)
 
-  const displayName = team?.name ?? fallback ?? code
+  if (!team) return <span className={className ?? "font-semibold"}>{fallback ?? code}</span>
 
   return (
-    <EntityTrigger
-      type="team"
-      id={code}
-      className={
-        className ??
-        "font-semibold"
-      }
-    >
-      {displayName}
-    </EntityTrigger>
+    <TeamLink code={code} className={className ?? "font-semibold"}>
+      {team.name}
+    </TeamLink>
   )
 }

@@ -1,19 +1,23 @@
 import { TeamProfileButton } from "@/components/entity/TeamProfileButton"
-import { BEERPONG_2025_26_STANDINGS } from "@/lib/data/beerpong/beerpong"
+import { BEERPONG_2025_26_STANDINGS, type LeagueTeam } from "@/lib/data/beerpong/beerpong"
+
+type Standing = Pick<LeagueTeam, "code" | "mp" | "w" | "l" | "netCups" | "pts">
 
 function netCupsLabel(value: number) {
   return value > 0 ? `+${value}` : value.toString()
 }
 
-function RankBadge({ rank }: { rank: number }) {
+function RankBadge({ rank }: { rank: number | null }) {
   return (
     <span className="grid w-5 shrink-0 place-items-center text-xs font-semibold tabular-nums text-muted-foreground">
-      {rank}
+      {rank ?? "—"}
     </span>
   )
 }
 
-export function BeerPongLeagueTable() {
+export function BeerPongLeagueTable({ standings = BEERPONG_2025_26_STANDINGS }: { standings?: Standing[] }) {
+  const hasResults = standings.some((team) => team.mp > 0)
+
   return (
     <div className="overflow-hidden rounded-xl border bg-background md:rounded-2xl">
       <table className="w-full text-xs md:text-sm">
@@ -29,8 +33,8 @@ export function BeerPongLeagueTable() {
           </tr>
         </thead>
         <tbody>
-          {BEERPONG_2025_26_STANDINGS.map((team, index) => {
-            const rank = index + 1
+          {standings.map((team, index) => {
+            const rank = hasResults ? index + 1 : null
             return (
               <tr
                 key={team.code}

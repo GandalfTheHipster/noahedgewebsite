@@ -1,7 +1,7 @@
 import Image from "next/image"
 
 import { BapePanel } from "@/components/bape/BapePageChrome"
-import { EntityTrigger } from "@/components/entity/EntityTrigger"
+import { TeamLink } from "@/components/entity/TeamLink"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { BEERPONG_FIXTURES } from "@/lib/data/beerpong/BeerPongFixture"
@@ -12,20 +12,15 @@ function TeamBadge({ code }: { code: string }) {
 
   if (!team) {
     return (
-      <EntityTrigger
-        type="team"
-        id={code}
-        className="flex w-full items-center justify-center text-sm font-semibold"
-      >
+      <span className="flex w-full items-center justify-center text-sm font-semibold">
         {code}
-      </EntityTrigger>
+      </span>
     )
   }
 
   return (
-    <EntityTrigger
-      type="team"
-      id={code}
+    <TeamLink
+      code={code}
       className="flex w-full min-w-0 items-center justify-center gap-2 hover:underline"
     >
       <Image
@@ -38,7 +33,7 @@ function TeamBadge({ code }: { code: string }) {
       <span className="shrink-0 text-sm font-semibold tracking-wide">
         {team.code}
       </span>
-    </EntityTrigger>
+    </TeamLink>
   )
 }
 

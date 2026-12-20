@@ -3,7 +3,6 @@
 import Link from "next/link"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 
-import { Button } from "@/components/ui/button"
 import styles from "./BeerPongArticleCarousel.module.css"
 
 const cycleDuration = 8_000
@@ -72,10 +71,11 @@ export function BeerPongArticleCarousel({ articles }: { articles: CarouselArticl
             <article aria-labelledby={`${slug}-headline`} className="overflow-hidden rounded-xl border bg-card">
               {(isActive || index <= artworkThrough) && artwork}
               <div data-article-content className="self-center px-5 py-5 lg:px-7">
-                <h2 id={`${slug}-headline`} className="text-2xl font-semibold leading-tight">{title}</h2>
-                <Button asChild className="mt-4">
-                  <Link href={`/beerpong/articles/${slug}`}>Read</Link>
-                </Button>
+                <h2 id={`${slug}-headline`} className="text-2xl font-semibold leading-tight">
+                  <Link href={`/beerpong/articles/${slug}`} className="rounded-sm hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+                    {title}
+                  </Link>
+                </h2>
               </div>
             </article>
           </div>

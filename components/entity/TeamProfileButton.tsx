@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 
-import { EntityTrigger } from "@/components/entity/EntityTrigger"
+import { TeamLink } from "@/components/entity/TeamLink"
 import { BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
 import { cn } from "@/lib/utils"
 
@@ -30,29 +30,29 @@ export function TeamProfileButton({
   showMeta = true,
   labelMode: fixedLabelMode,
 }: TeamProfileButtonProps) {
-  const buttonRef = useRef<HTMLButtonElement | null>(null)
+  const linkRef = useRef<HTMLAnchorElement>(null)
   const [adaptiveLabelMode, setAdaptiveLabelMode] =
     useState<TeamLabelMode>("full")
   const team = BEERPONG_TEAMS.find((team) => team.code === code)
 
   useEffect(() => {
-    const button = buttonRef.current
-    if (!button || !team) return
+    const link = linkRef.current
+    if (!link || !team || fixedLabelMode) return
 
     const fullWidth = 64 + team.name.length * 8
     const shortWidth = 62 + team.shortName.length * 8
     const codeWidth = 58 + team.code.length * 9
 
-    function getAvailableWidth(element: HTMLButtonElement) {
-      const buttonWidth = element.getBoundingClientRect().width
+    function getAvailableWidth(element: HTMLAnchorElement) {
+      const linkWidth = element.getBoundingClientRect().width
       const parentWidth =
         element.parentElement?.getBoundingClientRect().width ?? 0
 
-      if (parentWidth <= buttonWidth + 2) {
+      if (parentWidth <= linkWidth + 2) {
         return fullWidth
       }
 
-      return Math.max(buttonWidth, parentWidth)
+      return Math.max(linkWidth, parentWidth)
     }
 
     function updateLabelMode(width: number) {
@@ -62,25 +62,21 @@ export function TeamProfileButton({
       else setAdaptiveLabelMode("icon")
     }
 
-    updateLabelMode(getAvailableWidth(button))
+    updateLabelMode(getAvailableWidth(link))
 
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0]
-      if (entry) updateLabelMode(getAvailableWidth(button))
+      if (entry) updateLabelMode(getAvailableWidth(link))
     })
 
-    observer.observe(button)
-    if (button.parentElement) observer.observe(button.parentElement)
+    observer.observe(link)
+    if (link.parentElement) observer.observe(link.parentElement)
 
     return () => observer.disconnect()
   }, [team, fixedLabelMode])
 
   if (!team) {
-    return (
-      <EntityTrigger type="team" id={code} className={className}>
-        {code}
-      </EntityTrigger>
-    )
+    return <span className={className ?? "font-medium"}>{code}</span>
   }
 
   const labelMode = fixedLabelMode ?? adaptiveLabelMode
@@ -94,10 +90,9 @@ export function TeamProfileButton({
           : null
 
   return (
-    <EntityTrigger
-      ref={buttonRef}
-      type="team"
-      id={code}
+    <TeamLink
+      ref={linkRef}
+      code={code}
       className={cn(
         "group flex max-w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl border bg-background px-3 py-2 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-foreground/30 hover:bg-muted/40 hover:no-underline hover:shadow-md",
         compact && "gap-2 rounded-lg border-0 bg-transparent p-0 shadow-none hover:translate-y-0 hover:bg-transparent hover:shadow-none",
@@ -141,6 +136,6 @@ export function TeamProfileButton({
           ) : null}
         </span>
       ) : null}
-    </EntityTrigger>
+    </TeamLink>
   )
 }

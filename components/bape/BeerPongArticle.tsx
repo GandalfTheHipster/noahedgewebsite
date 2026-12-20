@@ -14,9 +14,9 @@ export const beerPongArticleSlugs = [
 export type BeerPongArticleSlug = (typeof beerPongArticleSlugs)[number]
 
 export const beerPongArticleTitles: Record<BeerPongArticleSlug, string> = {
-  "league-expansion": "Could two new teams join the BBPL?",
-  "kobe-kvrgic-merger": "Rumours fly of a Kobe–Kvrgic merger",
-  "taplin-championship": "Taplin BPC wins the 2025/26 championship",
+  "league-expansion": "Room for two more? Expansion buzz hits the BBPL",
+  "kobe-kvrgic-merger": "Playoff rivals to teammates? Kobe–Kvrgic merger rumours swirl",
+  "taplin-championship": "One cup seals it. Taplin BPC takes the 2025/26 crown",
 }
 
 const articleDetails = {

@@ -107,3 +107,13 @@ export const BEERPONG_2025_26_STANDINGS = [...BEERPONG_TEAMS].sort((a, b) => {
   if (b.w !== a.w) return b.w - a.w
   return b.netCups - a.netCups
 })
+
+export const BEERPONG_2027_STANDINGS = BEERPONG_TEAMS.map(({ code, name }) => ({
+  code,
+  name,
+  mp: 0,
+  w: 0,
+  l: 0,
+  netCups: 0,
+  pts: 0,
+})).sort((a, b) => a.name.localeCompare(b.name))
