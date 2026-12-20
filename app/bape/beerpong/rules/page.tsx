@@ -36,6 +36,12 @@ const rules = [
     ),
   },
   {
+    title: "Shot Rotation",
+    content: (
+      <p>Teams alternate shots, taking one shot per turn regardless of the number of players on either side. Each team determines its own shooting order and may assign any number of its shots to any participating player.</p>
+    ),
+  },
+  {
     title: "Bounce Shots",
     content: (
       <p>Players may bounce the ball off the table toward the opposing cups. The defending side may swipe the ball away as soon as it contacts the table.</p>
