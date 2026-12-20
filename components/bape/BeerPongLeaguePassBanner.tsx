@@ -8,7 +8,7 @@ export function BeerPongLeaguePassBanner() {
   return (
     <Link
       href="/beerpong/signup"
-      className="group relative isolate flex flex-wrap items-center justify-between gap-x-5 gap-y-3 overflow-hidden rounded-lg bg-[#970f24] px-4 py-4 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:justify-center sm:gap-x-7 sm:px-6 lg:py-2.5"
+      className="group relative isolate flex flex-wrap items-center justify-between gap-x-5 gap-y-3 overflow-hidden rounded-lg bg-[#970f24] px-4 py-3 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:justify-center sm:gap-x-7 sm:px-6 lg:py-2"
     >
       <span
         aria-hidden="true"
