@@ -1,4 +1,4 @@
-import { BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
+import { BEERPONG_2025_26_TEAMS, BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
 
 export type BeerPongPlayoffMatch = {
   id: string
@@ -82,8 +82,8 @@ export function getBeerPongPlayoffFinish(teamCode: string) {
   return "No playoff result"
 }
 
-const champion = BEERPONG_TEAMS.find((team) => team.code === "TAP")
-const minorPremiers = BEERPONG_TEAMS.find((team) => team.code === "DEM")
+const champion = BEERPONG_2025_26_TEAMS.find((team) => team.code === "TAP")
+const minorPremiers = BEERPONG_2025_26_TEAMS.find((team) => team.code === "DEM")
 
 if (!champion || !minorPremiers) {
   throw new Error("Champion and minor premiers must be included in the Beer Pong team list.")

@@ -6,8 +6,8 @@ import {
 } from "@/lib/data/beerpong/playoffs"
 import { cn } from "@/lib/utils"
 
-const seedByCode = Object.fromEntries(
-  BEERPONG_2025_26_STANDINGS.map((team, index) => [team.code, index + 1]),
+const teamsByCode = Object.fromEntries(
+  BEERPONG_2025_26_STANDINGS.map((team, index) => [team.code, { seed: index + 1, logo: team.logo }]),
 )
 
 function PlayoffTeamRow({
@@ -23,9 +23,9 @@ function PlayoffTeamRow({
   champion?: boolean
   featured?: boolean
 }) {
-  const seed = seedByCode[code]
-
-  if (seed === undefined) return null
+  const team = teamsByCode[code]
+  if (!team) return null
+  const { seed, logo } = team
 
   return (
     <div
@@ -33,7 +33,7 @@ function PlayoffTeamRow({
         "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-2 py-1 xl:gap-3 xl:rounded-xl xl:border xl:px-2.5 xl:py-2",
         featured && "xl:grid-cols-[minmax(0,1fr)_4rem] xl:gap-4 xl:px-4 xl:py-3",
         champion
-          ? "border-[#9b7a35]/60 bg-[#9b7a35]/25 text-foreground"
+          ? "border-foreground/30 bg-muted text-foreground"
           : winner
           ? "border-foreground/30 bg-muted text-foreground"
           : "bg-background text-foreground",
@@ -45,6 +45,7 @@ function PlayoffTeamRow({
         </span>
         <div className="min-w-0 flex-1 xl:flex-initial">
           <TeamProfileButton
+            logo={logo}
             code={code}
             compact
             showMeta={false}
@@ -61,7 +62,7 @@ function PlayoffTeamRow({
       </div>
       <div className="flex items-center gap-2 xl:contents">
         {winner && (
-          <span className={cn("text-xs font-semibold xl:hidden", champion ? "text-amber-600 dark:text-amber-300" : "text-emerald-700 dark:text-emerald-300")}>
+          <span className={"text-xs font-semibold text-foreground xl:hidden"}>
             {champion ? "Champion" : "Winner"}
           </span>
         )}
@@ -79,7 +80,7 @@ function MatchCard({ match }: { match: BeerPongPlayoffMatch }) {
       aria-label={match.label}
       className={cn(
         "overflow-hidden rounded-lg border bg-card xl:rounded-2xl xl:p-3 xl:shadow-sm",
-        isFinal && "border-[#9b7a35]/65 bg-[#9b7a35]/10 xl:flex xl:flex-col",
+        isFinal && "border-foreground/25 bg-muted/40 xl:flex xl:flex-col",
       )}
     >
       <div className={cn("grid divide-y xl:gap-2 xl:divide-y-0", isFinal && "xl:flex-1 xl:grid-rows-2")}>
@@ -113,7 +114,7 @@ function RoundColumn({
 }) {
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5 xl:gap-3", className)}>
-      <p className="px-1 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+      <p className="px-1 text-sm font-semibold tracking-tight text-muted-foreground">
         {title}
       </p>
       <div className="grid gap-1.5 sm:grid-cols-2 xl:grid-cols-1 xl:gap-3">{matches.map((match) => <MatchCard key={match.id} match={match} />)}</div>

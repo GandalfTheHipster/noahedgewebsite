@@ -9,6 +9,7 @@ const defaultUrl = process.env.VERCEL_URL
 export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),
   title: "Noah Edge",
+  icons: { icon: "/favicon.ico" },
   description: "Noah Edge's Website",
 };
 

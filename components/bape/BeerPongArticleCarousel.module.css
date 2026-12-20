@@ -34,9 +34,10 @@
   max-width: clamp(9.5rem, 24vw, 15rem);
 }
 
-.carousel [data-article-image] [aria-hidden="true"] > span {
-  width: clamp(2.5rem, 7vw, 4rem);
-  height: clamp(3.5rem, 9vw, 5.5rem);
+@media (max-width: 639px) {
+  .carousel [data-article-image] {
+    padding-bottom: 7rem;
+  }
 }
 
 .carousel [data-article-content] {

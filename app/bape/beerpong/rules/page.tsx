@@ -98,7 +98,7 @@ export default function BeerPongRulesPage() {
         <BeerPongPageHeader />
         <section aria-labelledby="league-rules" className="space-y-5 sm:space-y-6">
           <header id="rules-top" className="flex scroll-mt-24 flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-            <h2 id="league-rules" className="text-2xl font-semibold tracking-tight sm:text-3xl">League Rules</h2>
+            <h2 id="league-rules" className="text-2xl font-bold leading-tight tracking-tight sm:text-3xl">League Rules</h2>
             <p className="text-sm text-muted-foreground">
               Version 1.0 · <time dateTime="2026-12-14">14 December 2026</time>
             </p>
@@ -135,7 +135,7 @@ export default function BeerPongRulesPage() {
                       {index + 1}
                     </span>
                     <div>
-                      <h3 className="pt-0.5 text-lg font-semibold leading-snug tracking-tight">{title}</h3>
+                      <h3 className="pt-0.5 text-lg font-semibold leading-snug tracking-tight tracking-tight">{title}</h3>
                       <div className="mt-2 max-w-prose space-y-2 text-base leading-relaxed text-muted-foreground">
                         {content}
                       </div>

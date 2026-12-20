@@ -1,7 +1,6 @@
 "use client"
 
 import Image from "next/image"
-import Link from "next/link"
 import { useState } from "react"
 import type { TeamStats } from "./SeasonStats"
 
@@ -27,7 +26,7 @@ function Leaderboard({ teams, category }: { teams: TeamStats[]; category: Catego
 
   return (
     <div className="border-t">
-      <div className="flex justify-between border-b px-2 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <div className="flex justify-between border-b px-2 py-2 text-sm font-semibold tracking-tight text-muted-foreground">
         <h4>{title}</h4>
         <span>{abbreviation}</span>
       </div>
@@ -35,10 +34,10 @@ function Leaderboard({ teams, category }: { teams: TeamStats[]; category: Catego
         {sorted.slice(0, expanded ? sorted.length : 5).map(team => (
           <li key={team.code} className="flex items-center gap-2 border-b px-2 py-2 text-sm tabular-nums even:bg-muted/40">
             <span className="w-4 text-muted-foreground">{sorted.findIndex(row => row[key] === team[key]) + 1}</span>
-            <Link href={`/bape/beerpong/teams/${team.code.toLowerCase()}`} className="flex flex-1 items-center gap-3 hover:underline">
+            <a href={`/bape/beerpong/teams/${team.code.toLowerCase()}`} className="flex flex-1 items-center gap-3 hover:underline">
               <Image src={team.logo} alt="" width={32} height={32} className="size-8 shrink-0 object-contain" />
               {team.name}
-            </Link>
+            </a>
             <span className="font-medium">
               {key === "winRate" ? team[key].toFixed(1) + "%" : key === "net" && team[key] > 0 ? "+" + team[key] : team[key]}
             </span>

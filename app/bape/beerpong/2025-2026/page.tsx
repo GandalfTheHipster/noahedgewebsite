@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import { SeasonStats } from "./SeasonStats"
 import { seasonArchiveTabs } from "./archive-tabs"
 import Image from "next/image"
-import Link from "next/link"
 import { Suspense, type ReactNode } from "react"
 
 import {
@@ -18,7 +17,7 @@ import { OlympicsImageGallery } from "@/components/bape/OlympicsImageGallery"
 import { EntityTrigger } from "@/components/entity/EntityTrigger"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { BAPE_PROFILES, getBapeProfileAvatar } from "@/lib/data/BapeProfiles"
-import { BEERPONG_LEAGUE_LOGO, BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
+import { BEERPONG_LEAGUE_LOGO, BEERPONG_2025_26_TEAMS } from "@/lib/data/beerpong/beerpong"
 import { BEERPONG_COMPLETED_FIXTURES } from "@/lib/data/beerpong/BeerPongFixture"
 import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
 import { cn } from "@/lib/utils"
@@ -38,7 +37,7 @@ export default function BeerPongSeasonArchivePage({
     const rank = honoursOrder.indexOf(code)
     return rank === -1 ? honoursOrder.length : rank
   }
-  const teams = [...BEERPONG_TEAMS].sort((a, b) => getHonoursRank(a.code) - getHonoursRank(b.code))
+  const teams = [...BEERPONG_2025_26_TEAMS].sort((a, b) => getHonoursRank(a.code) - getHonoursRank(b.code))
 
   const standingsSection = (
     <section className="space-y-4">
@@ -73,7 +72,7 @@ export default function BeerPongSeasonArchivePage({
               key={team.code}
               className={cn(
                 "min-w-0 overflow-hidden rounded-2xl border bg-card",
-                isChampion ? "border-[#b47a00]/40 dark:border-[#f8c75c]/40" : "border-border/80",
+                isChampion ? "border-foreground/30" : "border-border/80",
               )}
             >
               <div
@@ -81,17 +80,17 @@ export default function BeerPongSeasonArchivePage({
                 style={{ backgroundColor: `color-mix(in srgb, ${team.color} 10%, transparent)` }}
               >
                 <h3>
-                  <Link
+                  <a
                     href={`/bape/beerpong/teams/${team.code.toLowerCase()}`}
                     className="flex items-center gap-2.5 text-base font-semibold hover:underline"
                   >
                     <Image src={team.logo} alt="" width={32} height={32} className="size-9 shrink-0 object-contain" />
                     {team.name}
-                  </Link>
+                  </a>
                 </h3>
                 {(isChampion || honours.length > 0) && (
                   <p className="text-xs font-semibold text-muted-foreground">
-                    {isChampion && <span className="text-[#8a5b00] dark:text-[#f8c75c]">Champion</span>}
+                    {isChampion && <span className="font-semibold text-foreground">Champion</span>}
                     {isChampion && honours.length > 0 && " · "}
                     {honours.join(" · ")}
                   </p>
@@ -113,7 +112,7 @@ export default function BeerPongSeasonArchivePage({
                         className="size-10 shrink-0 rounded-xl object-cover sm:size-12"
                         style={{ backgroundColor: `color-mix(in srgb, ${team.color} 16%, transparent)` }}
                       />
-                      <span className="text-[13px] font-medium leading-snug group-hover:underline">
+                      <span className="text-sm font-medium leading-snug group-hover:underline">
                         {player.firstName} {player.lastName}
                       </span>
                     </EntityTrigger>
@@ -177,7 +176,7 @@ export default function BeerPongSeasonArchivePage({
 
             <TabsContent value="results" className="min-w-0 space-y-5">
               <BapeSectionHeader title="Regular-season results" />
-              <BeerPongSeasonResults fixtures={BEERPONG_COMPLETED_FIXTURES} />
+              <BeerPongSeasonResults teams={BEERPONG_2025_26_TEAMS} fixtures={BEERPONG_COMPLETED_FIXTURES} />
               <BeerPongPointsChart fixtures={BEERPONG_COMPLETED_FIXTURES} />
             </TabsContent>
 

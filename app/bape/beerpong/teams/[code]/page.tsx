@@ -1,15 +1,20 @@
+import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react"
+import type { CSSProperties } from "react"
 
 import { BapePageShell, BapePanel, BapeSectionHeader } from "@/components/bape/BapePageChrome"
 import { BeerPongFixtureCard } from "@/components/bape/BeerPongFixtureCard"
 import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
 import { BeerPongSeasonResults } from "@/components/bape/BeerPongSeasonResults"
 import { BAPE_PROFILES, getBapeProfileAvatar } from "@/lib/data/BapeProfiles"
-import { BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
-import { BEERPONG_COMPLETED_FIXTURES, BEERPONG_UPCOMING_FIXTURES } from "@/lib/data/beerpong/BeerPongFixture"
+import { BEERPONG_2025_26_TEAMS, BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
+import { BEERPONG_COMPLETED_FIXTURES, BEERPONG_UPCOMING_FIXTURES, getCompletedBeerPongRounds } from "@/lib/data/beerpong/BeerPongFixture"
 import { BEERPONG_2025_26_ARCHIVE, BEERPONG_2025_26_PLAYOFFS, getBeerPongPlayoffFinish } from "@/lib/data/beerpong/playoffs"
+
+import styles from "../teams.module.css"
 
 type Match = {
   teamA: string
@@ -45,11 +50,23 @@ export function generateStaticParams() {
   return BEERPONG_TEAMS.map((team) => ({ code: team.code.toLowerCase() }))
 }
 
+export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
+  const { code } = await params
+  const team = BEERPONG_TEAMS.find((team) => team.code.toLowerCase() === code)
+  if (!team) return { title: "Teams | Bape Beer Pong League" }
+
+  return {
+    title: `${team.name} | Bape Beer Pong League`,
+    icons: { icon: team.logo },
+  }
+}
+
 export default async function BeerPongTeamPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params
   const team = BEERPONG_TEAMS.find((team) => team.code.toLowerCase() === code)
   if (!team) notFound()
 
+  const seasonTeam = BEERPONG_2025_26_TEAMS.find((club) => club.code === team.code)
   const players = Object.values(BAPE_PROFILES).filter((player) => team.players.includes(player.bapeID))
   const results = BEERPONG_COMPLETED_FIXTURES.filter(
     (match) => match.teamA === team.code || match.teamB === team.code,
@@ -65,6 +82,12 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
   const championships = grandFinals.filter((match) => match.winner === team.code).length
   const allTimeRecord = getRecord([...results, ...playoffs], team.code)
   const regularSeasonRecord = getRecord(results, team.code)
+  const recentResults = [
+    ...getCompletedBeerPongRounds(results).flatMap(({ round, matches }) =>
+      matches.map((match) => ({ ...match, id: `${round}-${match.game}`, label: `Round ${round}` })),
+    ),
+    ...playoffs,
+  ].slice(-4).reverse()
   const opponents = BEERPONG_TEAMS
     .filter((club) => club.code !== team.code)
     .sort((a, b) => a.name.localeCompare(b.name))
@@ -84,37 +107,115 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
     { label: "All-time record", value: formatRecord(allTimeRecord) },
     { label: "Established", value: team.establishedYear },
   ]
+  const previousLogos = team.previousLogos ?? []
+  const profileSections = [
+    { label: "Roster", id: "roster" },
+    { label: "Stats", id: "stats" },
+    { label: "Schedule", id: "schedule" },
+    { label: "History", id: "history" },
+  ]
+  if (previousLogos.length > 0) {
+    profileSections.push({ label: "Logos", id: "previous-logos" })
+  }
 
   return (
     <BapePageShell>
-      <div className="flex flex-col gap-8">
-        <BeerPongPageHeader />
+      <div className="flex flex-col gap-8 sm:gap-10" style={{ "--club-color": team.color } as CSSProperties}>
+        <BeerPongPageHeader titleAs="p" />
 
-        <BapePanel className="overflow-hidden">
-          <section aria-label="Club overview" className="flex items-center gap-4 p-4 sm:gap-6 sm:p-6">
-            <Image src={team.logo} alt="" width={104} height={104} className="size-20 shrink-0 object-contain sm:size-[104px]" />
-            <div>
-              <h2 className="mb-2 text-3xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">{team.name}</h2>
-              <h3 className="mb-2 text-sm font-semibold text-muted-foreground">Players</h3>
-              <ul className="flex flex-wrap gap-x-6 gap-y-2">
-                {players.map((player) => (
-                  <li key={player.bapeID} className="flex items-center gap-2 text-sm font-medium sm:text-base">
-                    <Image src={getBapeProfileAvatar(player)} alt="" width={36} height={36} className="size-9 rounded-full object-cover" />
-                    {player.firstName} {player.lastName}
-                  </li>
-                ))}
-              </ul>
+        <section aria-labelledby="team-name">
+          <div className={`${styles.clubHero} relative grid min-h-52 grid-cols-[minmax(0,1fr)_5rem] items-center gap-2 overflow-hidden px-4 py-7 text-white min-[400px]:grid-cols-[minmax(0,1fr)_7rem] sm:grid-cols-[minmax(0,1fr)_12rem] sm:gap-6 sm:px-8 sm:py-9 lg:grid-cols-[minmax(0,1fr)_17rem] lg:px-10`}>
+            <div className="relative min-w-0">
+              <Link href="/bape/beerpong/teams" className="mb-5 inline-flex items-center gap-1.5 text-xs font-semibold text-white/85 underline-offset-4 hover:text-white hover:underline sm:text-sm">
+                <ArrowLeft aria-hidden="true" className="size-3.5" />
+                All teams
+              </Link>
+              <h1 id="team-name" className="text-pretty text-[clamp(1.75rem,5.8vw,4.75rem)] font-black uppercase leading-[0.98] tracking-tight">
+                {team.name}
+              </h1>
             </div>
-          </section>
-          <dl id="stats" className="scroll-mt-24 grid grid-cols-2 bg-muted/30 text-center sm:grid-cols-4">
-            {stats.map(({ label, value }) => (
-              <div key={label} className="flex flex-col items-center gap-1 border-t px-2 py-4 odd:border-r sm:border-r sm:py-5 sm:last:border-r-0">
-                <dt className="order-2 text-xs font-medium text-muted-foreground sm:text-sm">{label}</dt>
-                <dd className="text-2xl font-bold tabular-nums tracking-tight sm:text-4xl">{value}</dd>
-              </div>
+            <div className={`${styles.crest} grid aspect-square place-items-center`}>
+              <Image src={team.logo} alt="" width={220} height={220} preload className="size-full max-h-[220px] object-contain drop-shadow-xl" />
+            </div>
+          </div>
+          <nav aria-label="Team profile" className="flex border-x border-b bg-card sm:px-4">
+            {profileSections.map(({ label, id }) => (
+              <a key={id} href={`#${id}`} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 px-1 text-xs font-bold transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:flex-none sm:px-5 sm:text-sm">
+                {label}
+                <ArrowDown aria-hidden="true" className="hidden size-3.5 text-muted-foreground sm:block" />
+              </a>
             ))}
-          </dl>
-        </BapePanel>
+          </nav>
+        </section>
+
+        {recentResults.length > 0 && (
+          <section aria-labelledby="recent-results" className="overflow-hidden rounded-sm border bg-card">
+            <div className="flex items-center justify-between gap-3 border-b bg-muted/40 px-3 py-2 sm:px-4">
+              <h2 id="recent-results" className="text-sm font-extrabold uppercase tracking-wide">Recent results</h2>
+              <a href="#schedule" className="inline-flex min-h-8 items-center gap-1.5 text-xs font-semibold underline-offset-4 hover:underline sm:text-sm">
+                Full schedule
+                <ArrowRight aria-hidden="true" className="size-3.5" />
+              </a>
+            </div>
+            <ul className="grid grid-cols-2 gap-px bg-border sm:grid-cols-4">
+              {recentResults.map((match) => {
+                const isTeamA = match.teamA === team.code
+                const score = isTeamA ? match.scoreA : match.scoreB
+                const opponentScore = isTeamA ? match.scoreB : match.scoreA
+                const opponent = BEERPONG_2025_26_TEAMS.find((club) => club.code === (isTeamA ? match.teamB : match.teamA))
+                const outcome = score === opponentScore ? "Draw" : score > opponentScore ? "Won" : "Lost"
+
+                return (
+                  <li key={match.id} className="min-w-0 bg-card px-3 py-3 sm:px-4">
+                    <div className="mb-2 flex flex-wrap justify-between gap-x-2 gap-y-0.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                      <span>{match.label}</span>
+                      <span>Final</span>
+                    </div>
+                    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 text-sm font-semibold">
+                      <Image src={seasonTeam?.logo ?? team.logo} alt="" width={24} height={24} className="size-5 object-contain" />
+                      <span title={team.name} className="truncate">{team.shortName}</span>
+                      <span className="font-bold tabular-nums">{score}</span>
+                      {opponent ? <Image src={opponent.logo} alt="" width={24} height={24} className="size-5 object-contain" /> : <span />}
+                      <span title={opponent?.name} className="truncate">{opponent?.shortName ?? (isTeamA ? match.teamB : match.teamA)}</span>
+                      <span className="font-bold tabular-nums">{opponentScore}</span>
+                    </div>
+                    <p className="mt-2 text-xs font-semibold text-muted-foreground">{outcome}</p>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        )}
+
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:gap-10">
+          <section id="roster" aria-labelledby="roster-title" className="grid scroll-mt-32 content-start gap-4">
+            <h2 id="roster-title" className="border-b pb-3 text-2xl font-extrabold tracking-tight sm:text-3xl">Roster</h2>
+            <ul className="grid grid-cols-2 gap-3 sm:gap-4">
+              {players.map((player) => (
+                <li key={player.bapeID} className="overflow-hidden rounded-sm border bg-card">
+                  <div className={`${styles.playerPortrait} grid h-32 place-items-end justify-items-center border-b sm:h-40`}>
+                    <Image src={getBapeProfileAvatar(player)} alt="" width={160} height={160} className="size-32 object-cover object-top sm:size-40" />
+                  </div>
+                  <h3 className="px-3 py-3 text-pretty text-sm font-bold leading-tight sm:text-base">
+                    {player.firstName} {player.lastName}
+                  </h3>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section id="stats" aria-labelledby="stats-title" className="grid scroll-mt-32 content-start gap-4">
+            <h2 id="stats-title" className="border-b pb-3 text-2xl font-extrabold tracking-tight sm:text-3xl">Club stats</h2>
+            <dl className="grid grid-cols-2 overflow-hidden rounded-sm border bg-card">
+              {stats.map(({ label, value }) => (
+                <div key={label} className="flex flex-col gap-1 border-b px-3 py-4 odd:border-r [&:nth-last-child(-n+2)]:border-b-0 sm:px-5 sm:py-5">
+                  <dt className="order-2 text-xs font-semibold text-muted-foreground sm:text-sm">{label}</dt>
+                  <dd className="text-3xl font-black tabular-nums tracking-tight sm:text-4xl">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </div>
 
         <section className="flex flex-col gap-4">
           <div>
@@ -124,13 +225,13 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
             </p>
           </div>
           <BapePanel className="overflow-hidden">
-            <table className="w-full text-sm">
+            <table className="w-full table-fixed text-xs sm:table-auto sm:text-sm">
               <thead className="border-b bg-muted/30 text-xs text-muted-foreground sm:text-sm">
                 <tr>
-                  <th scope="col" className="px-3 py-3 text-left sm:px-4">Opponent</th>
-                  <th scope="col" className="px-2 py-3">Regular season</th>
-                  <th scope="col" className="px-2 py-3">Playoffs</th>
-                  <th scope="col" className="px-2 py-3">Overall</th>
+                  <th scope="col" className="w-[40%] px-2 py-3 text-left sm:w-auto sm:px-4">Opponent</th>
+                  <th scope="col" className="px-0.5 py-3 sm:px-2">Regular season</th>
+                  <th scope="col" className="px-0.5 py-3 sm:px-2">Playoffs</th>
+                  <th scope="col" className="px-0.5 py-3 sm:px-2">Overall</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -144,14 +245,14 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
 
                   return (
                     <tr key={club.code}>
-                      <th scope="row" className="px-3 py-2 text-left font-medium sm:px-4">
-                        <Link href={`/bape/beerpong/teams/${club.code.toLowerCase()}`} className="inline-flex items-center gap-2 hover:underline">
-                          <Image src={club.logo} alt="" width={28} height={28} className="size-7 shrink-0 object-contain" />
+                      <th scope="row" className="px-2 py-2 text-left font-medium sm:px-4">
+                        <a href={`/bape/beerpong/teams/${club.code.toLowerCase()}`} className="inline-flex items-center gap-1.5 hover:underline sm:gap-2">
+                          <Image src={club.logo} alt="" width={28} height={28} className="size-4 shrink-0 object-contain sm:size-7" />
                           {club.name}
-                        </Link>
+                        </a>
                       </th>
                       {[regularSeason, playoffs, overall].map((record, index) => (
-                        <td key={index} className={`whitespace-nowrap px-2 py-2 text-center tabular-nums ${index === 2 ? "font-semibold" : ""}`}>
+                        <td key={index} className={`whitespace-nowrap px-0.5 py-2 text-center tabular-nums sm:px-2 ${index === 2 ? "font-semibold" : ""}`}>
                           {record.played ? formatRecord(record) : <span aria-label="No matches">—</span>}
                         </td>
                       ))}
@@ -163,7 +264,26 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
           </BapePanel>
         </section>
 
-        <section className="flex flex-col gap-4">
+        <section id="schedule" className="flex scroll-mt-32 flex-col gap-4">
+          <BapeSectionHeader title="Schedule" />
+          {upcoming.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {upcoming.map((fixture) => (
+                <BeerPongFixtureCard key={`${fixture.round}-${fixture.game}`} fixture={fixture} />
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">No upcoming matches are scheduled.</p>
+          )}
+          {results.length > 0 && (
+            <>
+              <h3 className="font-semibold">Regular-season results</h3>
+              <BeerPongSeasonResults teams={BEERPONG_2025_26_TEAMS} fixtures={results} />
+            </>
+          )}
+        </section>
+
+        <section id="history" className="flex scroll-mt-32 flex-col gap-4">
           <BapeSectionHeader title="History" />
           <BapePanel className="p-4 sm:p-5">
             <Link href="/bape/beerpong/2025-2026" className="font-semibold hover:underline">
@@ -175,7 +295,7 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
             <ul className="mt-4 divide-y border-t text-sm">
               {playoffs.map((match) => {
                 const isTeamA = match.teamA === team.code
-                const opponent = BEERPONG_TEAMS.find((club) => club.code === (isTeamA ? match.teamB : match.teamA))
+                const opponent = BEERPONG_2025_26_TEAMS.find((club) => club.code === (isTeamA ? match.teamB : match.teamA))
                 const score = isTeamA ? match.scoreA : match.scoreB
                 const opponentScore = isTeamA ? match.scoreB : match.scoreA
 
@@ -192,24 +312,23 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
           </BapePanel>
         </section>
 
-        <section id="schedule" className="flex scroll-mt-24 flex-col gap-4">
-          <BapeSectionHeader title="Schedule" />
-          {upcoming.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {upcoming.map((fixture) => (
-                <BeerPongFixtureCard key={`${fixture.round}-${fixture.game}`} fixture={fixture} />
+        {previousLogos.length > 0 && (
+          <section id="previous-logos" className="flex scroll-mt-32 flex-col gap-4">
+            <BapeSectionHeader title="Previous Logos" />
+            <ul className="flex flex-wrap gap-4">
+              {previousLogos.map(({ src, label }) => (
+                <li key={src} className="w-40 overflow-hidden rounded-sm border bg-card sm:w-48">
+                  <figure>
+                    <div className="grid aspect-square place-items-center border-b bg-muted/40 p-5">
+                      <Image src={src} alt={`${label} crest`} width={144} height={144} className="size-full object-contain" />
+                    </div>
+                    <figcaption className="px-3 py-3 text-sm font-bold">{label}</figcaption>
+                  </figure>
+                </li>
               ))}
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">No upcoming matches are scheduled.</p>
-          )}
-          {results.length > 0 && (
-            <>
-              <h3 className="font-semibold">Regular-season results</h3>
-              <BeerPongSeasonResults fixtures={results} />
-            </>
-          )}
-        </section>
+            </ul>
+          </section>
+        )}
       </div>
     </BapePageShell>
   )

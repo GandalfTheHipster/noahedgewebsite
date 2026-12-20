@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 
 import { BapePageShell } from "@/components/bape/BapePageChrome"
 import { BeerPongArticle, beerPongArticleSlugs, beerPongArticleTitles } from "@/components/bape/BeerPongArticle"
+import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
 
 type ArticlePageProps = { params: Promise<{ slug: string }> }
 
@@ -28,6 +29,7 @@ export default async function BeerPongArticlePage({ params }: ArticlePageProps) 
   return (
     <BapePageShell>
       <div className="space-y-5">
+        <BeerPongPageHeader titleAs="p" />
         <Link href="/beerpong" className="inline-block text-sm font-medium hover:underline">
           Back to Beer Pong
         </Link>

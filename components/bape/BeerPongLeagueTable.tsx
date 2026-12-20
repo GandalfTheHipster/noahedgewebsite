@@ -1,7 +1,7 @@
 import { TeamProfileButton } from "@/components/entity/TeamProfileButton"
 import { BEERPONG_2025_26_STANDINGS, type LeagueTeam } from "@/lib/data/beerpong/beerpong"
 
-type Standing = Pick<LeagueTeam, "code" | "mp" | "w" | "l" | "netCups" | "pts">
+type Standing = Pick<LeagueTeam, "code" | "logo" | "mp" | "w" | "l" | "netCups" | "pts">
 
 function netCupsLabel(value: number) {
   return value > 0 ? `+${value}` : value.toString()
@@ -21,7 +21,7 @@ export function BeerPongLeagueTable({ standings = BEERPONG_2025_26_STANDINGS }: 
   return (
     <div className="overflow-hidden rounded-xl border bg-background md:rounded-2xl">
       <table className="w-full text-xs md:text-sm">
-        <thead className="border-b text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+        <thead className="border-b text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
           <tr>
             <th className="w-7 px-1 md:w-14 py-2 md:px-3">#</th>
             <th className="px-1 py-2 md:px-3">Club</th>
@@ -48,6 +48,7 @@ export function BeerPongLeagueTable({ standings = BEERPONG_2025_26_STANDINGS }: 
                 <td className="px-1 py-2 md:px-3">
                   <TeamProfileButton
                     code={team.code}
+                    logo={team.logo}
                     compact
                     labelMode="full"
                     showMeta={false}
@@ -60,7 +61,7 @@ export function BeerPongLeagueTable({ standings = BEERPONG_2025_26_STANDINGS }: 
                 <td
                   className={
                     team.netCups > 0
-                      ? "px-1 py-2 md:px-3 text-right font-semibold tabular-nums text-emerald-700 dark:text-emerald-400"
+                      ? "px-1 py-2 md:px-3 text-right font-semibold tabular-nums text-foreground"
                       : "px-1 py-2 md:px-3 text-right font-medium tabular-nums text-muted-foreground"
                   }
                 >

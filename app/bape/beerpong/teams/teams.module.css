@@ -1,0 +1,18 @@
+.clubHero {
+  background-color: #131828;
+  background-image:
+    repeating-linear-gradient(124deg, transparent 0 40px, rgb(255 255 255 / 0.055) 40px 41px),
+    linear-gradient(112deg, #131828 24%, color-mix(in srgb, var(--club-color) 47%, #131828) 100%);
+  border-bottom: 4px solid var(--club-color);
+  isolation: isolate;
+}
+
+.crest {
+  background: radial-gradient(circle, rgb(255 255 255 / 0.17), transparent 69%);
+}
+
+.playerPortrait {
+  background:
+    repeating-linear-gradient(124deg, transparent 0 26px, rgb(255 255 255 / 0.08) 26px 27px),
+    radial-gradient(ellipse at center bottom, color-mix(in srgb, var(--club-color) 55%, #1a2030), #1a2030 88%);
+}

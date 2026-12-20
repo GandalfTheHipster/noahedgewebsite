@@ -58,12 +58,12 @@ export function BeerPongArticleArtwork({ slug, preview = false }: { slug: BeerPo
         data-article-image
         role="img"
         aria-label="The league logo between two placeholder team crests marked with question marks"
-        className="h-full grid place-items-center bg-[radial-gradient(ellipse_at_center,#354963,#101622_80%)] px-3 text-white"
+        className="h-full grid place-items-center bg-[radial-gradient(ellipse_at_center,#354963,#101622_80%)] px-3 text-white [container-type:inline-size]"
       >
-        <div aria-hidden="true" className="flex w-full items-center justify-center gap-2">
-          <span className="grid h-14 w-10 shrink-0 place-items-center bg-sky-300/25 text-xl font-bold text-sky-100 [clip-path:polygon(0_0,100%_0,100%_68%,50%_100%,0_68%)]">?</span>
+        <div aria-hidden="true" className="flex w-full items-center justify-center gap-[clamp(0.5rem,2cqw,1.25rem)] [&>span]:grid [&>span]:h-[clamp(3.5rem,14cqw,6.5rem)] [&>span]:w-[clamp(2.5rem,10cqw,4.75rem)] [&>span]:shrink-0 [&>span]:grid-rows-[84%_1fr] [&>span]:place-items-center [&>span]:text-[clamp(2.25rem,8cqw,4rem)] [&>span]:font-bold [&>span]:leading-none [&>span]:[clip-path:polygon(0_0,100%_0,100%_68%,50%_100%,0_68%)]">
+          <span className="bg-sky-300/25 text-sky-100">?</span>
           <Image loading={preview ? "eager" : undefined} src={BEERPONG_LEAGUE_LOGO} alt="" width={240} height={240} className="aspect-square w-full min-w-0 max-w-36 object-contain drop-shadow-lg" />
-          <span className="grid h-14 w-10 shrink-0 place-items-center bg-amber-300/25 text-xl font-bold text-amber-100 [clip-path:polygon(0_0,100%_0,100%_68%,50%_100%,0_68%)]">?</span>
+          <span className="bg-amber-300/25 text-amber-100">?</span>
         </div>
       </div>
       )
@@ -106,8 +106,8 @@ export function BeerPongArticle({ slug }: { slug: BeerPongArticleSlug }) {
   return (
     <article className="rounded-2xl border bg-card px-5 py-6 text-card-foreground sm:p-8 lg:p-10">
       <header className="mb-7 sm:mb-10">
-        <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{category}</p>
-        <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">{title}</h1>
+        <p className="text-xs font-semibold tracking-wide text-muted-foreground">{category}</p>
+        <h1 className="mt-3 max-w-[26ch] text-pretty text-3xl font-bold leading-[1.12] tracking-tight sm:text-5xl">{title}</h1>
         <p className="mt-4 max-w-4xl text-lg leading-relaxed text-muted-foreground sm:text-xl">{summary}</p>
         <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t pt-4 text-sm">
           <p className="font-semibold">By {author}</p>
@@ -119,7 +119,7 @@ export function BeerPongArticle({ slug }: { slug: BeerPongArticleSlug }) {
           <div className="aspect-video overflow-hidden rounded-xl bg-muted [&_img:not([data-nimg=fill])]:max-w-[clamp(7rem,20vw,15rem)]">
             <BeerPongArticleArtwork slug={slug} />
           </div>
-          <div className="mt-6 max-w-prose space-y-5 text-lg leading-relaxed">
+          <div className="mt-6 max-w-prose space-y-5 text-base leading-relaxed sm:text-lg">
             {body.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
@@ -135,7 +135,7 @@ export function BeerPongArticle({ slug }: { slug: BeerPongArticleSlug }) {
           </div>
         </div>
         <aside aria-labelledby="related-beer-pong-stories">
-          <h2 id="related-beer-pong-stories" className="border-b pb-3 text-sm font-bold uppercase tracking-wider">
+          <h2 id="related-beer-pong-stories" className="border-b pb-3 text-base font-bold leading-tight tracking-tight">
             Related stories
           </h2>
           <ul className="divide-y">

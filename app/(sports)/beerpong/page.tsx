@@ -28,19 +28,14 @@ export default function BeerPong2027SeasonPage() {
         <BeerPongPageHeader />
         <BeerPongLeaguePassBanner />
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,28%)]">
-          <div>
-            <a href="#beer-pong-headlines" className="mb-2 inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden">
-              All headlines
-            </a>
-            <BeerPongArticleCarousel articles={beerPongArticleSlugs.map((slug) => ({
-              slug,
-              title: beerPongArticleTitles[slug],
-              artwork: <BeerPongArticleArtwork slug={slug} preview />,
-            }))} />
-          </div>
+          <BeerPongArticleCarousel articles={beerPongArticleSlugs.map((slug) => ({
+            slug,
+            title: beerPongArticleTitles[slug],
+            artwork: <BeerPongArticleArtwork slug={slug} preview />,
+          }))} />
           <aside className="flex flex-col gap-5 lg:self-stretch">
-            <section aria-labelledby="beer-pong-headlines" className="rounded-xl border bg-card px-5 py-4 text-card-foreground">
-              <h2 id="beer-pong-headlines" tabIndex={-1} className="scroll-mt-24 border-b pb-3 text-xl font-bold uppercase">
+            <section aria-labelledby="beer-pong-headlines" className="hidden rounded-xl border bg-card px-5 py-4 text-card-foreground lg:block">
+              <h2 id="beer-pong-headlines" className="border-b pb-3 text-base font-bold leading-tight tracking-tight">
                 Headlines
               </h2>
               <ul className="divide-y">
@@ -48,7 +43,7 @@ export default function BeerPong2027SeasonPage() {
                   <li key={slug}>
                     <Link
                       href={`/beerpong/articles/${slug}`}
-                      className="block rounded py-3 font-medium leading-snug hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="block rounded py-3 text-sm font-medium leading-snug underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {beerPongArticleTitles[slug]}
                     </Link>
@@ -57,15 +52,15 @@ export default function BeerPong2027SeasonPage() {
               </ul>
             </section>
             <section aria-labelledby="beer-pong-season-dates" className="flex flex-col rounded-xl border bg-card px-5 py-4 text-card-foreground lg:flex-1">
-              <h2 id="beer-pong-season-dates" className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+              <h2 id="beer-pong-season-dates" className="flex items-center gap-2 text-base font-bold leading-tight tracking-tight">
                 <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
                 2027 Schedule
               </h2>
               <ul className="mt-2 flex flex-1 flex-col divide-y">
                 {seasonDates.map(({ label, date, displayDate }) => (
                   <li key={date} className="flex flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1.5">
-                    <span className="font-medium">{label}</span>
-                    <time dateTime={date} className="whitespace-nowrap text-xl font-bold leading-none tracking-tight">{displayDate}</time>
+                    <span className="text-sm font-medium text-muted-foreground">{label}</span>
+                    <time dateTime={date} className="whitespace-nowrap text-lg font-semibold leading-tight tracking-tight tabular-nums">{displayDate}</time>
                   </li>
                 ))}
               </ul>
@@ -73,7 +68,7 @@ export default function BeerPong2027SeasonPage() {
           </aside>
         </div>
         <section id="standings" aria-labelledby="beer-pong-standings" className="scroll-mt-24 space-y-3">
-          <h2 id="beer-pong-standings" className="text-xl font-bold uppercase">
+          <h2 id="beer-pong-standings" className="text-2xl font-bold leading-tight tracking-tight">
             Standings
           </h2>
           <BeerPongLeagueTable standings={BEERPONG_2027_STANDINGS} />

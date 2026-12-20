@@ -1,4 +1,4 @@
-import { BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
+import { BEERPONG_2025_26_TEAMS } from "@/lib/data/beerpong/beerpong"
 import { BEERPONG_COMPLETED_FIXTURES } from "@/lib/data/beerpong/BeerPongFixture"
 import { BEERPONG_2025_26_PLAYOFFS } from "@/lib/data/beerpong/playoffs"
 import { StatLeaders } from "./StatLeaders"
@@ -6,7 +6,7 @@ import { StatLeaders } from "./StatLeaders"
 type Match = { teamA: string; teamB: string; scoreA: number | null; scoreB: number | null }
 
 function summarize(matches: Match[], phase: "regular" | "playoffs") {
-  return BEERPONG_TEAMS.map(({ code, name, logo, w, mp, netCups }) => {
+  return BEERPONG_2025_26_TEAMS.map(({ code, name, logo, w, mp, netCups }) => {
     const margins = matches.flatMap(({ teamA, teamB, scoreA, scoreB }) => {
       if (scoreA === null || scoreB === null) return []
       if (teamA === code) return [scoreA - scoreB]

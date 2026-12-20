@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 
 type TeamProfileButtonProps = {
   code: string
+  logo?: string
   className?: string
   compact?: boolean
   meta?: string
@@ -22,6 +23,7 @@ type TeamLabelMode = "full" | "short" | "code" | "icon"
 
 export function TeamProfileButton({
   code,
+  logo,
   className,
   compact = false,
   meta,
@@ -102,7 +104,7 @@ export function TeamProfileButton({
       )}
     >
       <Image
-        src={team.logo}
+        src={logo ?? team.logo}
         alt={team.name}
         width={compact ? 36 : 44}
         height={compact ? 36 : 44}

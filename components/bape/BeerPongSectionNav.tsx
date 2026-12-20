@@ -30,7 +30,7 @@ export function BeerPongSectionNav() {
             aria-current={isCurrentPage ? "page" : undefined}
             className={cn(
               pageTab,
-              isActive && "bg-muted text-foreground hover:bg-muted hover:text-foreground",
+              isActive && "bg-muted font-semibold text-foreground hover:bg-muted hover:text-foreground",
             )}
           >
             {item.label}

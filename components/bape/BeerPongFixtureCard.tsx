@@ -88,7 +88,7 @@ export function BeerPongFixtureCard({
           className={cn(
             "rounded-xl border bg-background px-2 py-2",
             teamAWon &&
-              "border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-100",
+              "border-foreground/30 bg-muted text-foreground",
           )}
         >
           <TeamBadge code={fixture.teamA} />
@@ -102,7 +102,7 @@ export function BeerPongFixtureCard({
           className={cn(
             "rounded-xl border bg-background px-2 py-2",
             teamBWon &&
-              "border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-100",
+              "border-foreground/30 bg-muted text-foreground",
           )}
         >
           <TeamBadge code={fixture.teamB} />

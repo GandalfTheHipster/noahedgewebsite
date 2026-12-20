@@ -1,5 +1,4 @@
 import Image from "next/image"
-import Link from "next/link"
 import { Dialog } from "radix-ui"
 import { ArrowRight } from "lucide-react"
 
@@ -73,13 +72,13 @@ export function TeamModalContent({ teamCode }: TeamModalContentProps) {
         </div>
       )}
       <Dialog.Close asChild>
-        <Link
+        <a
           href={`/bape/beerpong/teams/${team.code.toLowerCase()}`}
           className="flex items-center justify-between rounded-xl border bg-muted/40 px-4 py-3 text-sm font-semibold text-foreground transition hover:bg-muted"
         >
           View team page
           <ArrowRight aria-hidden="true" className="size-4" />
-        </Link>
+        </a>
       </Dialog.Close>
     </div>
   )

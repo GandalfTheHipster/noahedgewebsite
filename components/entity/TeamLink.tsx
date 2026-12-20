@@ -1,13 +1,13 @@
 import type { ComponentProps } from "react"
-import Link from "next/link"
 
 import { cn } from "@/lib/utils"
 
-type TeamLinkProps = Omit<ComponentProps<typeof Link>, "href"> & { code: string }
+type TeamLinkProps = Omit<ComponentProps<"a">, "href"> & { code: string }
 
 export function TeamLink({ code, className, ...props }: TeamLinkProps) {
+  // Load the full document so Safari picks up the team favicon.
   return (
-    <Link
+    <a
       {...props}
       href={`/bape/beerpong/teams/${code.toLowerCase()}`}
       className={cn(

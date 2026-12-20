@@ -3,6 +3,7 @@ export type LeagueTeam = {
   shortName: string
   code: string // use this in fixtures data
   logo: string
+  previousLogos?: { src: string; label: string }[]
   color: string
   establishedYear: number
   mp: number
@@ -16,7 +17,7 @@ export type LeagueTeam = {
 export const BEERPONG_LEAGUE_LOGO = "https://lh3.googleusercontent.com/d/1wre_04fUNAqtreLqTUti-vuWVXCf1AW8"
 export const TAPLIN_BPC_LOGO = "https://lh3.googleusercontent.com/d/1vhilEztO4xT9OyD48hKnMTN09w8bsyRo"
 
-export const BEERPONG_TEAMS: LeagueTeam[] = [
+export const BEERPONG_2025_26_TEAMS: LeagueTeam[] = [
   {
     name: "Dempsey BPC",
     shortName: "Dempsey",
@@ -102,14 +103,26 @@ export const BEERPONG_TEAMS: LeagueTeam[] = [
     players: [5], // Aleksa
   },
 ]
-export const BEERPONG_2025_26_STANDINGS = [...BEERPONG_TEAMS].sort((a, b) => {
+
+export const BEERPONG_TEAMS = BEERPONG_2025_26_TEAMS.map((team): LeagueTeam => {
+  if (team.code !== "DEM") return team
+
+  return {
+    ...team,
+    logo: "https://lh3.googleusercontent.com/d/10uDrcMwFIkZJNfqCUSluHqAx5XGzCtxI",
+    previousLogos: [{ src: team.logo, label: "2025–26" }, ...(team.previousLogos ?? [])],
+  }
+})
+
+export const BEERPONG_2025_26_STANDINGS = [...BEERPONG_2025_26_TEAMS].sort((a, b) => {
   if (b.pts !== a.pts) return b.pts - a.pts
   if (b.w !== a.w) return b.w - a.w
   return b.netCups - a.netCups
 })
 
-export const BEERPONG_2027_STANDINGS = BEERPONG_TEAMS.map(({ code, name }) => ({
+export const BEERPONG_2027_STANDINGS = BEERPONG_TEAMS.map(({ code, name, logo }) => ({
   code,
+  logo,
   name,
   mp: 0,
   w: 0,
