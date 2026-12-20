@@ -11,6 +11,16 @@ export type BeerPongPlayoffMatch = {
   winner: string
 }
 
+export type BeerPongBracketMatch = Pick<BeerPongPlayoffMatch, "id" | "round" | "label"> & {
+  teamA: string | null
+  teamB: string | null
+  scoreA: number | null
+  scoreB: number | null
+  winner: string | null
+  placeholderA?: string
+  placeholderB?: string
+}
+
 export const BEERPONG_2025_26_PLAYOFFS: BeerPongPlayoffMatch[] = [
   {
     id: "qf-1",

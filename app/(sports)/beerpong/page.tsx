@@ -1,4 +1,4 @@
-import { CalendarDays } from "lucide-react"
+import { CalendarDays, ChevronRight } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 
@@ -8,13 +8,8 @@ import { BeerPongArticleCarousel } from "@/components/bape/BeerPongArticleCarous
 import { BeerPongLeaguePassBanner } from "@/components/bape/BeerPongLeaguePassBanner"
 import { BeerPongLeagueTable } from "@/components/bape/BeerPongLeagueTable"
 import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
-import { BEERPONG_2027_STANDINGS } from "@/lib/data/beerpong/beerpong"
-
-const seasonDates = [
-  { label: "Gameday 1", date: "2027-02-27", displayDate: "Feb 27" },
-  { label: "Gameday 2", date: "2027-06-12", displayDate: "Jun 12" },
-  { label: "Playoffs", date: "2027-11-13", displayDate: "Nov 13" },
-]
+import { beerPong2027Schedule } from "@/components/bape/BeerPongScheduleNav"
+import { BEERPONG_2027_STANDINGS } from "@/lib/data/beerpong/standings-2027"
 
 export const metadata: Metadata = {
   title: "Bape Beer Pong League",
@@ -57,9 +52,15 @@ export default function BeerPong2027SeasonPage() {
                 2027 Schedule
               </h2>
               <ul className="mt-2 flex flex-1 flex-col divide-y">
-                {seasonDates.map(({ label, date, displayDate }) => (
+                {beerPong2027Schedule.map(({ label, date, displayDate, href }) => (
                   <li key={date} className="flex flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1.5">
-                    <span className="text-sm font-medium text-muted-foreground">{label}</span>
+                    <Link
+                      href={href}
+                      className="inline-flex min-h-8 items-center gap-1 rounded text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {label}
+                      <ChevronRight aria-hidden="true" className="size-4" />
+                    </Link>
                     <time dateTime={date} className="whitespace-nowrap text-lg font-semibold leading-tight tracking-tight tabular-nums">{displayDate}</time>
                   </li>
                 ))}

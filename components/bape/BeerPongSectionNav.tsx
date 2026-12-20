@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 
 const items = [
   { href: "/beerpong", label: "Home" },
+  { href: "/beerpong/schedule", label: "Schedule" },
   { href: "/bape/beerpong/teams", label: "Teams" },
   { href: "/bape/beerpong/history", label: "History" },
   { href: "/bape/beerpong/rules", label: "Rules" },
@@ -15,17 +16,21 @@ const items = [
 
 export function BeerPongSectionNav() {
   const pathname = usePathname()
+  const isScheduleDetail = pathname.startsWith("/beerpong/gameday/") || pathname === "/beerpong/playoffs"
 
   return (
     <nav aria-label="Beer Pong League" className={pageTabList}>
       {items.map((item) => {
         const isCurrentPage = pathname === item.href
-        const isActive = isCurrentPage || pathname.startsWith(`${item.href}/`) || (item.label === "History" && /\/beerpong\/\d{4}-\d{4}$/.test(pathname) && pathname !== items[0].href)
+        const isActive = isCurrentPage || (item.label === "Schedule" && isScheduleDetail) ||
+          (pathname.startsWith(`${item.href}/`) && (item.label !== "Home" || (!isScheduleDetail && pathname !== "/beerpong/schedule"))) ||
+          (item.label === "History" && /\/beerpong\/\d{4}-\d{4}$/.test(pathname))
 
         return (
           <Link
             key={item.href}
-            href={item.href}
+            href={item.label === "Schedule" ? "/beerpong/schedule/next" : item.href}
+            prefetch={item.label === "Schedule" ? false : undefined}
             scroll={false}
             aria-current={isCurrentPage ? "page" : undefined}
             className={cn(

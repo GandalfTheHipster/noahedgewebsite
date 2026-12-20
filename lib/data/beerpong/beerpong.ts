@@ -114,19 +114,10 @@ export const BEERPONG_TEAMS = BEERPONG_2025_26_TEAMS.map((team): LeagueTeam => {
   }
 })
 
-export const BEERPONG_2025_26_STANDINGS = [...BEERPONG_2025_26_TEAMS].sort((a, b) => {
-  if (b.pts !== a.pts) return b.pts - a.pts
-  if (b.w !== a.w) return b.w - a.w
-  return b.netCups - a.netCups
-})
+type StandingTotals = Pick<LeagueTeam, "pts" | "w" | "netCups">
 
-export const BEERPONG_2027_STANDINGS = BEERPONG_TEAMS.map(({ code, name, logo }) => ({
-  code,
-  logo,
-  name,
-  mp: 0,
-  w: 0,
-  l: 0,
-  netCups: 0,
-  pts: 0,
-})).sort((a, b) => a.name.localeCompare(b.name))
+export function compareLeagueStandings(a: StandingTotals, b: StandingTotals) {
+  return b.pts - a.pts || b.w - a.w || b.netCups - a.netCups
+}
+
+export const BEERPONG_2025_26_STANDINGS = [...BEERPONG_2025_26_TEAMS].sort(compareLeagueStandings)
