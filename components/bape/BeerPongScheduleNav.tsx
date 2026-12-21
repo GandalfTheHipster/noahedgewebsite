@@ -3,7 +3,9 @@ import Link from "next/link"
 import { gamedays2027 } from "@/lib/data/beerpong/gameday-2027"
 import { playoffs2027 } from "@/lib/data/beerpong/playoffs-2027"
 
-export const beerPong2027Schedule = [...gamedays2027, playoffs2027]
+type ScheduleEvent = (typeof gamedays2027)[number] | typeof playoffs2027
+
+export const beerPong2027Schedule: ScheduleEvent[] = [...gamedays2027, playoffs2027]
 
 export function BeerPongScheduleNav({ currentHref }: { currentHref: string }) {
   return (
