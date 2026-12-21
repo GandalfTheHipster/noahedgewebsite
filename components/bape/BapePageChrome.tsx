@@ -15,7 +15,6 @@ export function BapePageShell({ children }: { children: ReactNode }) {
 
 export const pageTabList = "flex flex-wrap items-center gap-1"
 export const pageTab = "inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground sm:min-h-0 sm:px-3"
-export const pageHeader = "flex flex-col gap-2.5 border-b border-border pb-2.5 sm:gap-3 sm:pb-3"
 
 export function BapePageTitle({
   children,
@@ -25,7 +24,7 @@ export function BapePageTitle({
   as?: "h1" | "p"
 }) {
   return (
-    <Title className="text-balance text-[clamp(2.25rem,5vw,3.25rem)] font-bold leading-none tracking-tight">
+    <Title data-page-title className="text-balance text-[clamp(2.25rem,5vw,3.25rem)] font-bold leading-none tracking-tight">
       {children}
     </Title>
   )

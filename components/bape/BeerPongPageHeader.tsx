@@ -1,8 +1,5 @@
-import Image from "next/image"
-
 import { BapePageTitle } from "@/components/bape/BapePageChrome"
 import { BeerPongSectionNav } from "@/components/bape/BeerPongSectionNav"
-import { BEERPONG_LEAGUE_LOGO } from "@/lib/data/beerpong/beerpong"
 
 export function BeerPongPageHeader({
   seasonTitle,
@@ -12,9 +9,9 @@ export function BeerPongPageHeader({
   titleAs?: "h1" | "p"
 }) {
   return (
-    <header className="flex flex-col gap-4 border-b border-border pb-2.5 sm:gap-5 sm:pb-3">
+    <header className="flex flex-col gap-4 sm:gap-5">
       <BapePageTitle as={titleAs}>
-        <span className="inline-flex items-center gap-2 font-extrabold sm:gap-3">
+        <span className="font-extrabold">
           {seasonTitle ? <span>{seasonTitle}</span> : (
             <>
               <span className="sr-only">Bape Beer Pong League</span>
@@ -28,13 +25,6 @@ export function BeerPongPageHeader({
               </span>
             </>
           )}
-          <Image
-            src={BEERPONG_LEAGUE_LOGO}
-            alt=""
-            width={56}
-            height={56}
-            className="size-[0.95em] shrink-0 object-contain"
-          />
         </span>
       </BapePageTitle>
       <BeerPongSectionNav />

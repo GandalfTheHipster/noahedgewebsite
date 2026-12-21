@@ -108,3 +108,18 @@
     filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.4));
   }
 }
+
+.site-navigation {
+  opacity: var(--site-nav-opacity, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-navigation {
+    opacity: 1;
+  }
+}
+
+.site-navigation[data-site-nav-faded],
+body:has([data-section-nav-pinned]) .site-navigation {
+  visibility: hidden;
+}

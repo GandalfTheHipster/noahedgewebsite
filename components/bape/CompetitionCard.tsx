@@ -1,0 +1,109 @@
+import type { ReactNode } from "react"
+import Image from "next/image"
+import Link from "next/link"
+import { ArrowUpRight } from "lucide-react"
+
+import { cn } from "@/lib/utils"
+
+const accents = {
+  orange: "border-t-orange-500/70",
+  sky: "border-t-sky-500/70",
+  violet: "border-t-violet-500/70",
+  amber: "border-t-amber-500/70",
+}
+
+export type CompetitionCardLogo = string | { light: string; dark: string }
+
+type CompetitionCardProps = {
+  href?: string
+  title: string
+  subtitle: string
+  photo: string
+  logo?: CompetitionCardLogo
+  accent: keyof typeof accents
+  results?: { label: string; value: ReactNode }[]
+  children?: ReactNode
+}
+
+export const competitionResultProfile =
+  "min-h-8 w-full rounded-md border-0 bg-transparent p-0 shadow-none hover:translate-y-0 hover:bg-transparent hover:shadow-none [&_img]:size-7 [&_.truncate]:whitespace-normal [&_.whitespace-nowrap]:whitespace-normal"
+
+export function CompetitionCard({
+  href,
+  title,
+  subtitle,
+  photo,
+  logo,
+  accent,
+  results,
+  children,
+}: CompetitionCardProps) {
+  return (
+    <article className="group/card relative isolate flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow focus-within:shadow-md hover:shadow-md">
+      <div className="relative aspect-[2/1] max-h-48 overflow-hidden bg-muted">
+        <Image
+          src={photo}
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover/card:scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-bl from-black/25 via-transparent to-transparent" />
+      </div>
+
+      <div className={cn("flex flex-1 items-center gap-3 border-t-2 px-4 py-3.5", accents[accent])}>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-lg font-semibold leading-tight tracking-tight">
+            {href ? (
+              <Link
+                href={href}
+                className="focus-visible:outline-none after:absolute after:inset-0 after:z-10 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
+              >
+                {title}
+                <span className="absolute right-3 top-3 grid size-8 place-items-center rounded-full bg-zinc-950/75 text-white transition-colors group-hover/card:bg-zinc-950">
+                  <ArrowUpRight aria-hidden="true" className="size-4" />
+                </span>
+              </Link>
+            ) : title}
+          </h3>
+          <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>
+        </div>
+        {logo && (
+          <div className="flex h-12 w-16 shrink-0 items-center justify-center">
+            <Image
+              src={typeof logo === "string" ? logo : logo.light}
+              alt=""
+              width={64}
+              height={48}
+              className={cn("max-h-full w-full object-contain", typeof logo !== "string" && "dark:hidden")}
+            />
+            {typeof logo !== "string" && (
+              <Image
+                src={logo.dark}
+                alt=""
+                width={64}
+                height={48}
+                className="hidden max-h-full w-full object-contain dark:block"
+              />
+            )}
+          </div>
+        )}
+      </div>
+
+      {results?.length ? (
+        <dl className="divide-y border-t bg-muted/25 px-4">
+          {results.map(({ label, value }) => (
+            <div key={label} className="grid grid-cols-[minmax(5rem,2fr)_minmax(0,3fr)] items-center gap-2 py-1.5">
+              <dt className="text-xs font-medium leading-snug text-muted-foreground">{label}</dt>
+              <dd className="min-w-0 text-sm font-medium [&>a]:relative [&>a]:z-20 [&>button]:relative [&>button]:z-20">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : children && (
+        <div className="border-t bg-muted/25 px-4 py-3 text-sm">{children}</div>
+      )}
+    </article>
+  )
+}

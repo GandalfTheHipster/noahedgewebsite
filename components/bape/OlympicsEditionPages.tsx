@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactNode } from "react"
 import Image from "next/image"
-import Link from "next/link"
-import { ArrowUpRight, CalendarDays, MapPin, Medal, Users } from "lucide-react"
+import { CalendarDays } from "lucide-react"
 
 import {
   BapePageShell,
@@ -58,17 +57,7 @@ export function OlympicsOverviewPage({ data }: OlympicsEditionPageProps) {
 
   return (
     <OlympicsPageFrame data={data}>
-      <section className="grid gap-10 sm:gap-12">
-        {hasResults && <BapeSectionHeader title="Overview" />}
-
-        <OlympicsAtAGlance
-          data={data}
-          rosters={teamRosters}
-          hasResults={hasResults}
-        />
-
-        {teamRosterPanel}
-      </section>
+      {teamRosterPanel}
     </OlympicsPageFrame>
   )
 }
@@ -154,7 +143,7 @@ export function OlympicsMedalTablePage({ data }: OlympicsEditionPageProps) {
   return (
     <OlympicsPageFrame data={data}>
       <OlympicsMedalTableSection data={data} />
-      {data.date === "2026" && <OlympicsEventsSection data={data} />}
+      {data.date === "2026" && <OlympicsEventsSection data={data} hideHeading />}
       {data.date === "2026" && <OlympicsPointsChart data={data} teams={getTeamRosters(data)} />}
     </OlympicsPageFrame>
   )
@@ -165,8 +154,8 @@ function OlympicsMedalTableSection({ data }: OlympicsEditionPageProps) {
   const entries = data.medalTable.toSorted(compareMedalStandings)
 
   return (
-    <section className="flex flex-col gap-5">
-      <BapeSectionHeader title={data.date === "2026" ? "Results" : "Medal Table"} />
+    <section className="flex flex-col gap-5" aria-label={data.date === "2026" ? "Medal standings" : undefined}>
+      {data.date !== "2026" && <BapeSectionHeader title="Medal Table" />}
 
       <OlympicsMedalTable entries={entries} isUpcoming={!hasResults} />
     </section>
@@ -185,8 +174,9 @@ export function OlympicsEventsPage({ data }: OlympicsEditionPageProps) {
   )
 }
 
-function OlympicsEventsSection({ data }: OlympicsEditionPageProps) {
+function OlympicsEventsSection({ data, hideHeading = false }: OlympicsEditionPageProps & { hideHeading?: boolean }) {
   const hasResults = hasOlympicsResults(data)
+  const title = hasResults ? "Event results" : "Events"
   const completedEvents = data.events.filter(
     (event) => event.status === "completed",
   ).flatMap((event) => expandDivisionResults(event))
@@ -195,10 +185,8 @@ function OlympicsEventsSection({ data }: OlympicsEditionPageProps) {
 
   return (
     <>
-      <section className="flex flex-col gap-5">
-        <BapeSectionHeader
-          title={hasResults ? "Event results" : "Events"}
-        />
+      <section className="flex flex-col gap-5" aria-label={hideHeading ? title : undefined}>
+        {!hideHeading && <BapeSectionHeader title={title} />}
 
         {data.events.length > 0 && !hasResults ? (
           <UpcomingEventCategoryList data={data} />
@@ -228,8 +216,7 @@ export function OlympicsCalendarPage({ data }: OlympicsEditionPageProps) {
       {data.calendar?.length ? (
         <OlympicsCalendar data={data} />
       ) : (
-        <section className="grid gap-5">
-          <BapeSectionHeader title="Calendar" />
+        <section aria-label="Calendar">
           <BapePanel className="p-6">
             <p className="text-sm font-medium text-muted-foreground">No content yet.</p>
           </BapePanel>
@@ -248,7 +235,6 @@ function OlympicsCalendar({ data }: OlympicsEditionPageProps) {
 
   return (
     <section className="grid gap-5" aria-label="Calendar">
-      <BapeSectionHeader title="Calendar" />
       <div className="grid gap-4 lg:grid-cols-3">
         {columns.map((column) => (
           <div key={column[0].date} className="flex flex-col gap-4">
@@ -294,7 +280,6 @@ function OlympicsCalendar({ data }: OlympicsEditionPageProps) {
           </div>
         ))}
       </div>
-      {data.date === "2023" ? null : <p className="text-sm leading-6 text-muted-foreground">Calendar subject to change.</p>}
     </section>
   )
 }
@@ -501,89 +486,6 @@ function TeamRosterPanel({
 
       {rosterList}
     </div>
-  )
-}
-
-function OlympicsAtAGlance({
-  data,
-  rosters,
-  hasResults,
-}: {
-  data: OlympicPageData
-  rosters: TeamRoster[]
-  hasResults: boolean
-}) {
-  const competitorCount = rosters.reduce(
-    (total, roster) => total + roster.members.length,
-    0,
-  )
-  const medalCount = data.medalTable.reduce(
-    (total, entry) => total + entry.gold + entry.silver + entry.bronze,
-    0,
-  )
-
-  return (
-    <BapePanel className="overflow-hidden rounded-xl border-border/50 bg-muted/[0.08] shadow-none">
-      <div className="grid grid-cols-2 lg:grid-cols-4 [&>*]:min-w-0 [&>*]:border-border/70 [&>*:nth-child(even)]:border-l [&>*:nth-child(n+3)]:border-t lg:[&>*+*]:border-l lg:[&>*:nth-child(n+3)]:border-t-0">
-        <EditionMetric
-          icon={<Medal className="size-4" />}
-          label="Teams"
-          value={rosters.length}
-        />
-        <EditionMetric
-          icon={<Users className="size-4" />}
-          label="Competitors"
-          value={competitorCount}
-        />
-        <EditionMetric
-          icon={<CalendarDays className="size-4" />}
-          label="Events"
-          value={data.events.length}
-          href={`/bape/olympics/${data.date}/${data.date === "2026" ? "medaltable" : "events"}`}
-        />
-        <EditionMetric
-          icon={hasResults ? <Medal className="size-4" /> : <MapPin className="size-4" />}
-          label={hasResults ? "Medals" : "Host"}
-          value={hasResults ? medalCount : data.host ?? data.location}
-          href={hasResults ? `/bape/olympics/${data.date}/medaltable` : undefined}
-        />
-      </div>
-    </BapePanel>
-  )
-}
-
-function EditionMetric({
-  icon,
-  label,
-  value,
-  href,
-}: {
-  icon: ReactNode
-  label: string
-  value: ReactNode
-  href?: string
-}) {
-  const content = (
-    <div className="flex min-w-0 items-center gap-2.5 px-4 py-3.5 sm:px-5">
-      <span className="shrink-0 text-muted-foreground/70">
-        {icon}
-      </span>
-      <div className="min-w-0">
-        <p className="text-lg font-semibold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-xl">{value}</p>
-        <p className="mt-0.5 text-[11px] text-muted-foreground">
-          {label}
-        </p>
-      </div>
-      {href ? <ArrowUpRight className="absolute right-3 top-3 size-3 text-muted-foreground/60" /> : null}
-    </div>
-  )
-
-  if (!href) return <div>{content}</div>
-
-  return (
-    <Link href={href} className="relative block transition hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-      {content}
-    </Link>
   )
 }
 

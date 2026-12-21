@@ -378,7 +378,6 @@
 @media (width < 48rem) {
   .beerPong.beerPong,
   .olympics.olympics {
-    min-height: 44px;
     gap: 0.375rem;
     padding-inline: 0.25rem;
   }

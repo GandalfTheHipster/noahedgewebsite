@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
+import { SectionNavTakeover } from "@/components/bape/SectionNavTakeover"
 import { cn } from "@/lib/utils"
 
 type OlympicsSectionNavProps = {
@@ -31,26 +32,28 @@ export function OlympicsSectionNav({
   ]
 
   return (
-    <nav aria-label="Edition navigation" className="mx-auto flex w-full min-w-0 max-w-full flex-wrap justify-start gap-x-2 border-b border-border/70">
-      {items.map((item) => {
-        const isActive = pathname === item.href
+    <SectionNavTakeover sport="olympics">
+      <nav aria-label="Edition navigation" className="mx-auto flex w-full min-w-0 max-w-full flex-wrap justify-start gap-x-2">
+        {items.map((item) => {
+          const isActive = pathname === item.href
 
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            scroll={false}
-            aria-current={isActive ? "page" : undefined}
-            className={cn(
-              "relative -mb-px min-w-fit flex-1 whitespace-nowrap border-b-2 border-transparent px-2 pb-3 pt-2 text-center text-sm font-medium text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex-none md:px-4 md:text-left",
-              isActive &&
-                "border-foreground text-foreground",
-            )}
-          >
-            {item.label}
-          </Link>
-        )
-      })}
-    </nav>
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              scroll={false}
+              aria-current={isActive ? "page" : undefined}
+              className={cn(
+                "relative -mb-px min-w-fit flex-1 whitespace-nowrap border-b-2 border-transparent px-2 pb-3 pt-2 text-center text-sm font-medium text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex-none md:px-4 md:text-left",
+                isActive &&
+                  "border-foreground text-foreground",
+              )}
+            >
+              {item.label}
+            </Link>
+          )
+        })}
+      </nav>
+    </SectionNavTakeover>
   )
 }

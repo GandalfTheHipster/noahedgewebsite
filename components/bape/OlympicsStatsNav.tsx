@@ -3,40 +3,44 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
+import { SectionNavTakeover } from "@/components/bape/SectionNavTakeover"
 import { cn } from "@/lib/utils"
 
 const items = [
   { href: "/bape/olympics/stats/spotlight", label: "Fun Stats" },
-  { href: "/bape/olympics/stats", label: "All-Time Medal Table" },
-  { href: "/bape/olympics/stats/teams", label: "All-Time Team Rankings" },
-  { href: "/bape/olympics/stats/titles", label: "All-Time Title Rankings" },
-  { href: "/bape/olympics/stats/event-winners", label: "All-Time Event Results" },
+  { href: "/bape/olympics/stats", allTime: true, label: "Medal Table" },
+  { href: "/bape/olympics/stats/teams", allTime: true, label: "Team Rankings" },
+  { href: "/bape/olympics/stats/titles", allTime: true, label: "Title Rankings" },
+  { href: "/bape/olympics/stats/event-winners", allTime: true, label: "Event Results" },
 ]
 
 export function OlympicsStatsNav() {
   const pathname = usePathname()
 
   return (
-    <nav aria-label="Olympics statistics" className="-mb-px flex flex-wrap gap-x-5 sm:gap-x-7">
-      {items.map((item) => {
-        const isCurrentPage = pathname === item.href
-        const isActive = isCurrentPage || (item.href === "/bape/olympics/stats/event-winners" && pathname.startsWith(`${item.href}/`))
+    <SectionNavTakeover sport="olympics">
+      <nav aria-label="Olympics statistics" className="flex flex-wrap gap-x-3 md:gap-x-7">
+        {items.map((item) => {
+          const isCurrentPage = pathname === item.href
+          const isActive = isCurrentPage || (item.href === "/bape/olympics/stats/event-winners" && pathname.startsWith(`${item.href}/`))
 
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            scroll={false}
-            aria-current={isCurrentPage ? "page" : undefined}
-            className={cn(
-              "border-b-2 border-transparent py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-              isActive && "border-foreground text-foreground",
-            )}
-          >
-            {item.label}
-          </Link>
-        )
-      })}
-    </nav>
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              scroll={false}
+              aria-current={isCurrentPage ? "page" : undefined}
+              className={cn(
+                "flex min-h-11 items-center gap-1 whitespace-nowrap border-b-2 border-transparent py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                isActive && "border-foreground text-foreground",
+              )}
+            >
+              {item.allTime && <span className="hidden md:inline">All-Time</span>}
+              {item.label}
+            </Link>
+          )
+        })}
+      </nav>
+    </SectionNavTakeover>
   )
 }

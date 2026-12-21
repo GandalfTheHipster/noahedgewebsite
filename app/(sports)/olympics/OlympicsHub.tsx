@@ -22,7 +22,6 @@ const editions = [
     logo: {
       light: "https://lh3.googleusercontent.com/d/17uin3KfxkBKEWJbwNBkc_n7_bjefVcFK",
       dark: "https://lh3.googleusercontent.com/d/1_yYYpYCl1vdr3luHZf5gOOJUNvroDUZ2",
-      alt: "Bape Olympics 2026 logo",
     },
   },
   {
@@ -33,7 +32,6 @@ const editions = [
     logo: {
       light: "https://lh3.googleusercontent.com/d/1QzeHh6ZsE1Y-X281lbsxbVH9tUP4dcPJ",
       dark: "https://lh3.googleusercontent.com/d/1KTj3iVjm4bHpixPBtByO37g2wxPRddgY",
-      alt: "Bape Olympics 2023 logo",
     },
   },
   {
@@ -44,7 +42,6 @@ const editions = [
     logo: {
       light: "https://lh3.googleusercontent.com/d/1dbTueuAXjlo-FpuC-e7sD3St6Ilph49M",
       dark: "https://lh3.googleusercontent.com/d/1Rk_ykqXzQXpvMT9L7Ap6Hb8uey1KTBOa",
-      alt: "Bape Olympics Rockingham 2021 logo",
     },
   },
 ]
@@ -57,22 +54,26 @@ const statsLinks = [
   },
   {
     href: "/bape/olympics/stats",
-    title: "All-Time Medal Table",
+    allTime: true,
+    title: "Medal Table",
     icon: Medal,
   },
   {
     href: "/bape/olympics/stats/teams",
-    title: "All-Time Team Rankings",
+    allTime: true,
+    title: "Team Rankings",
     icon: BarChart3,
   },
   {
     href: "/bape/olympics/stats/titles",
-    title: "All-Time Title Rankings",
+    allTime: true,
+    title: "Title Rankings",
     icon: Trophy,
   },
   {
     href: "/bape/olympics/stats/event-winners",
-    title: "All-Time Event Results",
+    allTime: true,
+    title: "Event Results",
     icon: Award,
   },
 ]
@@ -94,7 +95,7 @@ export function OlympicsHub({ view }: { view: "Home" | "Editions" | "Stats" }) {
           <section className="flex flex-col gap-5">
             <BapeSectionHeader title="Editions" />
 
-            <div className="grid w-full gap-5 md:grid-cols-3 md:gap-7">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
               {editions.map((edition) => (
                 <OlympicsEditionCard key={edition.href} {...edition} />
               ))}
@@ -106,7 +107,7 @@ export function OlympicsHub({ view }: { view: "Home" | "Editions" | "Stats" }) {
           <section className="flex flex-col gap-5">
             <BapeSectionHeader title="Stats" />
             <ul className="flex flex-col gap-2">
-              {statsLinks.map(({ href, title, icon: Icon }) => (
+              {statsLinks.map(({ href, title, allTime, icon: Icon }) => (
                 <li key={href}>
                   <Button
                     asChild
@@ -115,7 +116,7 @@ export function OlympicsHub({ view }: { view: "Home" | "Editions" | "Stats" }) {
                   >
                     <Link href={href}>
                       <Icon aria-hidden="true" className="size-5 text-muted-foreground" />
-                      {title}
+                      <span>{allTime && <span className="hidden md:inline">All-Time </span>}{title}</span>
                       <ChevronRight aria-hidden="true" className="ml-auto size-4 text-muted-foreground" />
                     </Link>
                   </Button>
