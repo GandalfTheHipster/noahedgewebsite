@@ -5,6 +5,7 @@ export type BeerPongFixture = {
   game: number
   teamA: string
   teamB: string
+  // Scores count the cups remaining on each team's side.
   scoreA: number | null
   scoreB: number | null
   status: BeerPongFixtureStatus

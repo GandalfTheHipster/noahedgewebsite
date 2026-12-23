@@ -1,4 +1,5 @@
 import type { BeerPongFixture } from "./BeerPongFixture"
+import { gamedayDates2027 } from "./schedule-dates-2027"
 
 const startMinute = 18 * 60
 const endMinute = 23 * 60
@@ -22,11 +23,12 @@ export function formatGamedayTime(time: string) {
   return `${hour % 12 || 12}:${minutes} ${hour < 12 ? "am" : "pm"}`
 }
 
-type TeamGameStats = {
-  cupsSunk: number
-  shotsMade: number
-  shotsAttempted: number
-}
+export type ShotOutcome = "made" | "missed" | "redemption-made" | "redemption-missed"
+
+type TeamGameStats = { cupsSunk: number } & (
+  | { shotSequence: readonly ShotOutcome[]; shotsMade?: never; shotsAttempted?: never }
+  | { shotSequence?: never; shotsMade: number; shotsAttempted: number }
+)
 
 type GamedayFixture = BeerPongFixture & {
   time: string
@@ -80,16 +82,11 @@ const gameday2Slots: Slot[] = [
   [["TUR", "PCK"], ["HAR", "DEM"]],
 ]
 
-export const gamedays2027 = [
-  { round: 1, slug: "2027-1", label: "Gameday 1", date: "2027-02-27", displayDate: "Feb 27", slots: gameday1Slots },
-  { round: 2, slug: "2027-2", label: "Gameday 2", date: "2027-06-12", displayDate: "Jun 12", slots: gameday2Slots },
-].map(({ round, slug, label, date, displayDate, slots }) => ({
-  slug,
-  label,
-  date,
-  displayDate,
-  href: `/beerpong/gameday/${slug}`,
-  fixtures: slots.flatMap((slot, slotIndex) =>
+const slotsByRound = { 1: gameday1Slots, 2: gameday2Slots }
+
+export const gamedays2027 = gamedayDates2027.map(({ round, ...event }) => ({
+  ...event,
+  fixtures: slotsByRound[round].flatMap((slot, slotIndex) =>
     slot.map(([teamA, teamB], tableIndex): GamedayFixture => {
       const game = slotIndex * tableCount + tableIndex + 1
       const result = gamedayResults[round]?.[game]

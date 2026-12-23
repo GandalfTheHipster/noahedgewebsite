@@ -1,0 +1,115 @@
+import { z } from "zod"
+
+import { BEERPONG_2025_26_STANDINGS } from "@/lib/data/beerpong/beerpong"
+import { driveDigest, driveGame, newDriveToken, passcodeMatches } from "@/lib/data/beerpong/drive-live-storage"
+import { gamedays2027 } from "@/lib/data/beerpong/gameday-2027"
+import { getLiveState } from "@/lib/data/beerpong/live-scoring"
+
+const seeds = BEERPONG_2025_26_STANDINGS.map(({ code }) => code)
+const requestBody = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("reset"), fixture: z.string(), passcode: z.string().min(1).max(128), revision: z.number().int().nonnegative() }),
+  z.object({ action: z.literal("unlock"), fixture: z.string(), team: z.string(), passcode: z.string().regex(/^\d{6}$/) }),
+  z.object({
+    action: z.literal("shot"),
+    fixture: z.string(),
+    team: z.string(),
+    token: z.string().regex(/^[a-f0-9]{64}$/),
+    shot: z.enum(["made", "missed", "redemption-made", "redemption-missed"]),
+    revision: z.number().int().nonnegative(),
+  }),
+])
+
+function getFixture(key: string) {
+  return gamedays2027.flatMap((day) => day.fixtures).find(({ round, game }) => key === `${round}-${game}`)
+}
+
+function teamPasscode(team: string) {
+  try {
+    const codes = JSON.parse(process.env.BEERPONG_TEAM_PASSCODES ?? "{}") as Record<string, unknown>
+    const code = codes[team]
+    return typeof code === "string" && /^\d{6}$/.test(code) ? code : null
+  } catch {
+    return null
+  }
+}
+
+function reply(data: unknown, status = 200) {
+  return Response.json(data, { status, headers: { "Cache-Control": "no-store" } })
+}
+
+function fail(error: string, status: number) {
+  return reply({ error }, status)
+}
+
+function driveFailure(status: number) {
+  if (status === 401) return fail("Unlock scoring for this team again.", 401)
+  if (status === 403) return fail("Incorrect passcode.", 403)
+  if (status === 409) return fail("The game changed or has no shots to reset.", 409)
+  if (status === 429) return fail("Too many passcode attempts. Try again in a few minutes.", 429)
+  return fail("Google Drive scoring is unavailable.", 503)
+}
+
+export async function GET(request: Request) {
+  const key = new URL(request.url).searchParams.get("fixture") ?? ""
+  const fixture = getFixture(key)
+  if (!fixture) return fail("Game not found.", 404)
+  const team = request.headers.get("X-Scoring-Team") ?? ""
+  const token = request.headers.get("Authorization")?.match(/^Bearer ([a-f0-9]{64})$/)?.[1]
+  if (!token || (team !== fixture.teamA && team !== fixture.teamB)) return fail("Unlock scoring for this team first.", 401)
+  try {
+    const result = await driveGame(key, [fixture.teamA, fixture.teamB], { action: "read", team, digest: driveDigest(token) })
+    return result.status === 200 ? reply(result.score) : driveFailure(result.status)
+  } catch {
+    return fail("Live scoring storage is unavailable.", 503)
+  }
+}
+
+export async function POST(request: Request) {
+  const input = requestBody.safeParse(await request.json().catch(() => null))
+  if (!input.success) return fail("Enter a six-digit team PIN or submit a valid shot.", 400)
+  const { fixture: key } = input.data
+  const fixture = getFixture(key)
+  if (!fixture) return fail("Game not found.", 404)
+  if (fixture.status === "completed") return fail("This game is already final.", 409)
+  const teams: [string, string] = [fixture.teamA, fixture.teamB]
+  try {
+    if (input.data.action === "reset") {
+      const expected = process.env.BEERPONG_ADMIN_PASSCODE
+      if (!expected) return fail("Admin resets are not configured.", 503)
+      const result = await driveGame(key, teams, {
+        action: "reset", revision: input.data.revision, valid: passcodeMatches(input.data.passcode, expected),
+      })
+      return result.status === 200 ? reply(result.score) : driveFailure(result.status)
+    }
+
+    const { team } = input.data
+    if (!teams.includes(team)) return fail("Choose a team in this game.", 400)
+
+    if (input.data.action === "unlock") {
+      const expected = teamPasscode(team)
+      if (!expected) return fail("Live scoring is not configured for this team.", 503)
+      const token = newDriveToken()
+      const result = await driveGame(key, teams, {
+        action: "unlock", team, digest: driveDigest(token), valid: passcodeMatches(input.data.passcode, expected),
+      })
+      return result.status === 200 ? reply({ ...result.score, token }) : driveFailure(result.status)
+    }
+
+    const { token, shot, revision } = input.data
+    const digest = driveDigest(token)
+    const stored = await driveGame(key, teams, { action: "read", team, digest })
+    if (stored.status !== 200) return driveFailure(stored.status)
+    if (revision !== stored.score.revision) return driveFailure(409)
+
+    const starter = seeds.indexOf(fixture.teamA) < seeds.indexOf(fixture.teamB) ? 0 : 1
+    const state = getLiveState(stored.score.shots, starter)
+    if (state.finished || team !== teams[state.turn] || state.redemption !== shot.startsWith("redemption-")) {
+      return fail("That shot is unavailable on this turn.", 409)
+    }
+
+    const result = await driveGame(key, teams, { action: "save", team, digest, shot, revision })
+    return result.status === 200 ? reply(result.score) : driveFailure(result.status)
+  } catch {
+    return fail("Live scoring storage is unavailable.", 503)
+  }
+}
