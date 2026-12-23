@@ -1,12 +1,9 @@
 import { NextResponse } from "next/server"
 
-import { beerPong2027Schedule } from "@/components/bape/BeerPongScheduleNav"
+import { getNextBeerPongScheduleHref } from "@/lib/data/beerpong/schedule-dates-2027"
 
 export function GET(request: Request) {
-  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Australia/Perth" })
-  const nextEvent = beerPong2027Schedule.find(({ date }) => date >= today)
-
-  return NextResponse.redirect(new URL(nextEvent?.href ?? "/beerpong/schedule", request.url), {
+  return NextResponse.redirect(new URL(getNextBeerPongScheduleHref(), request.url), {
     headers: { "Cache-Control": "no-store" },
   })
 }

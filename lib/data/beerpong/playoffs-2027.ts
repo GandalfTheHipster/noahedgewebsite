@@ -1,11 +1,6 @@
 import type { BeerPongBracketMatch, BeerPongPlayoffMatch } from "./playoffs"
 
-export const playoffs2027 = {
-  label: "Playoffs",
-  date: "2027-11-13",
-  displayDate: "Nov 13",
-  href: "/beerpong/playoffs",
-}
+export { playoffs2027 } from "./schedule-dates-2027"
 
 type PlayoffResult = Pick<BeerPongPlayoffMatch, "teamA" | "teamB" | "scoreA" | "scoreB">
 

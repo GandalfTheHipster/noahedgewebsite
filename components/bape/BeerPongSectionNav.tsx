@@ -2,9 +2,11 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useSyncExternalStore } from "react"
 
 import { pageTab, pageTabList } from "@/components/bape/BapePageChrome"
 import { SectionNavTakeover } from "@/components/bape/SectionNavTakeover"
+import { getNextBeerPongScheduleHref } from "@/lib/data/beerpong/schedule-dates-2027"
 import { cn } from "@/lib/utils"
 
 const items = [
@@ -15,8 +17,20 @@ const items = [
   { href: "/bape/beerpong/rules", label: "Rules" },
 ]
 
+function subscribeToScheduleDate(onChange: () => void) {
+  const interval = window.setInterval(onChange, 60_000)
+  window.addEventListener("focus", onChange)
+  return () => {
+    window.clearInterval(interval)
+    window.removeEventListener("focus", onChange)
+  }
+}
+
+const getServerScheduleHref = () => "/beerpong/schedule/next"
+
 export function BeerPongSectionNav() {
   const pathname = usePathname()
+  const scheduleHref = useSyncExternalStore(subscribeToScheduleDate, getNextBeerPongScheduleHref, getServerScheduleHref)
   const isScheduleDetail = pathname.startsWith("/beerpong/gameday/") || pathname === "/beerpong/playoffs"
 
   return (
@@ -31,8 +45,8 @@ export function BeerPongSectionNav() {
           return (
             <Link
               key={item.href}
-              href={item.label === "Schedule" ? "/beerpong/schedule/next" : item.href}
-              prefetch={item.label === "Schedule" ? false : undefined}
+              href={item.label === "Schedule" ? scheduleHref : item.href}
+              prefetch={item.label === "Schedule" && scheduleHref === getServerScheduleHref() ? false : undefined}
               scroll={false}
               aria-current={isCurrentPage ? "page" : undefined}
               className={cn(

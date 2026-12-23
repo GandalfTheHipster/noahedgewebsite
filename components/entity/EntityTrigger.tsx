@@ -1,13 +1,14 @@
 "use client"
 
-import { forwardRef, useState } from "react"
+import { forwardRef, lazy, Suspense, useState } from "react"
 import { XIcon } from "lucide-react"
 import { Dialog } from "radix-ui"
 
-import { CountryModalContent } from "@/components/entity/CountryModalContent"
-import { PersonModalContent } from "@/components/entity/PersonModalContent"
-import { TeamModalContent } from "@/components/entity/TeamModalContent"
 import { cn } from "@/lib/utils"
+
+const CountryModalContent = lazy(() => import("./CountryModalContent").then(({ CountryModalContent }) => ({ default: CountryModalContent })))
+const PersonModalContent = lazy(() => import("./PersonModalContent").then(({ PersonModalContent }) => ({ default: PersonModalContent })))
+const TeamModalContent = lazy(() => import("./TeamModalContent").then(({ TeamModalContent }) => ({ default: TeamModalContent })))
 
 export type EntityType = "team" | "person" | "country"
 
@@ -72,13 +73,15 @@ export const EntityTrigger = forwardRef<HTMLButtonElement, EntityTriggerProps>(
             </Dialog.Close>
 
             <div className="max-h-[calc(86dvh-2px)] min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
-              {type === "team" ? (
-                <TeamModalContent teamCode={id} />
-              ) : type === "person" ? (
-                <PersonModalContent personId={id} />
-              ) : (
-                <CountryModalContent countryId={id} />
-              )}
+              <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading profile…</p>}>
+                {type === "team" ? (
+                  <TeamModalContent teamCode={id} />
+                ) : type === "person" ? (
+                  <PersonModalContent personId={id} />
+                ) : (
+                  <CountryModalContent countryId={id} />
+                )}
+              </Suspense>
             </div>
           </Dialog.Content>
         </Dialog.Portal>
