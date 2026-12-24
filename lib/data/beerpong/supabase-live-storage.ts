@@ -20,6 +20,12 @@ const resultSchema = z.union([
 ])
 const scoreboardSchema = z.array(scoreSchema.extend({ fixture: z.string() }))
 
+export class ScoringStorageError extends Error {
+  constructor(readonly reason: "unconfigured" | "connection" | "response") {
+    super("Supabase scoring is unavailable")
+  }
+}
+
 export function newScoringToken() {
   return randomBytes(32).toString("hex")
 }
@@ -35,9 +41,11 @@ export function passcodeMatches(passcode: string, expected: string) {
 }
 
 function scoringDatabase() {
-  const url = process.env.BEERPONG_SUPABASE_URL ?? "https://ieminpchyxzqseahcsau.supabase.co"
-  const key = process.env.BEERPONG_SUPABASE_SECRET_KEY
-  if (!key) throw new Error("Supabase live scoring is not configured")
+  const url = process.env.BEERPONG_SUPABASE_URL?.trim() || "https://ieminpchyxzqseahcsau.supabase.co"
+  const key = process.env.BEERPONG_SUPABASE_SECRET_KEY?.trim()
+    || process.env.SUPABASE_SECRET_KEY?.trim()
+    || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+  if (!key) throw new ScoringStorageError("unconfigured")
 
   return createClient(url, key, {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
@@ -66,6 +74,8 @@ export async function scoringScoreboard(round: number) {
     .rpc("beerpong_live_scoreboard", { p_round: round })
     .abortSignal(AbortSignal.timeout(8000))
 
-  if (error) throw new Error("Supabase scoreboard request failed")
-  return scoreboardSchema.parse(data)
+  if (error) throw new ScoringStorageError("connection")
+  const result = scoreboardSchema.safeParse(data)
+  if (!result.success) throw new ScoringStorageError("response")
+  return result.data
 }

@@ -1,5 +1,5 @@
 import { BEERPONG_2025_26_STANDINGS } from "@/lib/data/beerpong/beerpong"
-import { scoringScoreboard } from "@/lib/data/beerpong/supabase-live-storage"
+import { ScoringStorageError, scoringScoreboard } from "@/lib/data/beerpong/supabase-live-storage"
 import { gamedays2027 } from "@/lib/data/beerpong/gameday-2027"
 import { getLiveState, type PublicGameScore } from "@/lib/data/beerpong/live-scoring"
 
@@ -29,8 +29,9 @@ export async function GET(request: Request) {
     return Response.json(scores, {
       headers: { "Cache-Control": "public, max-age=0, s-maxage=8, stale-while-revalidate=4" },
     })
-  } catch {
-    return Response.json({ error: "Scoreboard unavailable." }, {
+  } catch (error) {
+    const reason = error instanceof ScoringStorageError ? error.reason : "connection"
+    return Response.json({ error: "Scoreboard unavailable.", reason }, {
       status: 503,
       headers: { "Cache-Control": "no-store" },
     })
