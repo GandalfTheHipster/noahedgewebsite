@@ -17,25 +17,6 @@ const fullDate = new Intl.DateTimeFormat("en-AU", { dateStyle: "full", timeZone:
 const gamedaySeeds = new Map(BEERPONG_2025_26_STANDINGS.map(({ code }, index) => [code, index + 1]))
 const currentRecords = new Map(BEERPONG_2027_STANDINGS.map(({ code, w, l }) => [code, { w, l }]))
 
-const exampleResult = {
-  scoreA: 3,
-  scoreB: 0,
-  statsA: {
-    cupsSunk: 6,
-    shotSequence: [
-      "missed", "made", "missed", "missed", "made", "missed", "missed", "missed", "made", "missed",
-      "missed", "missed", "made", "missed", "missed", "made", "missed", "missed", "missed", "made",
-    ],
-  },
-  statsB: {
-    cupsSunk: 3,
-    shotSequence: [
-      "missed", "missed", "missed", "made", "missed", "missed", "missed", "missed", "missed", "made",
-      "missed", "missed", "missed", "missed", "made", "missed", "missed", "missed", "missed", "redemption-missed",
-    ],
-  },
-} satisfies Pick<Fixture, "scoreA" | "scoreB" | "statsA" | "statsB">
-
 function FixtureTeam({ code, team, inDialog, shootsFirst }: {
   code: string
   team?: Team
@@ -105,18 +86,15 @@ export function FixtureCard({ fixture, teams, gameday }: {
 }) {
   const { game, time, table, status } = fixture
   const final = status === "completed"
-  const showExample = status === "upcoming" && fixture.round === 1 && game === 1
-  const details: Fixture = showExample ? { ...fixture, ...exampleResult, status: "completed" } : fixture
   const resultLabel = final ? "Final" : null
   const timeAndTable = <><time dateTime={time}>{formatGamedayTime(time)}</time> · Table {table}</>
 
   const gameDetails = (
     <>
-      <Matchup fixture={details} teams={teams} inDialog />
+      <Matchup fixture={fixture} teams={teams} inDialog />
       <div className="space-y-3 border-t bg-muted/20 px-4 py-4 sm:px-6">
-        {showExample && <p className="text-sm font-semibold">Example result</p>}
-        <FixtureShots fixture={details} teams={teams} />
-        <FixtureStats fixture={details} teams={teams} />
+        <FixtureShots fixture={fixture} teams={teams} />
+        <FixtureStats fixture={fixture} teams={teams} />
       </div>
     </>
   )
