@@ -60,17 +60,13 @@ To restore authentication, set `supabaseEnabled` to `true` in
 
 ## Live Gameday scoring
 
-Google Drive holds one JSON score file per game. The Apps Script creates files on the first successful team unlock and uses the uploaded Game 4 JSON if present. A Drive lock serializes score changes and revision checks reject stale requests. Admin resets save a copy in `resets/YYYY-MM-DD/` using the Perth date before clearing the game and ending scoring sessions.
+Supabase PostgreSQL stores shots, scorer sessions, and admin reset backups. Live scoring uses the website’s team PINs and admin passcode. It can run with the website’s Supabase Auth integration disabled.
 
-### Google Apps Script
+1. In the Supabase project SQL Editor, run [the live-scoring migration](supabase/migrations/20261224000100_beerpong_live_scoring.sql). The database starts with no recorded shots.
+2. Set the production server environment variables in Vercel:
+   - `BEERPONG_SUPABASE_URL` to the project's API URL.
+   - `BEERPONG_SUPABASE_SECRET_KEY` to the server-only Supabase Secret key.
+   - Keep `BEERPONG_TEAM_PASSCODES` and `BEERPONG_ADMIN_PASSCODE` set to the existing scoring credentials.
+3. Deploy and verify public scoreboard reads, both teams’ PIN unlocks, and admin reset. After verification, remove the old Drive environment variables and archive the Apps Script deployment.
 
-1. Use a Drive folder restricted to trusted league organizers. If importing the existing Game 4 file, keep its name `gameday-1-game-4.json`.
-2. Put [Code.gs](scripts/beerpong-drive/Code.gs) in a standalone Apps Script project. Set script properties `GAME_FOLDER_ID` and `BRIDGE_SECRET` (a random secret of at least 32 characters). `GAME_FILE_ID` is optional and can point to an existing Game 4 JSON file within the scoring folder.
-3. Deploy as a web app executing as the owner, with **Anyone** access so the Next.js server can call it. The script checks the bridge secret before any Drive access. Authorize Drive access as the project owner.
-4. Set server-only variables on the website host:
-   - `BEERPONG_DRIVE_SCRIPT_URL` to the Apps Script `/exec` URL.
-   - `BEERPONG_DRIVE_BRIDGE_SECRET` to the script's `BRIDGE_SECRET`.
-   - `BEERPONG_TEAM_PASSCODES` to a JSON object keyed by `DEM`, `TAP`, `HAR`, `TUR`, `KOB`, and `PCK`, with six-digit strings as values.
-   - `BEERPONG_ADMIN_PASSCODE` to the separate admin passcode.
-
-The private tracker refreshes after a team unlocks it. It waits two seconds after each request and skips background tabs. The public scoreboard shares one cached request per Gameday and shows cups remaining and game status. Team PINs are required to record shots, and the admin passcode is required for a reset. Refreshing uses a short shared cache and never edits the JSON. Existing locally recorded games can be imported by uploading their JSON files under the same naming convention before the first unlock. Keep Drive editing access restricted if team passcodes are intended to gate access to scores.
+The scoring tables use a private schema. Only the Supabase server role can call the scoring routines. The private tracker refreshes after a team unlocks it, and the public scoreboard shares one cached request per Gameday. Admin reset writes a backup and clears the game in one database transaction, then ends the scoring sessions for that fixture.

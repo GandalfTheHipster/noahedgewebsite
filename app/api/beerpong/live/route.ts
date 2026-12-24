@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 import { BEERPONG_2025_26_STANDINGS } from "@/lib/data/beerpong/beerpong"
-import { driveDigest, driveGame, newDriveToken, passcodeMatches } from "@/lib/data/beerpong/drive-live-storage"
+import { newScoringToken, passcodeMatches, scoringDigest, scoringGame } from "@/lib/data/beerpong/supabase-live-storage"
 import { gamedays2027 } from "@/lib/data/beerpong/gameday-2027"
 import { getLiveState } from "@/lib/data/beerpong/live-scoring"
 
@@ -41,12 +41,12 @@ function fail(error: string, status: number) {
   return reply({ error }, status)
 }
 
-function driveFailure(status: number) {
+function scoringFailure(status: number) {
   if (status === 401) return fail("Unlock scoring for this team again.", 401)
   if (status === 403) return fail("Incorrect passcode.", 403)
   if (status === 409) return fail("The game changed or has no shots to reset.", 409)
   if (status === 429) return fail("Too many passcode attempts. Try again in a few minutes.", 429)
-  return fail("Google Drive scoring is unavailable.", 503)
+  return fail("Live scoring is unavailable.", 503)
 }
 
 export async function GET(request: Request) {
@@ -57,8 +57,8 @@ export async function GET(request: Request) {
   const token = request.headers.get("Authorization")?.match(/^Bearer ([a-f0-9]{64})$/)?.[1]
   if (!token || (team !== fixture.teamA && team !== fixture.teamB)) return fail("Unlock scoring for this team first.", 401)
   try {
-    const result = await driveGame(key, [fixture.teamA, fixture.teamB], { action: "read", team, digest: driveDigest(token) })
-    return result.status === 200 ? reply(result.score) : driveFailure(result.status)
+    const result = await scoringGame(key, [fixture.teamA, fixture.teamB], { action: "read", team, digest: scoringDigest(token) })
+    return result.status === 200 ? reply(result.score) : scoringFailure(result.status)
   } catch {
     return fail("Live scoring storage is unavailable.", 503)
   }
@@ -76,10 +76,10 @@ export async function POST(request: Request) {
     if (input.data.action === "reset") {
       const expected = process.env.BEERPONG_ADMIN_PASSCODE
       if (!expected) return fail("Admin resets are not configured.", 503)
-      const result = await driveGame(key, teams, {
+      const result = await scoringGame(key, teams, {
         action: "reset", revision: input.data.revision, valid: passcodeMatches(input.data.passcode, expected),
       })
-      return result.status === 200 ? reply(result.score) : driveFailure(result.status)
+      return result.status === 200 ? reply(result.score) : scoringFailure(result.status)
     }
 
     const { team } = input.data
@@ -88,18 +88,18 @@ export async function POST(request: Request) {
     if (input.data.action === "unlock") {
       const expected = teamPasscode(team)
       if (!expected) return fail("Live scoring is not configured for this team.", 503)
-      const token = newDriveToken()
-      const result = await driveGame(key, teams, {
-        action: "unlock", team, digest: driveDigest(token), valid: passcodeMatches(input.data.passcode, expected),
+      const token = newScoringToken()
+      const result = await scoringGame(key, teams, {
+        action: "unlock", team, digest: scoringDigest(token), valid: passcodeMatches(input.data.passcode, expected),
       })
-      return result.status === 200 ? reply({ ...result.score, token }) : driveFailure(result.status)
+      return result.status === 200 ? reply({ ...result.score, token }) : scoringFailure(result.status)
     }
 
     const { token, shot, revision } = input.data
-    const digest = driveDigest(token)
-    const stored = await driveGame(key, teams, { action: "read", team, digest })
-    if (stored.status !== 200) return driveFailure(stored.status)
-    if (revision !== stored.score.revision) return driveFailure(409)
+    const digest = scoringDigest(token)
+    const stored = await scoringGame(key, teams, { action: "read", team, digest })
+    if (stored.status !== 200) return scoringFailure(stored.status)
+    if (revision !== stored.score.revision) return scoringFailure(409)
 
     const starter = seeds.indexOf(fixture.teamA) < seeds.indexOf(fixture.teamB) ? 0 : 1
     const state = getLiveState(stored.score.shots, starter)
@@ -107,8 +107,8 @@ export async function POST(request: Request) {
       return fail("That shot is unavailable on this turn.", 409)
     }
 
-    const result = await driveGame(key, teams, { action: "save", team, digest, shot, revision })
-    return result.status === 200 ? reply(result.score) : driveFailure(result.status)
+    const result = await scoringGame(key, teams, { action: "save", team, digest, shot, revision })
+    return result.status === 200 ? reply(result.score) : scoringFailure(result.status)
   } catch {
     return fail("Live scoring storage is unavailable.", 503)
   }

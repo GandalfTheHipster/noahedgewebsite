@@ -1,5 +1,5 @@
 import { BEERPONG_2025_26_STANDINGS } from "@/lib/data/beerpong/beerpong"
-import { driveScoreboard } from "@/lib/data/beerpong/drive-live-storage"
+import { scoringScoreboard } from "@/lib/data/beerpong/supabase-live-storage"
 import { gamedays2027 } from "@/lib/data/beerpong/gameday-2027"
 import { getLiveState, type PublicGameScore } from "@/lib/data/beerpong/live-scoring"
 
@@ -11,9 +11,8 @@ export async function GET(request: Request) {
   if (!day) return Response.json({ error: "Gameday not found." }, { status: 404 })
 
   try {
-    const result = await driveScoreboard(Number(round))
-    if (result.status !== 200) throw new Error("Drive unavailable")
-    const games = new Map(result.games.map((game) => [game.fixture, game]))
+    const recordedGames = await scoringScoreboard(Number(round))
+    const games = new Map(recordedGames.map((game) => [game.fixture, game]))
     const scores: Record<number, PublicGameScore> = {}
     for (const fixture of day.fixtures) {
       if (fixture.status === "completed") continue

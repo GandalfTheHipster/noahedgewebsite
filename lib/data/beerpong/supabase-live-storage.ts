@@ -1,0 +1,71 @@
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto"
+import { createClient } from "@supabase/supabase-js"
+import { z } from "zod"
+
+import type { Shot } from "./live-scoring"
+
+type GameAction =
+  | { action: "unlock"; team: string; digest: string; valid: boolean }
+  | { action: "read"; team: string; digest: string }
+  | { action: "save"; team: string; digest: string; revision: number; shot: Shot }
+  | { action: "reset"; revision: number; valid: boolean }
+
+const scoreSchema = z.object({
+  revision: z.number().int().nonnegative(),
+  shots: z.array(z.enum(["made", "missed", "redemption-made", "redemption-missed"])),
+})
+const resultSchema = z.union([
+  z.object({ status: z.literal(200), score: scoreSchema }),
+  z.object({ status: z.union([z.literal(400), z.literal(401), z.literal(403), z.literal(409), z.literal(429)]) }),
+])
+const scoreboardSchema = z.array(scoreSchema.extend({ fixture: z.string() }))
+
+export function newScoringToken() {
+  return randomBytes(32).toString("hex")
+}
+
+export function scoringDigest(token: string) {
+  return createHash("sha256").update(token).digest("hex")
+}
+
+export function passcodeMatches(passcode: string, expected: string) {
+  const value = Buffer.from(passcode)
+  const secret = Buffer.from(expected)
+  return value.length === secret.length && timingSafeEqual(value, secret)
+}
+
+function scoringDatabase() {
+  const url = process.env.BEERPONG_SUPABASE_URL ?? "https://ieminpchyxzqseahcsau.supabase.co"
+  const key = process.env.BEERPONG_SUPABASE_SECRET_KEY
+  if (!key) throw new Error("Supabase live scoring is not configured")
+
+  return createClient(url, key, {
+    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
+    global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
+  })
+}
+
+export async function scoringGame(fixture: string, teams: [string, string], input: GameAction) {
+  const { data, error } = await scoringDatabase().rpc("beerpong_live_command", {
+    p_action: input.action,
+    p_fixture: fixture,
+    p_team_a: teams[0],
+    p_team_b: teams[1],
+    ...("team" in input ? { p_team: input.team, p_digest: input.digest } : {}),
+    ...("valid" in input ? { p_valid: input.valid } : {}),
+    ...("revision" in input ? { p_revision: input.revision } : {}),
+    ...("shot" in input ? { p_shot: input.shot } : {}),
+  }).abortSignal(AbortSignal.timeout(8000))
+
+  if (error) throw new Error("Supabase live score request failed")
+  return resultSchema.parse(data)
+}
+
+export async function scoringScoreboard(round: number) {
+  const { data, error } = await scoringDatabase()
+    .rpc("beerpong_live_scoreboard", { p_round: round })
+    .abortSignal(AbortSignal.timeout(8000))
+
+  if (error) throw new Error("Supabase scoreboard request failed")
+  return scoreboardSchema.parse(data)
+}
