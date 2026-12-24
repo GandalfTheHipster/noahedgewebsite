@@ -1,14 +1,21 @@
 import { z } from "zod"
 
 import { BEERPONG_2025_26_STANDINGS } from "@/lib/data/beerpong/beerpong"
-import { newScoringToken, passcodeMatches, scoringDigest, scoringGame } from "@/lib/data/beerpong/supabase-live-storage"
+import { newScoringToken, passcodeMatches, scoringDigest, scoringGame, undoScoringShot } from "@/lib/data/beerpong/supabase-live-storage"
 import { gamedays2027 } from "@/lib/data/beerpong/gameday-2027"
-import { getLiveState } from "@/lib/data/beerpong/live-scoring"
+import { getLiveState, lastShotTeam } from "@/lib/data/beerpong/live-scoring"
 
 const seeds = BEERPONG_2025_26_STANDINGS.map(({ code }) => code)
 const requestBody = z.discriminatedUnion("action", [
   z.object({ action: z.literal("reset"), fixture: z.string(), passcode: z.string().min(1).max(128), revision: z.number().int().nonnegative() }),
   z.object({ action: z.literal("unlock"), fixture: z.string(), team: z.string(), passcode: z.string().regex(/^\d{6}$/) }),
+  z.object({
+    action: z.literal("undo"),
+    fixture: z.string(),
+    team: z.string(),
+    token: z.string().regex(/^[a-f0-9]{64}$/),
+    revision: z.number().int().nonnegative(),
+  }),
   z.object({
     action: z.literal("shot"),
     fixture: z.string(),
@@ -95,13 +102,24 @@ export async function POST(request: Request) {
       return result.status === 200 ? reply({ ...result.score, token }) : scoringFailure(result.status)
     }
 
-    const { token, shot, revision } = input.data
+    const { token, revision } = input.data
     const digest = scoringDigest(token)
     const stored = await scoringGame(key, teams, { action: "read", team, digest })
     if (stored.status !== 200) return scoringFailure(stored.status)
-    if (revision !== stored.score.revision) return scoringFailure(409)
+    if (revision !== stored.score.revision) return fail("The game changed. Wait for the latest score and try again.", 409)
 
     const starter = seeds.indexOf(fixture.teamA) < seeds.indexOf(fixture.teamB) ? 0 : 1
+    if (input.data.action === "undo") {
+      const lastTeam = lastShotTeam(stored.score.shots, starter)
+      if (lastTeam === null || team !== teams[lastTeam]) {
+        return fail("Only the team that took the latest shot can undo it.", 409)
+      }
+      const result = await undoScoringShot(key, team, digest, revision)
+      if (result.status === 409) return fail("The game changed. Wait for the latest score and try again.", 409)
+      return result.status === 200 ? reply(result.score) : scoringFailure(result.status)
+    }
+
+    const { shot } = input.data
     const state = getLiveState(stored.score.shots, starter)
     if (state.finished || team !== teams[state.turn] || state.redemption !== shot.startsWith("redemption-")) {
       return fail("That shot is unavailable on this turn.", 409)

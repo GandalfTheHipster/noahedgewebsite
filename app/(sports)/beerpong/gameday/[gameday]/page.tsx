@@ -70,7 +70,6 @@ export default async function BeerPongGamedayPage({ params }: GamedayPageProps) 
                   <FixtureCard
                     fixture={fixture}
                     teams={[teams.get(fixture.teamA), teams.get(fixture.teamB)]}
-                    gameday={{ label: gameday.label, date: gameday.date }}
                   />
                 ),
               }))}

@@ -1,5 +1,10 @@
 export type Shot = "made" | "missed" | "redemption-made" | "redemption-missed"
 
+export function lastShotTeam(shots: Shot[], starter: 0 | 1) {
+  if (shots.length === 0) return null
+  return shots.length % 2 === 1 ? starter : starter === 0 ? 1 : 0
+}
+
 export function getLiveState(shots: Shot[], starter: 0 | 1) {
   const cups = [6, 6]
   const attempts = [0, 0]

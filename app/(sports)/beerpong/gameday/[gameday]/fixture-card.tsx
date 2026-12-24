@@ -4,19 +4,17 @@ import Image from "next/image"
 import { TeamLink } from "@/components/entity/TeamLink"
 import { BEERPONG_2025_26_STANDINGS } from "@/lib/data/beerpong/beerpong"
 import { formatGamedayTime, type gamedays2027 } from "@/lib/data/beerpong/gameday-2027"
-import { BEERPONG_2027_STANDINGS } from "@/lib/data/beerpong/standings-2027"
+import { SeasonTeamRecord } from "../../season-standings"
 
 import { FixtureDialog } from "./fixture-dialog"
 import { FixtureShots, FixtureStats } from "./fixture-stats"
-import { LiveTracker } from "./live-tracker"
+import { AdminScoreTrigger, LiveTracker } from "./live-tracker"
 import { PublicScore } from "./scoreboard"
 
 type Fixture = (typeof gamedays2027)[number]["fixtures"][number]
-type Team = { name: string; logo: string }
+type Team = { name: string; logo: string; color: string }
 
-const fullDate = new Intl.DateTimeFormat("en-AU", { dateStyle: "full", timeZone: "UTC" })
 const gamedaySeeds = new Map(BEERPONG_2025_26_STANDINGS.map(({ code }, index) => [code, index + 1]))
-const currentRecords = new Map(BEERPONG_2027_STANDINGS.map(({ code, w, l }) => [code, { w, l }]))
 
 function FixtureTeam({ code, team, inDialog, shootsFirst }: {
   code: string
@@ -24,7 +22,6 @@ function FixtureTeam({ code, team, inDialog, shootsFirst }: {
   inDialog: boolean
   shootsFirst: boolean
 }) {
-  const record = inDialog ? currentRecords.get(code) : undefined
   const className = "flex flex-col items-center gap-2.5 text-center text-sm font-semibold leading-tight"
   const content = (
     <>
@@ -48,7 +45,7 @@ function FixtureTeam({ code, team, inDialog, shootsFirst }: {
       ) : (
         <span className={className}>{content}</span>
       )}
-      {record && <span className="text-xs tabular-nums text-muted-foreground">{record.w} W · {record.l} L</span>}
+      {inDialog && <SeasonTeamRecord code={code} />}
     </span>
   )
 }
@@ -65,27 +62,30 @@ function Matchup({ fixture, teams, inDialog = false }: {
     ? seedA < seedB ? teamA : teamB
     : undefined
 
+  const score = (
+    <PublicScore game={fixture.game}>
+      <span className="flex h-14 items-center justify-center gap-1.5">
+        <span className="min-w-6 text-center text-lg font-bold tabular-nums">{scoreA}</span>
+        <span className="text-xs font-medium text-muted-foreground">
+          {fixture.status === "completed" ? "–" : "vs"}
+        </span>
+        <span className="min-w-6 text-center text-lg font-bold tabular-nums">{scoreB}</span>
+      </span>
+    </PublicScore>
+  )
+
   return (
     <span className="grid min-h-32 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 px-3 py-4 sm:px-4">
       <FixtureTeam code={teamA} team={teams[0]} inDialog={inDialog} shootsFirst={firstTeam === teamA} />
-      <PublicScore game={fixture.game}>
-        <span className="flex h-14 items-center justify-center gap-1.5">
-          <span className="min-w-6 text-center text-lg font-bold tabular-nums">{scoreA}</span>
-          <span className="text-xs font-medium text-muted-foreground">
-            {fixture.status === "completed" ? "–" : "vs"}
-          </span>
-          <span className="min-w-6 text-center text-lg font-bold tabular-nums">{scoreB}</span>
-        </span>
-      </PublicScore>
+      {inDialog && fixture.status !== "completed" ? <AdminScoreTrigger>{score}</AdminScoreTrigger> : score}
       <FixtureTeam code={teamB} team={teams[1]} inDialog={inDialog} shootsFirst={firstTeam === teamB} />
     </span>
   )
 }
 
-export function FixtureCard({ fixture, teams, gameday }: {
+export function FixtureCard({ fixture, teams }: {
   fixture: Fixture
   teams: [Team | undefined, Team | undefined]
-  gameday: { label: string; date: string }
 }) {
   const { game, time, table, status } = fixture
   const final = status === "completed"
@@ -93,26 +93,16 @@ export function FixtureCard({ fixture, teams, gameday }: {
   const timeAndTable = <><time dateTime={time}>{formatGamedayTime(time)}</time> · Table {table}</>
 
   const gameDetails = (
-    <>
-      <Matchup fixture={fixture} teams={teams} inDialog />
-      <div className="space-y-3 border-t bg-muted/20 px-4 py-4 sm:px-6">
-        <FixtureShots fixture={fixture} teams={teams} />
-        <FixtureStats fixture={fixture} teams={teams} />
-      </div>
-    </>
+    <div className="space-y-3 border-t bg-muted/20 px-4 py-4 sm:px-6">
+      <FixtureShots fixture={fixture} teams={teams} />
+      <FixtureStats fixture={fixture} teams={teams} />
+    </div>
   )
 
   return (
     <FixtureDialog
       title={`Game ${game}${resultLabel ? ` · ${resultLabel}` : ""}`}
-      description={
-        <>
-          <span className="block">
-            {gameday.label} · <time dateTime={gameday.date}>{fullDate.format(new Date(gameday.date))}</time>
-          </span>
-          {timeAndTable}
-        </>
-      }
+      description={timeAndTable}
       card={
         <>
           <span className="flex items-center justify-between gap-3 border-b bg-muted/30 px-4 py-2.5 text-xs">
@@ -131,15 +121,20 @@ export function FixtureCard({ fixture, teams, gameday }: {
           fixture={`${fixture.round}-${game}`}
           game={game}
           teams={[
-            { code: fixture.teamA, name: teams[0]?.name ?? fixture.teamA, logo: teams[0]?.logo },
-            { code: fixture.teamB, name: teams[1]?.name ?? fixture.teamB, logo: teams[1]?.logo },
+            { code: fixture.teamA, name: teams[0]?.name ?? fixture.teamA, logo: teams[0]?.logo, color: teams[0]?.color },
+            { code: fixture.teamB, name: teams[1]?.name ?? fixture.teamB, logo: teams[1]?.logo, color: teams[1]?.color },
           ]}
           starter={(gamedaySeeds.get(fixture.teamA) ?? Infinity) < (gamedaySeeds.get(fixture.teamB) ?? Infinity) ? 0 : 1}
           matchup={<Matchup fixture={fixture} teams={teams} inDialog />}
         >
           {gameDetails}
         </LiveTracker>
-      ) : gameDetails}
+      ) : (
+        <>
+          <Matchup fixture={fixture} teams={teams} inDialog />
+          {gameDetails}
+        </>
+      )}
     </FixtureDialog>
   )
 }

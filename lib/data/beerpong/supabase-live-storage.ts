@@ -69,6 +69,18 @@ export async function scoringGame(fixture: string, teams: [string, string], inpu
   return resultSchema.parse(data)
 }
 
+export async function undoScoringShot(fixture: string, team: string, digest: string, revision: number) {
+  const { data, error } = await scoringDatabase().rpc("beerpong_live_undo_shot", {
+    p_fixture: fixture,
+    p_team: team,
+    p_digest: digest,
+    p_revision: revision,
+  }).abortSignal(AbortSignal.timeout(8000))
+
+  if (error) throw new Error("Supabase live score request failed")
+  return resultSchema.parse(data)
+}
+
 export async function scoringScoreboard(round: number) {
   const { data, error } = await scoringDatabase()
     .rpc("beerpong_live_scoreboard", { p_round: round })

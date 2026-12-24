@@ -1,15 +1,15 @@
 "use client"
 
-import { Check, Crosshair, X } from "lucide-react"
+import { Check, Crosshair, Undo2, X } from "lucide-react"
 import Image from "next/image"
-import { useEffect, useState, type FormEvent, type ReactNode } from "react"
+import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 
-import { getLiveState, type Shot } from "@/lib/data/beerpong/live-scoring"
+import { getLiveState, lastShotTeam, type Shot } from "@/lib/data/beerpong/live-scoring"
 
 import { FixtureShots, FixtureStats } from "./fixture-stats"
 import { useScoreboard } from "./scoreboard"
 
-type Team = { code: string; name: string; logo?: string }
+type Team = { code: string; name: string; logo?: string; color?: string }
 type Score = { shots: Shot[]; revision: number }
 
 function publicResult(score: Score, starter: 0 | 1) {
@@ -23,6 +23,53 @@ function publicResult(score: Score, starter: 0 | 1) {
 const button = "min-h-12 rounded-xl border px-4 py-2 font-semibold transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
 const primary = "border-transparent bg-primary text-primary-foreground hover:bg-primary/90"
 const field = "min-h-12 w-full rounded-xl border bg-background px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+
+const AdminScoreContext = createContext<(() => void) | null>(null)
+
+export function AdminScoreTrigger({ children }: { children: ReactNode }) {
+  const open = useContext(AdminScoreContext)
+  const holdTimer = useRef<number | undefined>(undefined)
+
+  useEffect(() => () => window.clearTimeout(holdTimer.current), [])
+
+  function cancelHold() {
+    window.clearTimeout(holdTimer.current)
+  }
+
+  if (!open) return children
+
+  function startHold() {
+    cancelHold()
+    holdTimer.current = window.setTimeout(open, 5000)
+  }
+
+  return (
+    <button
+      type="button"
+      className="flex min-h-14 min-w-14 cursor-default touch-manipulation select-none items-center justify-center rounded-lg px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+      onPointerDown={(event) => {
+        if (!event.isPrimary || event.button !== 0) return
+        startHold()
+      }}
+      onPointerUp={cancelHold}
+      onPointerCancel={cancelHold}
+      onPointerLeave={cancelHold}
+      onKeyDown={(event) => {
+        if (event.key !== " " && event.key !== "Enter") return
+        event.preventDefault()
+        if (!event.repeat) startHold()
+      }}
+      onKeyUp={(event) => {
+        if (event.key === " " || event.key === "Enter") cancelHold()
+      }}
+      onBlur={cancelHold}
+      onContextMenu={(event) => event.preventDefault()}
+    >
+      {children}
+      <span className="sr-only">Hold for five seconds to open admin scoring controls</span>
+    </button>
+  )
+}
 
 export function LiveTracker({ fixture, game, teams, starter, matchup, children }: {
   fixture: string
@@ -48,7 +95,10 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
   const state = getLiveState(score.shots, starter)
   const { publicScore, publish } = useScoreboard(game)
   const shootingTeam = teams[state.turn]
+  const trackingTeam = teams.find(({ code }) => code === team)
   const canShoot = verified && team === shootingTeam.code && !state.finished && !pending && !resetOpen && !syncPaused
+  const lastTeam = lastShotTeam(score.shots, starter)
+  const canUndo = lastTeam !== null && team === teams[lastTeam].code
   const showLive = verified
   const liveFixture = {
     game,
@@ -61,7 +111,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
   }
 
   useEffect(() => {
-    if (!expanded || !token || state.finished) return
+    if (!expanded || !token) return
     const controller = new AbortController()
     let timer: number
     let failures = 0
@@ -105,18 +155,19 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
       controller.abort()
       window.clearTimeout(timer)
     }
-  }, [expanded, fixture, game, publish, starter, state.finished, team, token])
+  }, [expanded, fixture, game, publish, starter, team, token])
 
-  async function submit(shot?: Shot) {
+  async function submit(action: "unlock" | "undo" | "shot", shot?: Shot) {
     setPending(true)
     setError("")
+    setNotice("")
     try {
       const response = await fetch("/api/beerpong/live", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(shot
-          ? { action: "shot", fixture, team, token, shot, revision: score.revision }
-          : { action: "unlock", fixture, team, passcode }),
+        body: JSON.stringify(action === "unlock"
+          ? { action, fixture, team, passcode }
+          : { action, fixture, team, token, shot, revision: score.revision }),
       })
       const data = await response.json()
       if (!response.ok) {
@@ -127,7 +178,8 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
       setScore((current) => data.revision >= current.revision ? data : current)
       setSyncPaused(false)
       publish(game, publicResult(data, starter))
-      if (!shot) {
+      if (action === "undo") setNotice("Last shot undone.")
+      if (action === "unlock") {
         setToken(data.token)
         setPasscode("")
       }
@@ -140,7 +192,14 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
 
   function unlock(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    void submit()
+    void submit("unlock")
+  }
+
+  function openAdmin() {
+    if (pending || resetOpen) return
+    setError("")
+    setNotice("")
+    setResetRevision(Math.max(score.revision, publicScore?.revision ?? 0))
   }
 
   async function reset(event: FormEvent<HTMLFormElement>) {
@@ -175,37 +234,42 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
 
   return (
     <div>
+      <AdminScoreContext.Provider value={openAdmin}>
+        {matchup}
+      </AdminScoreContext.Provider>
       {showLive ? (
-        <>
-          {matchup}
-          <div className="space-y-3 border-t bg-muted/20 px-4 py-4 sm:px-6">
-            <FixtureShots fixture={liveFixture} teams={teams} />
-            <FixtureStats fixture={liveFixture} teams={teams} />
-          </div>
-        </>
+        <div className="space-y-3 border-t bg-muted/20 px-4 py-4 sm:px-6">
+          <FixtureShots fixture={liveFixture} teams={teams} />
+          <FixtureStats fixture={liveFixture} teams={teams} />
+        </div>
       ) : children}
       <section aria-label="Game controls" className="space-y-4 border-t p-4 sm:p-6">
-        {verified && !state.finished && (
-          <div className="flex justify-end">
-            <button
-              type="button"
-              className="min-h-11 rounded-sm text-sm font-medium text-muted-foreground underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
-              disabled={pending}
-              onClick={() => { setToken(null); setTeam(""); setPasscode(""); setError("") }}
-            >
-              Switch team
-            </button>
+        {verified && trackingTeam && (
+          <div
+            className="flex items-center gap-3 rounded-xl border border-s-4 bg-muted px-3 py-2.5"
+            style={trackingTeam.color ? {
+              borderInlineStartColor: trackingTeam.color,
+              backgroundColor: `color-mix(in srgb, ${trackingTeam.color} 16%, hsl(var(--background)))`,
+            } : undefined}
+          >
+            {trackingTeam.logo && (
+              <Image src={trackingTeam.logo} alt="" width={44} height={44} className="size-11 shrink-0 object-contain" />
+            )}
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-muted-foreground">Tracking stats for</p>
+              <p className="font-semibold leading-tight">{trackingTeam.name}</p>
+            </div>
           </div>
         )}
         {verified && state.winner !== null && (
           <p role="status" className="text-sm font-semibold">Final · {teams[state.winner].name} wins</p>
         )}
-        {expanded && !verified && (
+        {expanded && !verified && !resetOpen && (
           <form onSubmit={unlock} className="grid gap-3">
             <fieldset disabled={pending} className="min-w-0">
               <legend className="mb-2 text-sm font-semibold">Which team are you scoring for?</legend>
               <div className="grid grid-cols-2 gap-2.5">
-                {teams.map(({ code, name, logo }) => (
+                {teams.map(({ code, name, logo, color }) => (
                   <label key={code} className="relative min-w-0">
                     <input
                       type="radio"
@@ -216,7 +280,13 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
                       className="peer sr-only"
                       onChange={() => { setTeam(code); setPasscode(""); setError("") }}
                     />
-                    <span className="flex h-full min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border bg-background p-2.5 text-center transition-colors hover:bg-muted peer-checked:border-primary peer-checked:bg-primary/5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-disabled:cursor-default peer-disabled:opacity-50">
+                    <span
+                      className="flex h-full min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border bg-background p-2.5 text-center transition-colors hover:bg-muted peer-checked:border-primary peer-checked:bg-primary/5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-disabled:cursor-default peer-disabled:opacity-50"
+                      style={team === code && color ? {
+                        borderColor: color,
+                        backgroundColor: `color-mix(in srgb, ${color} 16%, hsl(var(--background)))`,
+                      } : undefined}
+                    >
                       {logo && <Image src={logo} alt="" width={40} height={40} className="size-10 object-contain" />}
                       <span className="text-balance text-xs font-semibold sm:text-sm">{name}</span>
                     </span>
@@ -242,44 +312,43 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
         )}
         {verified && !state.finished && (
           <>
-            <p role="status" className="text-sm text-muted-foreground">
-              {syncPaused
-                ? "Waiting for the live score to reconnect"
-                : team === shootingTeam.code
-                  ? (state.redemption ? "Record your redemption shot" : "Record your shot")
-                  : `Waiting for ${shootingTeam.name}`}
-            </p>
+            {(syncPaused || team !== shootingTeam.code) && (
+              <p role="status" className="text-sm text-muted-foreground">
+                {syncPaused ? "Waiting for the live score to reconnect" : `Waiting for ${shootingTeam.name}`}
+              </p>
+            )}
             <div className="grid grid-cols-2 gap-2.5">
-              <button type="button" className={`${button} min-h-16 px-2`} disabled={!canShoot} onClick={() => void submit(state.redemption ? "redemption-missed" : "missed")}>
+              <button type="button" className={`${button} min-h-16 px-2`} disabled={!canShoot} onClick={() => void submit("shot", state.redemption ? "redemption-missed" : "missed")}>
                 <X aria-hidden="true" className="mx-auto mb-1 size-5" />
                 {state.redemption && team === shootingTeam.code ? "Redemption miss" : "Miss"}
               </button>
-              <button type="button" className={`${button} ${primary} min-h-16 px-2`} disabled={!canShoot} onClick={() => void submit(state.redemption ? "redemption-made" : "made")}>
+              <button type="button" className={`${button} ${primary} min-h-16 px-2`} disabled={!canShoot} onClick={() => void submit("shot", state.redemption ? "redemption-made" : "made")}>
                 <Check aria-hidden="true" className="mx-auto mb-1 size-5" />
                 {state.redemption && team === shootingTeam.code ? "Redemption make" : "Make"}
               </button>
             </div>
           </>
         )}
-        {(!expanded || !resetOpen) && (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {!expanded && (
-              <button type="button" className={`${button} ${primary}`} onClick={() => setExpanded(true)}>
-                <Crosshair aria-hidden="true" className="mr-2 inline size-4" />Track stats
-              </button>
-            )}
-            {!resetOpen && (
-              <button type="button" className="min-h-11 text-sm underline" disabled={pending} onClick={() => setResetRevision(Math.max(score.revision, publicScore?.revision ?? 0))}>
-                Admin reset game
-              </button>
-            )}
-          </div>
+        {verified && canUndo && (
+          <button
+            type="button"
+            className={button}
+            disabled={pending || resetOpen || syncPaused}
+            onClick={() => void submit("undo")}
+          >
+            <Undo2 aria-hidden="true" className="mr-2 inline size-4" />Undo last shot
+          </button>
+        )}
+        {!expanded && !resetOpen && (
+          <button type="button" className={`${button} ${primary}`} onClick={() => setExpanded(true)}>
+            <Crosshair aria-hidden="true" className="mr-2 inline size-4" />Track stats
+          </button>
         )}
         {resetOpen && (
           <form onSubmit={reset} className="grid gap-2 border-t pt-3">
             <label className="grid gap-1 text-sm font-medium">
               Admin passcode
-              <input type="password" required maxLength={128} value={adminPasscode} onChange={(event) => setAdminPasscode(event.target.value)} className={field} />
+              <input type="password" autoFocus required maxLength={128} value={adminPasscode} onChange={(event) => setAdminPasscode(event.target.value)} className={field} />
             </label>
             <div className="flex flex-wrap gap-2">
               <button type="submit" className={button} disabled={pending}>Back up and reset game</button>

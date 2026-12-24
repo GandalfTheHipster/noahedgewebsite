@@ -6,10 +6,9 @@ import { BapePageShell } from "@/components/bape/BapePageChrome"
 import { BeerPongArticleArtwork, beerPongArticleSlugs, beerPongArticleTitles } from "@/components/bape/BeerPongArticle"
 import { BeerPongArticleCarousel } from "@/components/bape/BeerPongArticleCarousel"
 import { BeerPongLeaguePassBanner } from "@/components/bape/BeerPongLeaguePassBanner"
-import { BeerPongLeagueTable } from "@/components/bape/BeerPongLeagueTable"
 import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
 import { beerPong2027Schedule } from "@/components/bape/BeerPongScheduleNav"
-import { BEERPONG_2027_STANDINGS } from "@/lib/data/beerpong/standings-2027"
+import { SeasonStandingsTable } from "./season-standings"
 
 export const metadata: Metadata = {
   title: "Bape Beer Pong League",
@@ -72,7 +71,7 @@ export default function BeerPong2027SeasonPage() {
           <h2 id="beer-pong-standings" className="text-2xl font-bold leading-tight tracking-tight">
             Standings
           </h2>
-          <BeerPongLeagueTable standings={BEERPONG_2027_STANDINGS} />
+          <SeasonStandingsTable />
         </section>
       </div>
     </BapePageShell>
