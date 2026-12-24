@@ -52,6 +52,7 @@ function bridge() {
     PropertiesService: {
       getScriptProperties: () => ({
         getProperty: (key) => properties.get(key),
+        getProperties: () => Object.fromEntries(properties),
         setProperty: (key, value) => properties.set(key, value),
         deleteProperty: (key) => properties.delete(key),
       }),
@@ -125,4 +126,21 @@ test("polling is read-only, stale writes are rejected, and reset archives before
   failBackup()
   assert.equal(call({ action: "reset", revision: 3, valid: true }).status, 503)
   assert.deepEqual(call({ action: "read" }).score.shots, ["missed"])
+})
+
+test("the scoreboard is indexed from Drive and reflects resets without a team session", () => {
+  const { call, counts } = bridge()
+  assert.equal(call({ action: "scoreboard", round: 1, secret: "wrong" }).status, 403)
+  assert.deepEqual(call({ action: "scoreboard", round: 2 }).games, [])
+  assert.equal(call({ action: "scoreboard", round: 1 }).games[0].revision, 0)
+  assert.equal(counts().reads, 1)
+  assert.equal(call({ action: "unlock", valid: true }).status, 200)
+  assert.equal(call({ action: "save", revision: 0, shot: "made" }).status, 200)
+  const afterSave = counts().reads
+  assert.deepEqual(call({ action: "scoreboard", round: 1 }).games[0].shots, ["made"])
+  assert.equal(counts().reads, afterSave)
+  assert.equal(call({ action: "reset", revision: 1, valid: true }).status, 200)
+  const reset = call({ action: "scoreboard", round: 1 }).games[0]
+  assert.equal(reset.revision, 2)
+  assert.deepEqual(reset.shots, [])
 })

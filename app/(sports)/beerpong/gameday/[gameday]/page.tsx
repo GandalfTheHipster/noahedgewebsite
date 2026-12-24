@@ -11,6 +11,7 @@ import { formatGamedayTime, gamedayHours, gamedays2027 } from "@/lib/data/beerpo
 
 import { FixtureCard } from "./fixture-card"
 import { FixtureList } from "./fixture-list"
+import { Scoreboard } from "./scoreboard"
 
 type GamedayPageProps = { params: Promise<{ gameday: string }> }
 
@@ -58,21 +59,23 @@ export default async function BeerPongGamedayPage({ params }: GamedayPageProps) 
 
         <section aria-labelledby="gameday-fixtures" className="space-y-4">
           <h2 id="gameday-fixtures" className="text-2xl font-bold tracking-tight">Fixtures</h2>
-          <FixtureList
-            teams={teamFilters}
-            fixtures={gameday.fixtures.map((fixture) => ({
-              game: fixture.game,
-              teamA: fixture.teamA,
-              teamB: fixture.teamB,
-              card: (
-                <FixtureCard
-                  fixture={fixture}
-                  teams={[teams.get(fixture.teamA), teams.get(fixture.teamB)]}
-                  gameday={{ label: gameday.label, date: gameday.date }}
-                />
-              ),
-            }))}
-          />
+          <Scoreboard key={gameday.slug} round={gameday.slug.split("-")[1]}>
+            <FixtureList
+              teams={teamFilters}
+              fixtures={gameday.fixtures.map((fixture) => ({
+                game: fixture.game,
+                teamA: fixture.teamA,
+                teamB: fixture.teamB,
+                card: (
+                  <FixtureCard
+                    fixture={fixture}
+                    teams={[teams.get(fixture.teamA), teams.get(fixture.teamB)]}
+                    gameday={{ label: gameday.label, date: gameday.date }}
+                  />
+                ),
+              }))}
+            />
+          </Scoreboard>
         </section>
       </div>
     </BapePageShell>

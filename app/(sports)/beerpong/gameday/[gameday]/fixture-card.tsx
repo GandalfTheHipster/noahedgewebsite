@@ -9,6 +9,7 @@ import { BEERPONG_2027_STANDINGS } from "@/lib/data/beerpong/standings-2027"
 import { FixtureDialog } from "./fixture-dialog"
 import { FixtureShots, FixtureStats } from "./fixture-stats"
 import { LiveTracker } from "./live-tracker"
+import { PublicScore } from "./scoreboard"
 
 type Fixture = (typeof gamedays2027)[number]["fixtures"][number]
 type Team = { name: string; logo: string }
@@ -67,13 +68,15 @@ function Matchup({ fixture, teams, inDialog = false }: {
   return (
     <span className="grid min-h-32 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 px-3 py-4 sm:px-4">
       <FixtureTeam code={teamA} team={teams[0]} inDialog={inDialog} shootsFirst={firstTeam === teamA} />
-      <span className="flex h-14 items-center justify-center gap-1.5">
-        <span className="min-w-6 text-center text-lg font-bold tabular-nums">{scoreA}</span>
-        <span className="text-xs font-medium text-muted-foreground">
-          {fixture.status === "completed" ? "–" : "vs"}
+      <PublicScore game={fixture.game}>
+        <span className="flex h-14 items-center justify-center gap-1.5">
+          <span className="min-w-6 text-center text-lg font-bold tabular-nums">{scoreA}</span>
+          <span className="text-xs font-medium text-muted-foreground">
+            {fixture.status === "completed" ? "–" : "vs"}
+          </span>
+          <span className="min-w-6 text-center text-lg font-bold tabular-nums">{scoreB}</span>
         </span>
-        <span className="min-w-6 text-center text-lg font-bold tabular-nums">{scoreB}</span>
-      </span>
+      </PublicScore>
       <FixtureTeam code={teamB} team={teams[1]} inDialog={inDialog} shootsFirst={firstTeam === teamB} />
     </span>
   )

@@ -24,7 +24,40 @@ function doPost(event) {
   }
 }
 
+function scoreboard_(round, props) {
+  if (!/^[12]$/.test(String(round))) return { status: 400 };
+  const saved = props.getProperties();
+  const fixtures = new Set(Object.keys(saved)
+    .filter((key) => key.startsWith("file:" + round + "-"))
+    .map((key) => key.slice(5)));
+  if (String(round) === "1" && saved.GAME_FILE_ID) fixtures.add("1-4");
+
+  const games = [];
+  for (const fixture of fixtures) {
+    const key = "public:" + fixture;
+    const indexed = saved[key];
+    let game;
+    if (indexed && indexed !== "pending") {
+      game = JSON.parse(indexed);
+    } else {
+      const id = saved["file:" + fixture] || (fixture === "1-4" && saved.GAME_FILE_ID);
+      const score = JSON.parse(DriveApp.getFileById(id).getBlob().getDataAsString());
+      if (!Array.isArray(score.teams) || !validScore_(score, fixture, score.teams)) continue;
+      game = { fixture, revision: score.revision, shots: score.shots };
+      indexScore_(props, game);
+    }
+    games.push(game);
+  }
+  return { status: 200, games };
+}
+
+function indexScore_(props, score) {
+  const entry = JSON.stringify({ fixture: score.fixture, revision: score.revision, shots: score.shots });
+  if (entry.length <= 8000) props.setProperty("public:" + score.fixture, entry);
+}
+
 function handle_(input, props) {
+  if (input.action === "scoreboard") return scoreboard_(input.round, props);
   const { action, fixture, teams, team, digest, revision, shot, valid } = input;
   if (!["unlock", "read", "save", "reset"].includes(action)) return { status: 400 };
   if (typeof fixture !== "string" || !/^[12]-(?:[1-9]|[12][0-9]|30)$/.test(fixture)) return { status: 400 };
@@ -79,7 +112,10 @@ function handle_(input, props) {
 
   const next = { ...current, revision: current.revision + 1, shots };
   cache.remove(cacheKey);
+  // Mark the index first so a failed index update can be repaired from Drive.
+  props.setProperty("public:" + fixture, "pending");
   file.setContent(JSON.stringify(next, null, 2));
+  indexScore_(props, next);
   cache.put(cacheKey, JSON.stringify(next), REFRESH_SECONDS);
   if (action === "reset") {
     for (const code of teams) props.deleteProperty("sessions:" + fixture + ":" + code);

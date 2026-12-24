@@ -30,3 +30,9 @@ export function getLiveState(shots: Shot[], starter: 0 | 1) {
     redemption: winner === null && cups[turn] === 0,
   }
 }
+
+export type PublicGameScore = {
+  revision: number
+  status: "upcoming" | "live" | "final"
+  cups: [number, number]
+}

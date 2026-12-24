@@ -9,15 +9,15 @@ type DriveAction =
   | { action: "save"; team: string; digest: string; revision: number; shot: Shot }
   | { action: "reset"; revision: number; valid: boolean }
 
-const resultSchema = z.discriminatedUnion("status", [
-  z.object({
-    status: z.literal(200),
-    score: z.object({
-      revision: z.number().int().nonnegative(),
-      shots: z.array(z.enum(["made", "missed", "redemption-made", "redemption-missed"])),
-    }),
-  }),
-  z.object({ status: z.union([z.literal(400), z.literal(401), z.literal(403), z.literal(409), z.literal(429), z.literal(503)]) }),
+const scoreSchema = z.object({
+  revision: z.number().int().nonnegative(),
+  shots: z.array(z.enum(["made", "missed", "redemption-made", "redemption-missed"])),
+})
+const failureSchema = z.object({ status: z.union([z.literal(400), z.literal(401), z.literal(403), z.literal(409), z.literal(429), z.literal(503)]) })
+const resultSchema = z.union([z.object({ status: z.literal(200), score: scoreSchema }), failureSchema])
+const scoreboardSchema = z.union([
+  z.object({ status: z.literal(200), games: z.array(scoreSchema.extend({ fixture: z.string() })) }),
+  failureSchema,
 ])
 
 export function newDriveToken() {
@@ -34,7 +34,7 @@ export function passcodeMatches(passcode: string, expected: string) {
   return value.length === secret.length && timingSafeEqual(value, secret)
 }
 
-export async function driveGame(fixture: string, teams: [string, string], action: DriveAction) {
+async function callDrive(input: object): Promise<unknown> {
   const url = process.env.BEERPONG_DRIVE_SCRIPT_URL
   const secret = process.env.BEERPONG_DRIVE_BRIDGE_SECRET
   if (!url || !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url) || !secret || secret.length < 32) return { status: 503 as const }
@@ -42,10 +42,19 @@ export async function driveGame(fixture: string, teams: [string, string], action
   const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...action, fixture, teams, secret }),
+    body: JSON.stringify({ ...input, secret }),
     cache: "no-store",
     signal: AbortSignal.timeout(8000),
   })
   if (!response.ok) return { status: 503 as const }
-  return resultSchema.parse(await response.json())
+  return response.json()
+}
+
+
+export async function driveGame(fixture: string, teams: [string, string], action: DriveAction) {
+  return resultSchema.parse(await callDrive({ ...action, fixture, teams }))
+}
+
+export async function driveScoreboard(round: number) {
+  return scoreboardSchema.parse(await callDrive({ action: "scoreboard", round }))
 }

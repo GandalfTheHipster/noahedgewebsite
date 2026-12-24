@@ -7,9 +7,19 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react"
 import { getLiveState, type Shot } from "@/lib/data/beerpong/live-scoring"
 
 import { FixtureShots, FixtureStats } from "./fixture-stats"
+import { useScoreboard } from "./scoreboard"
 
 type Team = { code: string; name: string; logo?: string }
 type Score = { shots: Shot[]; revision: number }
+
+function publicResult(score: Score, starter: 0 | 1) {
+  const state = getLiveState(score.shots, starter)
+  return {
+    revision: score.revision,
+    cups: [state.cups[0], state.cups[1]],
+    status: state.finished ? "final" : score.shots.length ? "live" : "upcoming",
+  } satisfies import("@/lib/data/beerpong/live-scoring").PublicGameScore
+}
 const button = "min-h-12 rounded-xl border px-4 py-2 font-semibold transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
 const primary = "border-transparent bg-primary text-primary-foreground hover:bg-primary/90"
 const field = "min-h-12 w-full rounded-xl border bg-background px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
@@ -30,14 +40,16 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
   const [pending, setPending] = useState(false)
   const [score, setScore] = useState<Score>({ shots: [], revision: 0 })
   const [error, setError] = useState("")
-  const [resetOpen, setResetOpen] = useState(false)
+  const [resetRevision, setResetRevision] = useState<number | null>(null)
+  const resetOpen = resetRevision !== null
   const [adminPasscode, setAdminPasscode] = useState("")
   const [notice, setNotice] = useState("")
   const [syncPaused, setSyncPaused] = useState(false)
   const state = getLiveState(score.shots, starter)
+  const { publicScore, publish } = useScoreboard(game)
   const shootingTeam = teams[state.turn]
   const canShoot = verified && team === shootingTeam.code && !state.finished && !pending && !resetOpen && !syncPaused
-  const showLive = expanded || score.revision > 0
+  const showLive = verified
   const liveFixture = {
     game,
     teamA: teams[0].code,
@@ -73,6 +85,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
         }
         const data: Score = await response.json()
         setScore((current) => data.revision >= current.revision ? data : current)
+        publish(game, publicResult(data, starter))
         failures = 0
         setSyncPaused(false)
       } catch {
@@ -92,7 +105,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
       controller.abort()
       window.clearTimeout(timer)
     }
-  }, [expanded, fixture, state.finished, team, token])
+  }, [expanded, fixture, game, publish, starter, state.finished, team, token])
 
   async function submit(shot?: Shot) {
     setPending(true)
@@ -113,6 +126,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
       }
       setScore((current) => data.revision >= current.revision ? data : current)
       setSyncPaused(false)
+      publish(game, publicResult(data, starter))
       if (!shot) {
         setToken(data.token)
         setPasscode("")
@@ -131,6 +145,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
 
   async function reset(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (resetRevision === null) return
     setPending(true)
     setError("")
     setNotice("")
@@ -138,7 +153,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
       const response = await fetch("/api/beerpong/live", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "reset", fixture, passcode: adminPasscode, revision: score.revision }),
+        body: JSON.stringify({ action: "reset", fixture, passcode: adminPasscode, revision: resetRevision }),
       })
       const data = await response.json()
       if (!response.ok) {
@@ -146,9 +161,10 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
         return
       }
       setScore((current) => data.revision >= current.revision ? data : current)
+      publish(game, { revision: data.revision, status: "upcoming", cups: [6, 6] })
       setToken(null)
       setAdminPasscode("")
-      setResetOpen(false)
+      setResetRevision(null)
       setNotice("Backup saved. Game reset.")
     } catch {
       setError("Could not confirm the reset. Check the live score before retrying.")
@@ -168,15 +184,9 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
           </div>
         </>
       ) : children}
-      <section aria-label="Live scoring" className="space-y-4 border-t p-4 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-base font-semibold">Live scoring</h3>
-          {!expanded && (
-            <button type="button" className={`${button} ${primary}`} onClick={() => setExpanded(true)}>
-              <Crosshair aria-hidden="true" className="mr-2 inline size-4" />Track stats
-            </button>
-          )}
-          {verified && !state.finished && (
+      <section aria-label="Game controls" className="space-y-4 border-t p-4 sm:p-6">
+        {verified && !state.finished && (
+          <div className="flex justify-end">
             <button
               type="button"
               className="min-h-11 rounded-sm text-sm font-medium text-muted-foreground underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
@@ -185,12 +195,12 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
             >
               Switch team
             </button>
-          )}
-        </div>
-        {state.winner !== null && (
+          </div>
+        )}
+        {verified && state.winner !== null && (
           <p role="status" className="text-sm font-semibold">Final · {teams[state.winner].name} wins</p>
         )}
-        {expanded && !verified && !state.finished && (
+        {expanded && !verified && (
           <form onSubmit={unlock} className="grid gap-3">
             <fieldset disabled={pending} className="min-w-0">
               <legend className="mb-2 text-sm font-semibold">Which team are you scoring for?</legend>
@@ -251,10 +261,19 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
             </div>
           </>
         )}
-        {expanded && score.shots.length > 0 && !resetOpen && (
-          <button type="button" className="min-h-10 text-sm underline" disabled={pending} onClick={() => setResetOpen(true)}>
-            Admin reset
-          </button>
+        {(!expanded || !resetOpen) && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {!expanded && (
+              <button type="button" className={`${button} ${primary}`} onClick={() => setExpanded(true)}>
+                <Crosshair aria-hidden="true" className="mr-2 inline size-4" />Track stats
+              </button>
+            )}
+            {!resetOpen && (
+              <button type="button" className="min-h-11 text-sm underline" disabled={pending} onClick={() => setResetRevision(Math.max(score.revision, publicScore?.revision ?? 0))}>
+                Admin reset game
+              </button>
+            )}
+          </div>
         )}
         {resetOpen && (
           <form onSubmit={reset} className="grid gap-2 border-t pt-3">
@@ -264,7 +283,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
             </label>
             <div className="flex flex-wrap gap-2">
               <button type="submit" className={button} disabled={pending}>Back up and reset game</button>
-              <button type="button" className={button} disabled={pending} onClick={() => { setResetOpen(false); setAdminPasscode(""); setError("") }}>Cancel</button>
+              <button type="button" className={button} disabled={pending} onClick={() => { setResetRevision(null); setAdminPasscode(""); setError("") }}>Cancel</button>
             </div>
           </form>
         )}
