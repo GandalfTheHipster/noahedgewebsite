@@ -2,8 +2,13 @@ import { ArrowRight } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 
+import { TeamLink } from "@/components/entity/TeamLink"
+import { BAPE_PROFILES } from "@/lib/data/BapeProfiles"
 import { BEERPONG_LEAGUE_LOGO, BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
 import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
+import { gamedayDates2027 } from "@/lib/data/beerpong/schedule-dates-2027"
+
+const expansionTeams = BEERPONG_TEAMS.filter(({ code }) => code === "BAC" || code === "WIL")
 
 export const beerPongArticleSlugs = [
   "league-expansion",
@@ -14,19 +19,19 @@ export const beerPongArticleSlugs = [
 export type BeerPongArticleSlug = (typeof beerPongArticleSlugs)[number]
 
 export const beerPongArticleTitles: Record<BeerPongArticleSlug, string> = {
-  "league-expansion": "Room for two more? Expansion buzz hits the BBPL",
+  "league-expansion": "Bad Apples Club and Willetton BPC join the BBPL",
   "kobe-kvrgic-merger": "Playoff rivals to teammates? Kobe–Kvrgic merger rumours swirl",
   "taplin-championship": "One cup seals it. Taplin BPC takes the 2025/26 crown",
 }
 
 const articleDetails = {
   "league-expansion": {
-    category: "Expansion rumours",
+    category: "League expansion",
     author: "James Caddy",
     date: "2026-12-16",
     dateLabel: "16 December 2026",
-    summary: "The Bape Beer Pong League could grow from six teams to eight. Steph Payne, Connor Lukosius and Roisin Robinson are among the names rumoured to be involved.",
-    body: ["The expansion, team names and lineups are all still unconfirmed."],
+    summary: "The Bape Beer Pong League expands from six clubs to eight in 2027. Bad Apples Club and Willetton BPC will face each other in their league debut on 27 February.",
+    body: [],
   },
   "kobe-kvrgic-merger": {
     category: "Club news",
@@ -53,7 +58,6 @@ const articleDetails = {
 export function BeerPongArticleArtwork({ slug, preview = false }: { slug: BeerPongArticleSlug; preview?: boolean }) {
   switch (slug) {
     case "league-expansion": {
-      const expansionTeams = BEERPONG_TEAMS.filter(({ code }) => code === "BAC" || code === "WIL")
       return (
         <div
           data-article-image
@@ -134,6 +138,7 @@ export function BeerPongArticle({ slug }: { slug: BeerPongArticleSlug }) {
             {body.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
+            {slug === "league-expansion" && <ExpansionRosters />}
             {slug === "taplin-championship" && (
               <Link
                 href="/bape/beerpong/2025-2026?tab=results"
@@ -162,5 +167,39 @@ export function BeerPongArticle({ slug }: { slug: BeerPongArticleSlug }) {
         </aside>
       </div>
     </article>
+  )
+}
+
+function ExpansionRosters() {
+  const openingDay = gamedayDates2027[0]
+
+  return (
+    <>
+      <h2 className="text-xl font-bold">2027 expansion rosters</h2>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {expansionTeams.map(({ code, name, logo, players }) => (
+          <section key={code} className="rounded-xl border p-4">
+            <h3>
+              <TeamLink code={code} className="flex items-center gap-3 font-bold">
+                <Image src={logo} alt="" width={44} height={44} className="size-11 shrink-0 object-contain" />
+                {name}
+              </TeamLink>
+            </h3>
+            <ul className="mt-3 space-y-1 text-sm">
+              {players.map((id) => {
+                const player = BAPE_PROFILES.find(({ bapeID }) => bapeID === id)
+                if (!player) return null
+
+                return <li key={id}>{player.firstName} {player.lastName}</li>
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <Link href={openingDay.href} className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
+        View the opening gameday schedule
+        <ArrowRight aria-hidden="true" className="size-4" />
+      </Link>
+    </>
   )
 }

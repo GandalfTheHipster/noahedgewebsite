@@ -11,7 +11,7 @@ import {
   BAPE_PROFILES,
 } from "@/lib/data/BapeProfiles"
 import { getBadgesForPerson } from "@/lib/data/badges"
-import { BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
+import { BEERPONG_2025_26_TEAMS, BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
 import { BEERPONG_2025_26_ARCHIVE, getBeerPongPlayoffFinish } from "@/lib/data/beerpong/playoffs"
 import { OLYMPICS_2021_DATA } from "@/lib/data/olympics/olympics-2021"
 import { OLYMPICS_2023_DATA } from "@/lib/data/olympics/olympics-2023"
@@ -218,7 +218,7 @@ export function PersonModalContent({ personId }: PersonModalContentProps) {
       </div>
 
       <StatSection title="Olympics">
-        <div className="divide-y rounded-xl border bg-muted/10 px-3">
+        <div className={currentCountry || olympicTeams.length > 0 ? "divide-y rounded-xl border bg-muted/10 px-3" : undefined}>
           {showCurrentTeam ? (
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-3">
               <Link
@@ -309,7 +309,7 @@ export function PersonModalContent({ personId }: PersonModalContentProps) {
               </div>
             ))
           ) : !currentCountry ? (
-            <p className="py-3 text-sm text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               No Olympics results recorded yet.
             </p>
           ) : null}
@@ -371,7 +371,7 @@ export function PersonModalContent({ personId }: PersonModalContentProps) {
       </StatSection>
 
       {hasBeerPongClub ? (
-        <BeerPongClubSection beerPongTeams={beerPongTeams} />
+        <BeerPongClubSection beerPongTeams={beerPongTeams} personId={numericPersonId} />
       ) : null}
     </div>
   )
@@ -408,19 +408,24 @@ function MedalPill({
 
 function BeerPongClubSection({
   beerPongTeams,
+  personId,
 }: {
   beerPongTeams: typeof BEERPONG_TEAMS
+  personId: number
 }) {
   return (
     <StatSection title="Beer Pong Club">
       <div className="grid gap-2">
-        {beerPongTeams.map((team) => (
-          <TeamProfileButton
-            key={team.code}
-            code={team.code}
-            meta={`${BEERPONG_2025_26_ARCHIVE.season} · ${getBeerPongPlayoffFinish(team.code)}`}
-          />
-        ))}
+        {beerPongTeams.map((team) => {
+          const playedInArchivedSeason = BEERPONG_2025_26_TEAMS.some(
+            (club) => club.code === team.code && club.players.includes(personId),
+          )
+          const meta = playedInArchivedSeason
+            ? `${BEERPONG_2025_26_ARCHIVE.season} · ${getBeerPongPlayoffFinish(team.code)}`
+            : "Current roster"
+
+          return <TeamProfileButton key={team.code} code={team.code} meta={meta} />
+        })}
       </div>
     </StatSection>
   )
