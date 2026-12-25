@@ -6,7 +6,7 @@ import { createContext, useContext, useEffect, useRef, useState, type FormEvent,
 
 import { cupRows, getLiveState, lastShotTeam, publicGameScore, shuffleOptions, shuffleRows, shuffledCupPositions, type CupShuffle, type Shot } from "@/lib/data/beerpong/live-scoring"
 
-import { useScoringLayout } from "./fixture-dialog"
+import { useScoringLayout } from "@/components/bape/BeerPongFixtureDialog"
 import { FixtureStats, ShotSequence } from "./fixture-stats"
 import { useScoreboard } from "./scoreboard"
 
@@ -26,7 +26,10 @@ const field = "min-h-12 w-full rounded-xl border bg-background px-3 text-base fo
 const AdminScoreContext = createContext<(() => void) | null>(null)
 
 export function MatchupShots({ game, side, name, shots }: { game: number; side: 0 | 1; name: string; shots?: readonly Shot[] }) {
+  const { fullScreen } = useScoringLayout()
   const { publicScore } = useScoreboard(game)
+  if (fullScreen) return null
+
   return <ShotSequence name={name} shots={publicScore?.stats?.[side].shotSequence ?? shots} />
 }
 
@@ -123,15 +126,18 @@ export function LiveTracker({ fixture, game, teams, starter, matchup }: {
   const lastTeam = lastShotTeam(score.shots, starter)
   const canUndo = lastTeam !== null && team === teams[lastTeam].code
   const shotButtonSize = fullScreen ? "min-h-[clamp(4.5rem,10dvh,6.5rem)] text-lg" : "min-h-14 text-sm"
-  const liveFixture = publicScore && publicScore.status !== "upcoming" ? {
+  const statsScore = publicScore && publicScore.revision >= score.revision
+    ? publicScore
+    : publicGameScore(score, starter)
+  const liveFixture = {
     game,
     teamA: teams[0].code,
     teamB: teams[1].code,
-    scoreA: publicScore.cups[0],
-    scoreB: publicScore.cups[1],
-    statsA: publicScore.stats?.[0],
-    statsB: publicScore.stats?.[1],
-  } : null
+    scoreA: statsScore.cups[0],
+    scoreB: statsScore.cups[1],
+    statsA: statsScore.stats?.[0],
+    statsB: statsScore.stats?.[1],
+  }
 
   useEffect(() => {
     if (!expanded || !token) return
@@ -273,7 +279,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup }: {
       <AdminScoreContext.Provider value={openAdmin}>
         {matchup}
       </AdminScoreContext.Provider>
-      {liveFixture && !fullScreen && (
+      {!fullScreen && (
         <div className="border-t bg-muted/20 px-4 py-3 sm:px-6">
           <FixtureStats fixture={liveFixture} teams={teams} />
         </div>

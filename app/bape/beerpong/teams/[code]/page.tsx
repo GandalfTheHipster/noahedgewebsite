@@ -11,7 +11,7 @@ import { BeerPongSeasonResults } from "@/components/bape/BeerPongSeasonResults"
 import { EntityTrigger } from "@/components/entity/EntityTrigger"
 import { TeamLink } from "@/components/entity/TeamLink"
 import { BAPE_PROFILES, DEFAULT_BAPE_PROFILE_AVATAR, getBapeProfileAvatar } from "@/lib/data/BapeProfiles"
-import { BEERPONG_2025_26_TEAMS, BEERPONG_LEAGUE_LOGO, BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
+import { BEERPONG_2025_26_TEAMS, BEERPONG_LEAGUE_LOGO, BEERPONG_TEAMS, CHRISTMAS_DAY_CEASEFIRE } from "@/lib/data/beerpong/beerpong"
 import { BEERPONG_COMPLETED_FIXTURES, getCompletedBeerPongRounds } from "@/lib/data/beerpong/BeerPongFixture"
 import { formatGamedayTime, gamedays2027 } from "@/lib/data/beerpong/gameday-2027"
 import { BEERPONG_2025_26_ARCHIVE, BEERPONG_2025_26_PLAYOFFS, getBeerPongPlayoffFinish } from "@/lib/data/beerpong/playoffs"
@@ -68,8 +68,15 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
   const team = BEERPONG_TEAMS.find((team) => team.code.toLowerCase() === code)
   if (!team) notFound()
 
+  const isFolded = Boolean(team.foldedInto)
+  const destination = BEERPONG_TEAMS.find(({ code }) => code === team.foldedInto)
+  const mergedClub = BEERPONG_TEAMS.find(({ foldedInto }) => foldedInto === team.code)
   const seasonTeam = BEERPONG_2025_26_TEAMS.find((club) => club.code === team.code)
   const playersById = new Map(BAPE_PROFILES.map((player) => [player.bapeID, player]))
+  const transferredPlayers = team.players
+    .flatMap((id) => playersById.get(id) ?? [])
+    .map(({ firstName, lastName }) => `${firstName} ${lastName}`)
+    .join(", ")
   const players = team.players.flatMap((id) => playersById.get(id) ?? []).slice(0, 4).map((player) => {
     const avatar = getBapeProfileAvatar(player)
     return { ...player, portrait: avatar === DEFAULT_BAPE_PROFILE_AVATAR ? null : avatar }
@@ -118,8 +125,8 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
   const profileSections = [
     { label: "Roster", id: "roster" },
     { label: "Stats", id: "stats" },
-    { label: "Schedule", id: "schedule" },
   ]
+  if (!isFolded) profileSections.push({ label: "Schedule", id: "schedule" })
   if (seasonTeam) profileSections.push({ label: "History", id: "history" })
   if (previousLogos.length > 0) {
     profileSections.push({ label: "Logos", id: "previous-logos" })
@@ -155,14 +162,26 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
           </nav>
         </section>
 
+        {destination && (
+          <BapePanel className="space-y-2 p-4 sm:p-5">
+            <h2 className="font-bold">Christmas Day Ceasefire</h2>
+            <p className="text-sm text-muted-foreground">
+              <>{team.name} folded on <time dateTime={CHRISTMAS_DAY_CEASEFIRE.date}>25 December 2026</time>. {team.code === "PCK" ? "As part of the merger, " : ""}{transferredPlayers} joins <Link href={`/bape/beerpong/teams/${destination.code.toLowerCase()}`} className="underline underline-offset-4">{destination.name}</Link> for 2027. {team.shortName}’s results and club records are archived here.</>
+            </p>
+            <Link href={`/beerpong/articles/${CHRISTMAS_DAY_CEASEFIRE.slug}`} className="inline-block text-sm font-semibold underline underline-offset-4">
+              Read the merger announcement
+            </Link>
+          </BapePanel>
+        )}
+
         {recentResults.length > 0 && (
           <section aria-labelledby="recent-results" className="overflow-hidden rounded-sm border bg-card">
             <div className="flex items-center justify-between gap-3 border-b bg-muted/40 px-3 py-2 sm:px-4">
               <h2 id="recent-results" className="text-sm font-extrabold uppercase tracking-wide">Recent results</h2>
-              <a href="#schedule" className="inline-flex min-h-8 items-center gap-1.5 text-xs font-semibold underline-offset-4 hover:underline sm:text-sm">
+              {!isFolded && <a href="#schedule" className="inline-flex min-h-8 items-center gap-1.5 text-xs font-semibold underline-offset-4 hover:underline sm:text-sm">
                 2027 schedule
                 <ArrowRight aria-hidden="true" className="size-3.5" />
-              </a>
+              </a>}
             </div>
             <ul className="grid grid-cols-2 gap-px bg-border sm:grid-cols-4">
               {recentResults.map((match) => {
@@ -199,7 +218,7 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
             <h2 id="roster-title" className="border-b pb-3 text-2xl font-extrabold tracking-tight sm:text-3xl">Roster</h2>
             <ul className="grid grid-cols-2 gap-3 sm:gap-4">
               {players.map((player) => (
-                <li key={player.bapeID}>
+                <li key={player.bapeID} className={isFolded ? "grayscale" : undefined}>
                   <EntityTrigger
                     type="person"
                     id={String(player.bapeID)}
@@ -216,8 +235,14 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
                           : "size-20 self-center object-contain sm:size-24"}
                       />
                     </span>
-                    <span className="px-3 py-3 text-pretty text-sm font-bold leading-tight sm:text-base">
+                    <span className={`px-3 py-3 text-pretty text-sm font-bold leading-tight sm:text-base ${isFolded ? "text-muted-foreground" : ""}`}>
                       {player.firstName} {player.lastName}
+                      {isFolded && <span className="mt-1 block text-xs font-medium">Former player</span>}
+                      {!isFolded && (
+                        <span className="mt-1 block text-xs font-medium text-muted-foreground">
+                          {mergedClub?.players.includes(player.bapeID) ? "Joined 2027" : "Founder"}
+                        </span>
+                      )}
                     </span>
                   </EntityTrigger>
                 </li>
@@ -280,7 +305,7 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
           </BapePanel>
         </section>
 
-        <section id="schedule" className="flex scroll-mt-32 flex-col gap-4">
+        {!isFolded && <section id="schedule" className="flex scroll-mt-32 flex-col gap-4">
           <BapeSectionHeader title="2027 Schedule" />
           <div className="grid gap-4 md:grid-cols-2">
             {gamedays.filter(({ fixtures }) => fixtures.length > 0).map(({ slug, label, date, displayDate, href, fixtures }) => (
@@ -320,7 +345,7 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
               </BapePanel>
             ))}
           </div>
-        </section>
+        </section>}
 
         {seasonTeam && (
           <section id="history" className="flex scroll-mt-32 flex-col gap-4">
@@ -351,8 +376,8 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
               </ul>
             </BapePanel>
             {results.length > 0 && (
-              <div className="grid gap-3" aria-label="2025–26 regular-season results">
-                <p className="font-semibold">2025–26 regular-season results</p>
+              <div className="grid gap-3" aria-label="2026 regular-season results">
+                <p className="font-semibold">2026 regular-season results</p>
                 <BeerPongSeasonResults teams={BEERPONG_2025_26_TEAMS} fixtures={results} />
               </div>
             )}

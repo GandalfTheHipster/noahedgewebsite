@@ -60,7 +60,7 @@ export function StatLeaders({ regular, playoffs }: { regular: TeamStats[]; playo
 
   return (
     <section className="rounded-2xl border bg-card p-3 sm:p-6">
-      <h2 className="text-2xl font-bold tracking-tight sm:text-4xl">BBPL Stat Leaders 2025/26</h2>
+      <h2 className="text-2xl font-bold tracking-tight sm:text-4xl">BBPL Stat Leaders 2026</h2>
       <div className="my-6 grid grid-cols-2 border-b">
         {["Regular Season", "Playoffs"].map(label => (
           <button

@@ -1,5 +1,6 @@
 import { BAPE_PROFILES } from "@/lib/data/BapeProfiles"
 import { TAPLIN_BPC_LOGO } from "@/lib/data/beerpong/beerpong"
+import { TURNBULL_2023 } from "@/lib/data/beerpong/turnbull-2023"
 
 export type BapeBadge = {
   id: string
@@ -15,6 +16,12 @@ export type PersonBadgeAssignment = {
 }
 
 export const BAPE_BADGES: BapeBadge[] = [
+  {
+    id: "turnbull_beerpong_champion_2023",
+    name: "2023 Turnbull Beer Pong Tournament Champion",
+    description: "Awarded for winning the 2023 Turnbull Beer Pong Tournament.",
+    imageUrl: TURNBULL_2023.logo,
+  },
   {
     id: "beerpong_league_champion_2026",
     name: "2026 Beer Pong League Champion",
@@ -96,6 +103,11 @@ export const BAPE_BADGES: BapeBadge[] = [
 // 15 Brady Swift
 
 export const PERSON_BADGE_ASSIGNMENTS: PersonBadgeAssignment[] = [
+  {
+    personName: TURNBULL_2023.winner,
+    badgeId: "turnbull_beerpong_champion_2023",
+    dateReceived: TURNBULL_2023.year,
+  },
   {
     personName: "Jack Coleman",
     badgeId: "dinoco",

@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { BapePageShell } from "@/components/bape/BapePageChrome"
-import { BeerPongArticleArtwork, beerPongArticleSlugs, beerPongArticleTitles } from "@/components/bape/BeerPongArticle"
+import { BeerPongArticleArtwork, beerPongArticleSlugs, beerPongArticleTitles, latestBeerPongHeadlines } from "@/components/bape/BeerPongArticle"
 import { BeerPongArticleCarousel } from "@/components/bape/BeerPongArticleCarousel"
 import { BeerPongLeaguePassBanner } from "@/components/bape/BeerPongLeaguePassBanner"
 import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
@@ -33,7 +33,7 @@ export default function BeerPong2027SeasonPage() {
                 Headlines
               </h2>
               <ul className="divide-y">
-                {beerPongArticleSlugs.map((slug) => (
+                {latestBeerPongHeadlines.map((slug) => (
                   <li key={slug}>
                     <Link
                       href={`/beerpong/articles/${slug}`}

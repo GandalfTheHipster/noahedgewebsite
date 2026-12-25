@@ -10,6 +10,9 @@ const accents = {
   sky: "border-t-sky-500/70",
   violet: "border-t-violet-500/70",
   amber: "border-t-amber-500/70",
+  maroon: "border-t-[#781c2d]",
+  cream: "border-t-[#f5efd7]",
+  green: "border-t-emerald-600",
 }
 
 const photoTints = {
@@ -17,6 +20,9 @@ const photoTints = {
   sky: "bg-sky-500/25",
   violet: "bg-violet-500/25",
   amber: "bg-amber-500/25",
+  maroon: "bg-[#781c2d]/35",
+  cream: "bg-neutral-900/45",
+  green: "bg-emerald-900/30",
 }
 
 export type CompetitionCardLogo = string | { light: string; dark: string }
@@ -25,10 +31,12 @@ type CompetitionCardProps = {
   href?: string
   title: string
   subtitle: string
-  photo: string
+  photo?: string
+  photoPosition?: string
   tintPhoto?: boolean
   logo?: CompetitionCardLogo
   logoOverPhoto?: boolean
+  teamLogos?: readonly { code: string; name: string; logo: string }[]
   titleAside?: ReactNode
   accent: keyof typeof accents
   results?: { label: string; value: ReactNode }[]
@@ -43,9 +51,11 @@ export function CompetitionCard({
   title,
   subtitle,
   photo,
+  photoPosition,
   tintPhoto = false,
   logo,
   logoOverPhoto = false,
+  teamLogos,
   titleAside,
   accent,
   results,
@@ -74,22 +84,45 @@ export function CompetitionCard({
 
   return (
     <article className="group/card relative isolate flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow focus-within:shadow-md hover:shadow-md">
-      <div className="relative aspect-[2/1] w-full max-h-48 shrink-0 overflow-hidden bg-muted">
-        <Image
+      <div className={cn("relative aspect-[2/1] w-full max-h-48 shrink-0 overflow-hidden bg-muted", !photo && accent === "green" && "bg-[radial-gradient(ellipse_at_center,#24674d,#0a261d_85%)]")}>
+        {photo && <Image
           src={photo}
           alt=""
           fill
+          style={{ objectPosition: photoPosition }}
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover/card:scale-105"
-        />
+        />}
         {tintPhoto && (
           <div
             aria-hidden="true"
-            className={cn("pointer-events-none absolute inset-0 backdrop-blur-[2px]", photoTints[accent])}
+            className={cn("pointer-events-none absolute inset-0 backdrop-blur-[2px] backdrop-brightness-75", photoTints[accent])}
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-bl from-black/25 via-transparent to-transparent" />
-        {logoImages && logoOverPhoto && (
+        {logoImages && logoOverPhoto && teamLogos && (
+          <div className="absolute inset-0 grid grid-cols-[1fr_1.15fr_1fr] items-center gap-3 px-4 sm:gap-4">
+            {[teamLogos.slice(0, Math.ceil(teamLogos.length / 2)), teamLogos.slice(Math.ceil(teamLogos.length / 2))].map((teams, index) => (
+              <div key={index} className={cn("grid grid-cols-2 place-items-center gap-y-2", index === 0 ? "col-start-1 row-start-1" : "col-start-3 row-start-1")}>
+                {teams.map(({ code, name, logo }, teamIndex) => (
+                  <Image
+                    key={code}
+                    src={logo}
+                    alt={name}
+                    width={40}
+                    height={40}
+                    style={{ gridRow: teamIndex + 1 }}
+                    className={cn("size-8 object-contain drop-shadow-md sm:size-9", (index === 0) === (teamIndex === 1) ? "col-start-1" : "col-start-2")}
+                  />
+                ))}
+              </div>
+            ))}
+            <div className="col-start-2 row-start-1 mx-auto flex max-h-28 w-full max-w-24 items-center">
+              {logoImages}
+            </div>
+          </div>
+        )}
+        {logoImages && logoOverPhoto && !teamLogos && (
           <div className="pointer-events-none absolute inset-0 isolate m-auto flex h-3/4 max-h-28 w-2/5 max-w-36 items-center before:absolute before:-inset-3 before:-z-10 before:bg-[radial-gradient(ellipse,rgba(0,0,0,0.3),transparent_72%)]">
             {logoImages}
           </div>
@@ -98,7 +131,7 @@ export function CompetitionCard({
 
       <div className={cn("flex flex-1 items-center gap-3 border-t-2 px-4 py-3.5", accents[accent])}>
         <div className="min-w-0 flex-1">
-          <h3 className="text-lg font-semibold leading-tight tracking-tight">
+          <h3 className="whitespace-pre-line text-lg font-semibold leading-tight tracking-tight">
             {href ? (
               <Link
                 href={href}

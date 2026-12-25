@@ -1,9 +1,9 @@
 import type { BeerPongFixture } from "./BeerPongFixture"
-import { BEERPONG_TEAMS, compareLeagueStandings } from "./beerpong"
+import { BEERPONG_2027_TEAMS, compareLeagueStandings } from "./beerpong"
 import { gamedays2027 } from "./gameday-2027"
 
 export function get2027Standings(fixtures: readonly BeerPongFixture[]) {
-  const teams = new Map(BEERPONG_TEAMS.map(({ code, logo, name }) => [
+  const teams = new Map(BEERPONG_2027_TEAMS.map(({ code, logo, name }) => [
     code, { code, logo, name, mp: 0, w: 0, l: 0, netCups: 0, pts: 0 },
   ]))
 

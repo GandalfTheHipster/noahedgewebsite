@@ -4,11 +4,14 @@ import { X } from "lucide-react"
 import { Dialog } from "radix-ui"
 import { createContext, useContext, useState, type ReactNode } from "react"
 
+import { cn } from "@/lib/utils"
+
 type FixtureDialogProps = {
   title: string
   description: ReactNode
   card: ReactNode
   children: ReactNode
+  triggerClassName?: string
 }
 
 const ScoringLayoutContext = createContext<{
@@ -20,7 +23,7 @@ export function useScoringLayout() {
   return useContext(ScoringLayoutContext)
 }
 
-export function FixtureDialog({ title, description, card, children }: FixtureDialogProps) {
+export function FixtureDialog({ title, description, card, children, triggerClassName }: FixtureDialogProps) {
   const [fullScreen, setFullScreen] = useState(false)
 
   return (
@@ -28,7 +31,7 @@ export function FixtureDialog({ title, description, card, children }: FixtureDia
       <Dialog.Trigger asChild>
         <button
           type="button"
-          className="block w-full cursor-pointer overflow-hidden rounded-2xl border bg-card text-left text-card-foreground shadow-sm transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className={cn("block w-full cursor-pointer overflow-hidden rounded-2xl border bg-card text-left text-card-foreground shadow-sm transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring", triggerClassName)}
         >
           {card}
         </button>

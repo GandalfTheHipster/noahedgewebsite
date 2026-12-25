@@ -5,7 +5,7 @@ import { TeamLink } from "@/components/entity/TeamLink"
 import { formatGamedayTime, getGamedayFixtureKey, regularSeasonStarter, type gamedays2027 } from "@/lib/data/beerpong/gameday-2027"
 import { SeasonTeamRecord } from "../../season-standings"
 
-import { FixtureDialog } from "./fixture-dialog"
+import { FixtureDialog } from "@/components/bape/BeerPongFixtureDialog"
 import { FixtureStats } from "./fixture-stats"
 import { AdminScoreTrigger, LiveTracker, MatchupShots } from "./live-tracker"
 import { PublicScore } from "./scoreboard"

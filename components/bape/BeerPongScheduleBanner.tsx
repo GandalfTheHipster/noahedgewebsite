@@ -10,7 +10,7 @@ export function BeerPongScheduleBanner({ title, date, children }: {
   children?: ReactNode
 }) {
   return (
-    <header className="relative isolate overflow-hidden rounded-2xl bg-[#3b111c] px-5 py-8 text-white sm:px-8 sm:py-11 lg:px-10">
+    <header className="relative isolate overflow-hidden rounded-2xl bg-[#3b111c] px-5 py-8 text-white max-sm:text-center sm:px-8 sm:py-11 lg:px-10">
       <Image
         src="/images/bbpl/league-pass/table.webp"
         alt=""
@@ -22,7 +22,7 @@ export function BeerPongScheduleBanner({ title, date, children }: {
       <h1 className="text-[clamp(2.75rem,7vw,5rem)] font-extrabold leading-none tracking-tight">
         {title}
       </h1>
-      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-white/95 sm:text-base">
+      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-white/95 max-sm:justify-center sm:text-base">
         <span className="flex items-center gap-2">
           <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
           <time dateTime={date}>{fullDate.format(new Date(date))}</time>

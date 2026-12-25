@@ -23,7 +23,7 @@ import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
 import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = {
-  title: "2025/26 Season | Bape Beer Pong League",
+  title: "2026 Season | Bape Beer Pong League",
 }
 
 export default function BeerPongSeasonArchivePage({
@@ -31,8 +31,8 @@ export default function BeerPongSeasonArchivePage({
 }: {
   searchParams: Promise<{ tab?: string | string[] }>
 }) {
-  const { champion, images, minorPremiers, photo, runnerUpCode, title } = BEERPONG_2025_26_ARCHIVE
-  const honoursOrder = [champion.code, runnerUpCode, minorPremiers.code]
+  const { champion, images, minorPremiers, photo, title } = BEERPONG_2025_26_ARCHIVE
+  const honoursOrder = [champion.code, minorPremiers.code]
   const getHonoursRank = (code: string) => {
     const rank = honoursOrder.indexOf(code)
     return rank === -1 ? honoursOrder.length : rank
@@ -63,7 +63,6 @@ export default function BeerPongSeasonArchivePage({
           const isChampion = team.code === champion.code
           const honours = [
             team.code === minorPremiers.code ? "Minor Premiers" : null,
-            team.code === runnerUpCode ? "Runner Up" : null,
           ].filter(Boolean)
           const players = Object.values(BAPE_PROFILES).filter((player) => team.players.includes(player.bapeID))
 
@@ -187,7 +186,7 @@ export default function BeerPongSeasonArchivePage({
             <TabsContent value="images" className="min-w-0 space-y-5">
               <BapeSectionHeader title="Season photos" />
               <OlympicsImageGallery
-                title="2025/2026 Beer Pong League"
+                title="2026 Beer Pong League"
                 images={images}
                 showDirectLink
               />

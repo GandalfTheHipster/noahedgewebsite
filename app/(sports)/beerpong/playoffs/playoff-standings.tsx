@@ -2,7 +2,7 @@
 
 import { BeerPongLeagueTable } from "@/components/bape/BeerPongLeagueTable"
 import { BeerPongPlayoffBracket } from "@/components/bape/BeerPongPlayoffBracket"
-import { get2027PlayoffBracket } from "@/lib/data/beerpong/playoffs-2027"
+import { get2027PlayoffBracket, playoffs2027 } from "@/lib/data/beerpong/playoffs-2027"
 import { useSeasonStandings } from "../season-standings"
 
 export function PlayoffStandings() {
@@ -17,7 +17,7 @@ export function PlayoffStandings() {
     <>
       <section aria-labelledby="playoff-bracket" className="space-y-3">
         <h2 id="playoff-bracket" className="text-2xl font-bold tracking-tight">Playoff bracket</h2>
-        <BeerPongPlayoffBracket matches={matches} standings={seeds} />
+        <BeerPongPlayoffBracket matches={matches} standings={seeds} scheduleDate={playoffs2027.date} />
       </section>
 
       <section aria-labelledby="playoff-standings" className="space-y-3">

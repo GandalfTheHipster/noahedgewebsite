@@ -12,11 +12,13 @@ export type LeagueTeam = {
   l: number
   netCups: number
   players: number[]
+  foldedInto?: string
   hidePlayerPortraits?: boolean
 }
 
 export const BEERPONG_LEAGUE_LOGO = "https://lh3.googleusercontent.com/d/1wre_04fUNAqtreLqTUti-vuWVXCf1AW8"
 export const TAPLIN_BPC_LOGO = "https://lh3.googleusercontent.com/d/1vhilEztO4xT9OyD48hKnMTN09w8bsyRo"
+export const CHRISTMAS_DAY_CEASEFIRE = { date: "2026-12-25", slug: "christmas-day-ceasefire" } as const
 
 export const BEERPONG_2025_26_TEAMS: LeagueTeam[] = [
   {
@@ -111,14 +113,18 @@ const updatedTeamLogos: Record<string, string | undefined> = {
   TUR: "https://lh3.googleusercontent.com/d/1copz9Gb1R1KU1epASSzjQ-IgEd-FLQqJ",
 }
 
+const clubTransfers: Readonly<Record<string, string | undefined>> = { PCK: "KOB", TUR: "DEM" }
+
 const returningTeams = BEERPONG_2025_26_TEAMS.map((team): LeagueTeam => {
   const logo = updatedTeamLogos[team.code]
-  if (!logo) return team
-
+  const incomingPlayers = BEERPONG_2025_26_TEAMS.flatMap((club) =>
+    clubTransfers[club.code] === team.code ? club.players : [],
+  )
   return {
     ...team,
-    logo,
-    previousLogos: [{ src: team.logo, label: "2025–26" }, ...(team.previousLogos ?? [])],
+    foldedInto: clubTransfers[team.code],
+    players: [...team.players, ...incomingPlayers],
+    ...(logo && { logo, previousLogos: [{ src: team.logo, label: "2026" }, ...(team.previousLogos ?? [])] }),
   }
 })
 
@@ -154,6 +160,8 @@ export const BEERPONG_TEAMS: LeagueTeam[] = [
     players: [23, 17, 21],
   },
 ]
+
+export const BEERPONG_2027_TEAMS = BEERPONG_TEAMS.filter(({ foldedInto }) => !foldedInto)
 
 type StandingTotals = Pick<LeagueTeam, "pts" | "w" | "netCups">
 

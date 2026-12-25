@@ -46,7 +46,7 @@ export default async function BeerPongGamedayPage({ params }: GamedayPageProps) 
   return (
     <BapePageShell>
       <div className="space-y-6 sm:space-y-8">
-        <BeerPongPageHeader titleAs="p" />
+        <BeerPongPageHeader titleAs="p" mobileScheduleNav={<BeerPongScheduleNav currentHref={gameday.href} />} />
 
         <BeerPongScheduleBanner title={gameday.label} date={gameday.date}>
           <span className="flex items-center gap-2">
@@ -55,10 +55,10 @@ export default async function BeerPongGamedayPage({ params }: GamedayPageProps) 
           </span>
         </BeerPongScheduleBanner>
 
-        <BeerPongScheduleNav currentHref={gameday.href} />
+        <div className="hidden sm:block"><BeerPongScheduleNav currentHref={gameday.href} /></div>
 
-        <section aria-labelledby="gameday-fixtures" className="space-y-4">
-          <h2 id="gameday-fixtures" className="text-2xl font-bold tracking-tight">Fixtures</h2>
+        <section aria-labelledby="gameday-fixtures" className="sm:space-y-4">
+          <h2 id="gameday-fixtures" className="max-sm:sr-only text-2xl font-bold tracking-tight">Fixtures</h2>
           <Scoreboard key={gameday.slug} round={gameday.slug.split("-")[1]}>
             <FixtureList
               teams={teamFilters}

@@ -17,10 +17,10 @@ export default function BeerPong2027PlayoffsPage() {
   return (
     <BapePageShell>
       <div className="space-y-6 sm:space-y-8">
-        <BeerPongPageHeader titleAs="p" />
+        <BeerPongPageHeader titleAs="p" mobileScheduleNav={<BeerPongScheduleNav currentHref={playoffs2027.href} />} />
         <BeerPongScheduleBanner title="2027 Playoffs" date={playoffs2027.date} />
 
-        <BeerPongScheduleNav currentHref={playoffs2027.href} />
+        <div className="hidden sm:block"><BeerPongScheduleNav currentHref={playoffs2027.href} /></div>
 
         <PlayoffStandings />
       </div>

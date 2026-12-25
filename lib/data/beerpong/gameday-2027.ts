@@ -1,4 +1,5 @@
 import type { BeerPongFixture } from "./BeerPongFixture"
+import { BEERPONG_2027_TEAMS } from "./beerpong"
 import { gamedayDates2027 } from "./schedule-dates-2027"
 
 const startMinute = 18 * 60
@@ -39,7 +40,7 @@ const gamedayResults: Partial<Record<number, Partial<Record<number, GamedayResul
 type Matchup = [teamA: string, teamB: string]
 type Slot = [table1: Matchup, table2: Matchup]
 
-// Each pair of slots gives all eight clubs one game. Each club has two back-to-backs per day.
+// Keep the original slots so withdrawals don't change the remaining fixtures' times or scoring keys.
 const gameday1Slots: Slot[] = [
   [["TAP", "PCK"], ["DEM", "TUR"]],
   [["BAC", "WIL"], ["HAR", "KOB"]],
@@ -63,6 +64,7 @@ const gameday2Slots = [...gameday1Slots].reverse().map(
 )
 
 const slotsByRound = { 1: gameday1Slots, 2: gameday2Slots }
+const activeTeamCodes = new Set(BEERPONG_2027_TEAMS.map(({ code }) => code))
 
 export const gamedayHours = {
   start: clockTime(startMinute),
@@ -95,5 +97,5 @@ export const gamedays2027 = gamedayDates2027.map(({ round, ...event }) => ({
         status: result ? "completed" : "upcoming",
       }
     }),
-  ),
+  ).filter(({ teamA, teamB }) => activeTeamCodes.has(teamA) && activeTeamCodes.has(teamB)),
 }))

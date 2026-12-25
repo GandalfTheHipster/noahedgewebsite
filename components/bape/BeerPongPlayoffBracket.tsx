@@ -1,3 +1,7 @@
+import { ChevronRight } from "lucide-react"
+import Image from "next/image"
+
+import { FixtureDialog } from "@/components/bape/BeerPongFixtureDialog"
 import { BEERPONG_2025_26_STANDINGS } from "@/lib/data/beerpong/beerpong"
 import { TeamProfileButton } from "@/components/entity/TeamProfileButton"
 import {
@@ -6,8 +10,10 @@ import {
 } from "@/lib/data/beerpong/playoffs"
 import { cn } from "@/lib/utils"
 
-type SeededTeam = { seed: number; logo: string }
-type BracketStanding = { code: string; logo: string; rank?: number }
+type SeededTeam = { seed: number; logo: string; name: string }
+type BracketStanding = { code: string; logo: string; name: string; rank?: number }
+
+const matchDate = new Intl.DateTimeFormat("en-AU", { dateStyle: "long", timeZone: "UTC" })
 
 function PlayoffTeamRow({
   code,
@@ -17,6 +23,7 @@ function PlayoffTeamRow({
   winner,
   champion,
   featured,
+  linkTeam = true,
 }: {
   code: string | null
   team?: SeededTeam
@@ -25,9 +32,10 @@ function PlayoffTeamRow({
   winner: boolean
   champion?: boolean
   featured?: boolean
+  linkTeam?: boolean
 }) {
   return (
-    <div
+    <span
       className={cn(
         "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-2 py-1 xl:gap-3 xl:rounded-xl xl:border xl:px-2.5 xl:py-2",
         featured && "xl:grid-cols-[minmax(0,1fr)_4rem] xl:gap-4 xl:px-4 xl:py-3",
@@ -38,13 +46,13 @@ function PlayoffTeamRow({
           : "bg-background text-foreground",
       )}
     >
-      <div className="flex min-w-0 items-center gap-1.5 xl:gap-2.5">
+      <span className="flex min-w-0 items-center gap-1.5 xl:gap-2.5">
         {code && team ? (
           <>
             <span className="w-5 shrink-0 text-center text-xs font-semibold tabular-nums text-muted-foreground">
               <span className="sr-only">Seed </span>{team.seed}
             </span>
-            <div className="min-w-0 flex-1 xl:flex-initial">
+            {linkTeam ? <span className="min-w-0 flex-1 xl:flex-initial">
               <TeamProfileButton
                 logo={team.logo}
                 code={code}
@@ -57,30 +65,87 @@ function PlayoffTeamRow({
                   winner && "text-foreground [&_span]:text-foreground",
                 )}
               />
-            </div>
+            </span> : (
+              <span className="flex min-h-8 min-w-0 items-center gap-2 text-sm font-semibold">
+                <Image src={team.logo} alt="" width={28} height={28} className="size-7 shrink-0 object-contain" />
+                <span>{team.name}</span>
+              </span>
+            )}
           </>
         ) : (
           <span className={cn("flex min-h-8 items-center px-2 text-sm font-medium text-muted-foreground", featured && "xl:min-h-20")}>
             {code ?? placeholder ?? "TBD"}
           </span>
         )}
-      </div>
-      <div className="flex items-center gap-2 xl:contents">
+      </span>
+      <span className="flex items-center gap-2 xl:contents">
         {winner && (
           <span className={"text-xs font-semibold text-foreground xl:hidden"}>
             {champion ? "Champion" : "Winner"}
           </span>
         )}
         <span className={cn("min-w-5 pr-1 text-base font-bold tabular-nums xl:pr-0 xl:text-xl", featured && "xl:text-center xl:text-4xl xl:leading-none")}>{score}</span>
-      </div>
-    </div>
+      </span>
+    </span>
   )
 }
 
-function MatchCard({ match, teams }: { match: BeerPongBracketMatch; teams: Map<string, SeededTeam> }) {
+function MatchCard({ match, teams, scheduleDate }: {
+  match: BeerPongBracketMatch
+  teams: Map<string, SeededTeam>
+  scheduleDate?: string
+}) {
   const isFinal = match.round === "grand-final"
   const wonA = match.winner !== null && match.winner === match.teamA
   const wonB = match.winner !== null && match.winner === match.teamB
+
+  function renderTeams(linkTeam: boolean, featured = false) {
+    return (
+      <span className={cn("grid divide-y xl:gap-2 xl:divide-y-0", featured && "xl:flex-1 xl:grid-rows-2")}>
+        <PlayoffTeamRow
+          code={match.teamA}
+          team={match.teamA === null ? undefined : teams.get(match.teamA)}
+          placeholder={match.placeholderA}
+          score={match.scoreA}
+          winner={wonA}
+          featured={featured}
+          champion={isFinal && wonA}
+          linkTeam={linkTeam}
+        />
+        <PlayoffTeamRow
+          code={match.teamB}
+          team={match.teamB === null ? undefined : teams.get(match.teamB)}
+          placeholder={match.placeholderB}
+          score={match.scoreB}
+          winner={wonB}
+          featured={featured}
+          champion={isFinal && wonB}
+          linkTeam={linkTeam}
+        />
+      </span>
+    )
+  }
+
+  if (scheduleDate) {
+    return (
+      <FixtureDialog
+        title={match.label}
+        description={<time dateTime={scheduleDate}>{matchDate.format(new Date(scheduleDate))}</time>}
+        triggerClassName="rounded-lg xl:rounded-2xl"
+        card={
+          <>
+            <span className="flex items-center justify-between gap-2 border-b bg-muted/30 px-3 py-2 text-xs font-semibold">
+              {match.label}
+              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            </span>
+            <span className="block xl:p-2">{renderTeams(false)}</span>
+          </>
+        }
+      >
+        <div className="p-3 sm:p-4">{renderTeams(true)}</div>
+      </FixtureDialog>
+    )
+  }
 
   return (
     <article
@@ -90,26 +155,7 @@ function MatchCard({ match, teams }: { match: BeerPongBracketMatch; teams: Map<s
         isFinal && "border-foreground/25 bg-muted/40 xl:flex xl:flex-col",
       )}
     >
-      <div className={cn("grid divide-y xl:gap-2 xl:divide-y-0", isFinal && "xl:flex-1 xl:grid-rows-2")}>
-        <PlayoffTeamRow
-          code={match.teamA}
-          team={match.teamA === null ? undefined : teams.get(match.teamA)}
-          placeholder={match.placeholderA}
-          score={match.scoreA}
-          winner={wonA}
-          featured={isFinal}
-          champion={isFinal && wonA}
-        />
-        <PlayoffTeamRow
-          code={match.teamB}
-          team={match.teamB === null ? undefined : teams.get(match.teamB)}
-          placeholder={match.placeholderB}
-          score={match.scoreB}
-          winner={wonB}
-          featured={isFinal}
-          champion={isFinal && wonB}
-        />
-      </div>
+      {renderTeams(true, isFinal)}
     </article>
   )
 }
@@ -118,11 +164,13 @@ function RoundColumn({
   title,
   matches,
   teams,
+  scheduleDate,
   className,
 }: {
   title: string
   matches: BeerPongBracketMatch[]
   teams: Map<string, SeededTeam>
+  scheduleDate?: string
   className?: string
 }) {
   return (
@@ -130,7 +178,9 @@ function RoundColumn({
       <p className="px-1 text-sm font-semibold tracking-tight text-muted-foreground">
         {title}
       </p>
-      <div className="grid gap-1.5 sm:grid-cols-2 xl:grid-cols-1 xl:gap-3">{matches.map((match) => <MatchCard key={match.id} match={match} teams={teams} />)}</div>
+      <div className="grid gap-1.5 sm:grid-cols-2 xl:grid-cols-1 xl:gap-3">
+        {matches.map((match) => <MatchCard key={match.id} match={match} teams={teams} scheduleDate={scheduleDate} />)}
+      </div>
     </div>
   )
 }
@@ -138,11 +188,13 @@ function RoundColumn({
 export function BeerPongPlayoffBracket({
   matches = BEERPONG_2025_26_PLAYOFFS,
   standings = BEERPONG_2025_26_STANDINGS,
+  scheduleDate,
 }: {
   matches?: BeerPongBracketMatch[]
   standings?: BracketStanding[]
+  scheduleDate?: string
 }) {
-  const teams = new Map(standings.map((team, index) => [team.code, { seed: team.rank ?? index + 1, logo: team.logo }]))
+  const teams = new Map(standings.map((team, index) => [team.code, { seed: team.rank ?? index + 1, logo: team.logo, name: team.name }]))
   const quarterFinals = matches.filter(
     (match) => match.round === "quarter-final",
   )
@@ -156,9 +208,9 @@ export function BeerPongPlayoffBracket({
   return (
     <section className="min-w-0 xl:overflow-hidden xl:rounded-[1.5rem] xl:border xl:bg-card xl:p-5 xl:shadow-sm">
       <div className="grid items-start gap-3 xl:grid-cols-3 xl:gap-5">
-        <RoundColumn title="Quarter Finals" matches={quarterFinals} teams={teams} />
-        <RoundColumn title="Semi Finals" matches={semiFinals} teams={teams} />
-        <RoundColumn title="Grand Final" matches={grandFinal} teams={teams} className="sm:max-xl:[&>div]:grid-cols-1 xl:self-stretch xl:[&>div]:flex-1" />
+        <RoundColumn title="Quarter Finals" matches={quarterFinals} teams={teams} scheduleDate={scheduleDate} />
+        <RoundColumn title="Semi Finals" matches={semiFinals} teams={teams} scheduleDate={scheduleDate} />
+        <RoundColumn title="Grand Final" matches={grandFinal} teams={teams} scheduleDate={scheduleDate} className="sm:max-xl:[&>div]:grid-cols-1 xl:self-stretch xl:[&>div]:flex-1" />
       </div>
     </section>
   )

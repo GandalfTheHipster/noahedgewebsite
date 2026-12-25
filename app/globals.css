@@ -119,7 +119,6 @@
   }
 }
 
-.site-navigation[data-site-nav-faded],
 body:has([data-section-nav-pinned]) .site-navigation {
   visibility: hidden;
 }

@@ -11,9 +11,11 @@ import { cn } from "@/lib/utils"
 export function SectionNavTakeover({
   children,
   sport,
+  mobileSecondaryNav,
 }: {
   children: ReactNode
   sport: "olympics" | "beerpong"
+  mobileSecondaryNav?: ReactNode
 }) {
   const anchor = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
@@ -26,17 +28,11 @@ export function SectionNavTakeover({
     const nav = content.current
     if (!slot || !nav) return
     const mainNav = document.querySelector<HTMLElement>(".site-navigation")
-    const title = slot.closest("main")?.querySelector("[data-page-title], h1")
 
     const updatePosition = () => {
       const top = slot.getBoundingClientRect().top
-      const titleTop = title?.getBoundingClientRect().top
-      const mainNavHeight = mainNav?.offsetHeight ?? 0
-      const fadeEnd = titleTop === undefined ? 0 : Math.max(0, window.scrollY + titleTop - mainNavHeight - 8)
-      const remaining = titleTop === undefined ? top / 48 : (fadeEnd - window.scrollY) / Math.max(1, Math.min(96, fadeEnd))
-      const progress = Math.min(1, Math.max(0, remaining))
+      const progress = Math.min(1, Math.max(0, top / 48))
       const opacity = Math.log1p(7 * progress) / Math.log(8)
-      mainNav?.toggleAttribute("data-site-nav-faded", progress === 0)
       if (opacity === 1) {
         mainNav?.style.removeProperty("--site-nav-opacity")
       } else {
@@ -61,7 +57,6 @@ export function SectionNavTakeover({
       window.removeEventListener("scroll", updatePosition)
       window.removeEventListener("resize", updateSize)
       mainNav?.style.removeProperty("--site-nav-opacity")
-      mainNav?.removeAttribute("data-site-nav-faded")
     }
   }, [pathname])
 
@@ -74,16 +69,21 @@ export function SectionNavTakeover({
         <div
           ref={content}
           style={pinned ? { marginLeft: bounds.left, width: bounds.width } : undefined}
-          className="flex min-h-16 items-center gap-2 border-b border-border/70 py-2 sm:gap-3"
         >
-          <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center sm:size-8">
-            {sport === "beerpong" ? (
-              <Image src={BEERPONG_LEAGUE_LOGO} alt="" width={32} height={32} className="size-full object-contain" />
-            ) : (
-              <TrophyAnimation besideTitle />
-            )}
-          </span>
-          <div className="min-w-0 flex-1">{children}</div>
+          <div className="flex min-h-16 items-center gap-2 border-b border-border/70 py-2 sm:gap-3">
+            <span
+              aria-hidden="true"
+              className={cn("grid size-7 shrink-0 place-items-center sm:size-8", sport === "beerpong" && "max-sm:hidden")}
+            >
+              {sport === "beerpong" ? (
+                <Image src={BEERPONG_LEAGUE_LOGO} alt="" width={32} height={32} className="size-full object-contain" />
+              ) : (
+                <TrophyAnimation besideTitle />
+              )}
+            </span>
+            <div className="min-w-0 flex-1">{children}</div>
+          </div>
+          {mobileSecondaryNav && <div className="sm:hidden">{mobileSecondaryNav}</div>}
         </div>
       </div>
     </div>

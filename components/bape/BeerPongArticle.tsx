@@ -4,13 +4,14 @@ import Link from "next/link"
 
 import { TeamLink } from "@/components/entity/TeamLink"
 import { BAPE_PROFILES } from "@/lib/data/BapeProfiles"
-import { BEERPONG_LEAGUE_LOGO, BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
+import { BEERPONG_LEAGUE_LOGO, BEERPONG_TEAMS, CHRISTMAS_DAY_CEASEFIRE } from "@/lib/data/beerpong/beerpong"
 import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
 import { gamedayDates2027 } from "@/lib/data/beerpong/schedule-dates-2027"
 
 const expansionTeams = BEERPONG_TEAMS.filter(({ code }) => code === "BAC" || code === "WIL")
 
 export const beerPongArticleSlugs = [
+  CHRISTMAS_DAY_CEASEFIRE.slug,
   "league-expansion",
   "kobe-kvrgic-merger",
   "taplin-championship",
@@ -19,18 +20,30 @@ export const beerPongArticleSlugs = [
 export type BeerPongArticleSlug = (typeof beerPongArticleSlugs)[number]
 
 export const beerPongArticleTitles: Record<BeerPongArticleSlug, string> = {
+  [CHRISTMAS_DAY_CEASEFIRE.slug]: "Christmas Day Ceasefire: Kvrgic and Turnbull City fold",
   "league-expansion": "Bad Apples Club and Willetton BPC join the BBPL",
   "kobe-kvrgic-merger": "Playoff rivals to teammates? Kobe–Kvrgic merger rumours swirl",
-  "taplin-championship": "One cup seals it. Taplin BPC takes the 2025/26 crown",
+  "taplin-championship": "One cup seals it. Taplin BPC takes the 2026 crown",
 }
 
 const articleDetails = {
+  [CHRISTMAS_DAY_CEASEFIRE.slug]: {
+    category: "Club news",
+    author: "BBPL",
+    date: CHRISTMAS_DAY_CEASEFIRE.date,
+    dateLabel: "25 December 2026",
+    summary: "Pong Club Kvrgic and Turnbull City folded on Christmas Day. Kvrgic merges with Kobe Beer Pong, with Aleksa Kvrgic joining Kobe, while Andrew Turnbull joins Dempsey BPC.",
+    body: [
+      "The move takes Aleksa from last season’s semifinalists to the club that reached the Grand Final. Dempsey, the reigning minor premiers, add Andrew from Turnbull City.",
+      "Both clubs’ historical results and records remain on their original team pages. The 2027 regular season now has six clubs, with five games per club on each game day. The remaining fixtures keep their original start times and table assignments.",
+    ],
+  },
   "league-expansion": {
     category: "League expansion",
     author: "James Caddy",
     date: "2026-12-16",
     dateLabel: "16 December 2026",
-    summary: "The Bape Beer Pong League expands from six clubs to eight in 2027. Bad Apples Club and Willetton BPC will face each other in their league debut on 27 February.",
+    summary: "The Bape Beer Pong League announced Bad Apples Club and Willetton BPC as expansion clubs on 16 December. The two clubs will face each other in their league debut on 27 February.",
     body: [],
   },
   "kobe-kvrgic-merger": {
@@ -38,15 +51,15 @@ const articleDetails = {
     author: "Todd Williams",
     date: "2026-11-02",
     dateLabel: "2 November 2026",
-    summary: "Kobe Beer Pong and Pong Club Kvrgic are rumoured to be considering a merger ahead of the 2027 season. The clubs finished fifth and sixth respectively in the 2025/26 regular season before both made strong playoff runs.",
+    summary: "Kobe Beer Pong and Pong Club Kvrgic are rumoured to be considering a merger ahead of the 2027 season. The clubs finished fifth and sixth respectively in the 2026 regular season before both made strong playoff runs.",
     body: ["Kobe beat Turnbull City 4–0 and minor premiers Dempsey BPC 1–0 before falling to Taplin BPC in the Grand Final. Kvrgic upset Hart Beer Pong Club 2–0 to reach the semifinals, where they also lost to Taplin. The possible merger remains unconfirmed."],
   },
   "taplin-championship": {
-    category: "2025/26 Playoffs",
+    category: "2026 Playoffs",
     author: "Todd Williams",
     date: "2026-09-14",
     dateLabel: "14 September 2026",
-    summary: "Taplin BPC edged Kobe Beer Pong 1–0 in the Grand Final, ending a fifth-place underdog run and claiming the 2025/26 Bape Beer Pong League title.",
+    summary: "Taplin BPC edged Kobe Beer Pong 1–0 in the Grand Final, ending a fifth-place underdog run and claiming the 2026 Bape Beer Pong League title.",
     body: [
       "Taplin BPC won eight of ten regular-season games and still had to settle for second behind Dempsey BPC. That finish sent Taplin straight into the semifinals, where Pong Club Kvrgic were waiting after a 2–0 upset of Hart Beer Pong Club. Taplin ended Kvrgic’s run with a 4–0 win and booked its place in the Grand Final.",
       "On the other side of the bracket, fifth-placed Kobe Beer Pong swept Turnbull City 4–0 in the quarterfinals. Then came the result that turned the bracket on its head. Kobe beat minor premiers Dempsey 1–0, leaving Taplin to face a side that had already put two higher finishers out.",
@@ -54,6 +67,10 @@ const articleDetails = {
     ],
   },
 }
+
+export const latestBeerPongHeadlines = [...beerPongArticleSlugs]
+  .sort((a, b) => articleDetails[b].date.localeCompare(articleDetails[a].date))
+  .slice(0, 3)
 
 export function BeerPongArticleArtwork({ slug, preview = false }: { slug: BeerPongArticleSlug; preview?: boolean }) {
   switch (slug) {
@@ -82,12 +99,16 @@ export function BeerPongArticleArtwork({ slug, preview = false }: { slug: BeerPo
         </div>
       )
     }
+    case CHRISTMAS_DAY_CEASEFIRE.slug:
     case "kobe-kvrgic-merger": {
-      const mergerTeams = BEERPONG_TEAMS.filter(({ code }) => code === "KOB" || code === "PCK")
+      const codes = slug === CHRISTMAS_DAY_CEASEFIRE.slug ? ["PCK", "KOB", "TUR", "DEM"] : ["KOB", "PCK"]
+      const mergerTeams = codes.flatMap((code) => BEERPONG_TEAMS.find((team) => team.code === code) ?? [])
       return (
       <div data-article-image className="h-full flex items-center justify-center gap-4 bg-[radial-gradient(ellipse_at_top,#40335b,#101622_75%)] px-3">
         {mergerTeams.map(({ code, logo, name }) => (
-          <Image loading={preview ? "eager" : undefined} key={code} src={logo} alt={`${name} crest`} width={240} height={240} className="aspect-square w-[calc(50%-0.5rem)] max-w-36 object-contain drop-shadow-lg" />
+          <div key={code} className="min-w-0 flex-1 max-w-36">
+            <Image loading={preview ? "eager" : undefined} src={logo} alt={`${name} crest`} width={240} height={240} className="aspect-square w-full object-contain drop-shadow-lg" />
+          </div>
         ))}
       </div>
       )
@@ -139,12 +160,18 @@ export function BeerPongArticle({ slug }: { slug: BeerPongArticleSlug }) {
               <p key={paragraph}>{paragraph}</p>
             ))}
             {slug === "league-expansion" && <ExpansionRosters />}
+            {slug === CHRISTMAS_DAY_CEASEFIRE.slug && (
+              <Link href="/beerpong/schedule" className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
+                View the revised 2027 schedule
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+            )}
             {slug === "taplin-championship" && (
               <Link
                 href="/bape/beerpong/2025-2026?tab=results"
                 className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4"
               >
-                View the 2025/26 season results
+                View the 2026 season results
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
             )}
