@@ -9,13 +9,13 @@ export const beerPong2027Schedule: ScheduleEvent[] = [...gamedays2027, playoffs2
 
 export function BeerPongScheduleNav({ currentHref }: { currentHref: string }) {
   return (
-    <nav aria-label="2027 season schedule" className="flex flex-wrap gap-2 border-b max-sm:gap-0">
+    <nav aria-label="2027 season schedule" className="flex flex-wrap border-b border-border/60 sm:w-fit sm:gap-4">
       {beerPong2027Schedule.map(({ label, href }) => (
         <Link
           key={href}
           href={href}
           aria-current={href === currentHref ? "page" : undefined}
-          className="border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:border-primary aria-[current=page]:text-foreground max-sm:inline-flex max-sm:min-h-11 max-sm:flex-auto max-sm:items-center max-sm:justify-center max-sm:whitespace-nowrap max-sm:px-2"
+          className="-mb-px inline-flex min-h-11 flex-auto items-center justify-center whitespace-nowrap border-b border-transparent px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-[current=page]:border-foreground aria-[current=page]:text-foreground sm:flex-none sm:px-3 sm:text-sm"
         >
           {label}
         </Link>

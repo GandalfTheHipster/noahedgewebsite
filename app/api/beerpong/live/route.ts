@@ -3,6 +3,10 @@ import { z } from "zod"
 import { newScoringToken, passcodeMatches, scoringDigest, scoringGame, ScoringStorageError, undoScoringShot } from "@/lib/data/beerpong/supabase-live-storage"
 import { gamedays2027, getGamedayFixtureKey, regularSeasonStarter as starter } from "@/lib/data/beerpong/gameday-2027"
 import { getLiveState, lastShotTeam, shuffleOptions, shuffledCupPositions } from "@/lib/data/beerpong/live-scoring"
+import { get2027LivePlayoffBracket, getPlayoffFixture, playoffRound, playoffStarter } from "@/lib/data/beerpong/playoffs-2027"
+import { readPlayoffScores } from "@/lib/data/beerpong/read-playoff-scores"
+import { readSeasonFixtures } from "@/lib/data/beerpong/read-season-fixtures"
+import { get2027Standings } from "@/lib/data/beerpong/standings-2027"
 
 const requestBody = z.discriminatedUnion("action", [
   z.object({ action: z.literal("reset"), fixture: z.string(), passcode: z.string().min(1).max(128), revision: z.number().int().nonnegative() }),
@@ -26,8 +30,21 @@ const requestBody = z.discriminatedUnion("action", [
   }),
 ])
 
-function getFixture(key: string) {
-  return gamedays2027.flatMap((day) => day.fixtures).find((fixture) => key === getGamedayFixtureKey(fixture))
+type ScoringFixture = { teamA: string; teamB: string; completed: boolean; starter: 0 | 1 }
+
+async function getFixture(key: string): Promise<ScoringFixture | null> {
+  if (!key.startsWith(`${playoffRound}-`)) {
+    const fixture = gamedays2027.flatMap((day) => day.fixtures).find((fixture) => key === getGamedayFixtureKey(fixture))
+    return fixture ? { ...fixture, completed: fixture.status === "completed", starter } : null
+  }
+
+  if (!/^3-[1-5]-[A-Z]{3}-[A-Z]{3}$/.test(key)) return null
+  const season = await readSeasonFixtures()
+  if (season.some(({ status }) => status !== "completed")) return null
+
+  const matches = get2027LivePlayoffBracket(get2027Standings(season), await readPlayoffScores())
+  const fixture = matches.map(getPlayoffFixture).find((match) => match?.key === key)
+  return fixture ? { ...fixture, completed: false, starter: playoffStarter } : null
 }
 
 function teamPasscode(team: string) {
@@ -58,12 +75,13 @@ function scoringFailure(status: number) {
 
 export async function GET(request: Request) {
   const key = new URL(request.url).searchParams.get("fixture") ?? ""
-  const fixture = getFixture(key)
-  if (!fixture) return fail("Game not found.", 404)
   const team = request.headers.get("X-Scoring-Team") ?? ""
   const token = request.headers.get("Authorization")?.match(/^Bearer ([a-f0-9]{64})$/)?.[1]
-  if (!token || (team !== fixture.teamA && team !== fixture.teamB)) return fail("Unlock scoring for this team first.", 401)
+  if (!token) return fail("Unlock scoring for this team first.", 401)
   try {
+    const fixture = await getFixture(key)
+    if (!fixture) return fail("Game not found.", 404)
+    if (team !== fixture.teamA && team !== fixture.teamB) return fail("Unlock scoring for this team first.", 401)
     const result = await scoringGame(key, [fixture.teamA, fixture.teamB], { action: "read", team, digest: scoringDigest(token) })
     return result.status === 200 ? reply(result.score) : scoringFailure(result.status)
   } catch {
@@ -75,11 +93,12 @@ export async function POST(request: Request) {
   const input = requestBody.safeParse(await request.json().catch(() => null))
   if (!input.success) return fail("Enter a six-digit team PIN or submit a valid shot.", 400)
   const { fixture: key } = input.data
-  const fixture = getFixture(key)
-  if (!fixture) return fail("Game not found.", 404)
-  if (fixture.status === "completed") return fail("This game is already final.", 409)
-  const teams: [string, string] = [fixture.teamA, fixture.teamB]
   try {
+    const fixture = await getFixture(key)
+    if (!fixture) return fail("Game not found.", 404)
+    if (fixture.completed) return fail("This game is already final.", 409)
+    const teams: [string, string] = [fixture.teamA, fixture.teamB]
+    const { starter } = fixture
     if (input.data.action === "reset") {
       const expected = process.env.BEERPONG_ADMIN_PASSCODE
       if (!expected) return fail("Admin resets are not configured.", 503)

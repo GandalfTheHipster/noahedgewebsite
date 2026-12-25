@@ -1,8 +1,10 @@
 import { ChevronRight } from "lucide-react"
 import Image from "next/image"
+import type { ReactNode } from "react"
 
 import { FixtureDialog } from "@/components/bape/BeerPongFixtureDialog"
 import { BEERPONG_2025_26_STANDINGS } from "@/lib/data/beerpong/beerpong"
+import type { PublicGameScore } from "@/lib/data/beerpong/live-scoring"
 import { TeamProfileButton } from "@/components/entity/TeamProfileButton"
 import {
   BEERPONG_2025_26_PLAYOFFS,
@@ -12,6 +14,7 @@ import { cn } from "@/lib/utils"
 
 type SeededTeam = { seed: number; logo: string; name: string }
 type BracketStanding = { code: string; logo: string; name: string; rank?: number }
+type MatchTracking = (match: BeerPongBracketMatch) => { score?: PublicGameScore; details: ReactNode } | undefined
 
 const matchDate = new Intl.DateTimeFormat("en-AU", { dateStyle: "long", timeZone: "UTC" })
 
@@ -90,10 +93,11 @@ function PlayoffTeamRow({
   )
 }
 
-function MatchCard({ match, teams, scheduleDate }: {
+function MatchCard({ match, teams, scheduleDate, tracking }: {
   match: BeerPongBracketMatch
   teams: Map<string, SeededTeam>
   scheduleDate?: string
+  tracking?: ReturnType<MatchTracking>
 }) {
   const isFinal = match.round === "grand-final"
   const wonA = match.winner !== null && match.winner === match.teamA
@@ -106,7 +110,7 @@ function MatchCard({ match, teams, scheduleDate }: {
           code={match.teamA}
           team={match.teamA === null ? undefined : teams.get(match.teamA)}
           placeholder={match.placeholderA}
-          score={match.scoreA}
+          score={tracking?.score?.status === "live" ? tracking.score.cups[0] : match.scoreA}
           winner={wonA}
           featured={featured}
           champion={isFinal && wonA}
@@ -116,7 +120,7 @@ function MatchCard({ match, teams, scheduleDate }: {
           code={match.teamB}
           team={match.teamB === null ? undefined : teams.get(match.teamB)}
           placeholder={match.placeholderB}
-          score={match.scoreB}
+          score={tracking?.score?.status === "live" ? tracking.score.cups[1] : match.scoreB}
           winner={wonB}
           featured={featured}
           champion={isFinal && wonB}
@@ -131,18 +135,21 @@ function MatchCard({ match, teams, scheduleDate }: {
       <FixtureDialog
         title={match.label}
         description={<time dateTime={scheduleDate}>{matchDate.format(new Date(scheduleDate))}</time>}
-        triggerClassName="rounded-lg xl:rounded-2xl"
         card={
           <>
-            <span className="flex items-center justify-between gap-2 border-b bg-muted/30 px-3 py-2 text-xs font-semibold">
+            <span className="flex items-center justify-between gap-3 border-b bg-muted/30 px-4 py-2.5 text-xs font-semibold">
               {match.label}
-              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+              <span className="flex items-center gap-2 text-muted-foreground">
+                {tracking?.score?.status === "live" && <span className="text-red-600 dark:text-red-400">Live</span>}
+                {match.winner && <span>Final</span>}
+                <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
+              </span>
             </span>
             <span className="block xl:p-2">{renderTeams(false)}</span>
           </>
         }
       >
-        <div className="p-3 sm:p-4">{renderTeams(true)}</div>
+        {tracking?.details ?? <div className="p-3 sm:p-4">{renderTeams(true)}</div>}
       </FixtureDialog>
     )
   }
@@ -165,12 +172,14 @@ function RoundColumn({
   matches,
   teams,
   scheduleDate,
+  trackMatch,
   className,
 }: {
   title: string
   matches: BeerPongBracketMatch[]
   teams: Map<string, SeededTeam>
   scheduleDate?: string
+  trackMatch?: MatchTracking
   className?: string
 }) {
   return (
@@ -179,7 +188,7 @@ function RoundColumn({
         {title}
       </p>
       <div className="grid gap-1.5 sm:grid-cols-2 xl:grid-cols-1 xl:gap-3">
-        {matches.map((match) => <MatchCard key={match.id} match={match} teams={teams} scheduleDate={scheduleDate} />)}
+        {matches.map((match) => <MatchCard key={`${match.id}-${match.teamA}-${match.teamB}`} match={match} teams={teams} scheduleDate={scheduleDate} tracking={trackMatch?.(match)} />)}
       </div>
     </div>
   )
@@ -189,10 +198,12 @@ export function BeerPongPlayoffBracket({
   matches = BEERPONG_2025_26_PLAYOFFS,
   standings = BEERPONG_2025_26_STANDINGS,
   scheduleDate,
+  trackMatch,
 }: {
   matches?: BeerPongBracketMatch[]
   standings?: BracketStanding[]
   scheduleDate?: string
+  trackMatch?: MatchTracking
 }) {
   const teams = new Map(standings.map((team, index) => [team.code, { seed: team.rank ?? index + 1, logo: team.logo, name: team.name }]))
   const quarterFinals = matches.filter(
@@ -208,9 +219,9 @@ export function BeerPongPlayoffBracket({
   return (
     <section className="min-w-0 xl:overflow-hidden xl:rounded-[1.5rem] xl:border xl:bg-card xl:p-5 xl:shadow-sm">
       <div className="grid items-start gap-3 xl:grid-cols-3 xl:gap-5">
-        <RoundColumn title="Quarter Finals" matches={quarterFinals} teams={teams} scheduleDate={scheduleDate} />
-        <RoundColumn title="Semi Finals" matches={semiFinals} teams={teams} scheduleDate={scheduleDate} />
-        <RoundColumn title="Grand Final" matches={grandFinal} teams={teams} scheduleDate={scheduleDate} className="sm:max-xl:[&>div]:grid-cols-1 xl:self-stretch xl:[&>div]:flex-1" />
+        <RoundColumn title="Quarter Finals" matches={quarterFinals} teams={teams} scheduleDate={scheduleDate} trackMatch={trackMatch} />
+        <RoundColumn title="Semi Finals" matches={semiFinals} teams={teams} scheduleDate={scheduleDate} trackMatch={trackMatch} />
+        <RoundColumn title="Grand Final" matches={grandFinal} teams={teams} scheduleDate={scheduleDate} trackMatch={trackMatch} className="sm:max-xl:[&>div]:grid-cols-1 xl:self-stretch xl:[&>div]:flex-1" />
       </div>
     </section>
   )

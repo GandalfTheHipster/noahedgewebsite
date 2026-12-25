@@ -48,9 +48,9 @@ export default async function BeerPongGamedayPage({ params }: GamedayPageProps) 
       <div className="space-y-6 sm:space-y-8">
         <BeerPongPageHeader titleAs="p" mobileScheduleNav={<BeerPongScheduleNav currentHref={gameday.href} />} />
 
-        <BeerPongScheduleBanner title={gameday.label} date={gameday.date}>
-          <span className="flex items-center gap-2">
-            <Clock3 aria-hidden="true" className="size-4 shrink-0" />
+        <BeerPongScheduleBanner title={gameday.label} date={gameday.date} compactOnMobile>
+          <span className="flex items-center gap-2 whitespace-nowrap max-sm:font-medium max-sm:text-muted-foreground">
+            <Clock3 aria-hidden="true" className="hidden size-4 shrink-0 sm:block" />
             <span><time dateTime={gamedayHours.start}>{formatGamedayTime(gamedayHours.start)}</time>{"–"}<time dateTime={gamedayHours.end}>{formatGamedayTime(gamedayHours.end)}</time></span>
           </span>
         </BeerPongScheduleBanner>

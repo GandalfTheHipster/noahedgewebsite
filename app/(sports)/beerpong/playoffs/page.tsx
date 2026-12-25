@@ -5,7 +5,8 @@ import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
 import { BeerPongScheduleBanner } from "@/components/bape/BeerPongScheduleBanner"
 import { BeerPongScheduleNav } from "@/components/bape/BeerPongScheduleNav"
 
-import { playoffs2027 } from "@/lib/data/beerpong/playoffs-2027"
+import { playoffRound, playoffs2027 } from "@/lib/data/beerpong/playoffs-2027"
+import { Scoreboard } from "../gameday/[gameday]/scoreboard"
 import { PlayoffStandings } from "./playoff-standings"
 
 export const metadata: Metadata = {
@@ -18,11 +19,13 @@ export default function BeerPong2027PlayoffsPage() {
     <BapePageShell>
       <div className="space-y-6 sm:space-y-8">
         <BeerPongPageHeader titleAs="p" mobileScheduleNav={<BeerPongScheduleNav currentHref={playoffs2027.href} />} />
-        <BeerPongScheduleBanner title="2027 Playoffs" date={playoffs2027.date} />
+        <BeerPongScheduleBanner title={playoffs2027.label} date={playoffs2027.date} compactOnMobile />
 
         <div className="hidden sm:block"><BeerPongScheduleNav currentHref={playoffs2027.href} /></div>
 
-        <PlayoffStandings />
+        <Scoreboard round={String(playoffRound)}>
+          <PlayoffStandings />
+        </Scoreboard>
       </div>
     </BapePageShell>
   )

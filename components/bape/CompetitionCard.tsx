@@ -36,6 +36,7 @@ type CompetitionCardProps = {
   tintPhoto?: boolean
   logo?: CompetitionCardLogo
   logoOverPhoto?: boolean
+  logoPanelClassName?: string
   teamLogos?: readonly { code: string; name: string; logo: string }[]
   titleAside?: ReactNode
   accent: keyof typeof accents
@@ -55,6 +56,7 @@ export function CompetitionCard({
   tintPhoto = false,
   logo,
   logoOverPhoto = false,
+  logoPanelClassName,
   teamLogos,
   titleAside,
   accent,
@@ -103,27 +105,27 @@ export function CompetitionCard({
         {logoImages && logoOverPhoto && teamLogos && (
           <div className="absolute inset-0 grid grid-cols-[1fr_1.15fr_1fr] items-center gap-3 px-4 sm:gap-4">
             {[teamLogos.slice(0, Math.ceil(teamLogos.length / 2)), teamLogos.slice(Math.ceil(teamLogos.length / 2))].map((teams, index) => (
-              <div key={index} className={cn("grid grid-cols-2 place-items-center gap-y-2", index === 0 ? "col-start-1 row-start-1" : "col-start-3 row-start-1")}>
+              <div key={index} className={cn("grid grid-cols-1 place-items-center gap-y-1 sm:grid-cols-2 sm:gap-y-2", index === 0 ? "col-start-1 row-start-1" : "col-start-3 row-start-1")}>
                 {teams.map(({ code, name, logo }, teamIndex) => (
                   <Image
                     key={code}
                     src={logo}
                     alt={name}
-                    width={40}
-                    height={40}
+                    width={48}
+                    height={48}
                     style={{ gridRow: teamIndex + 1 }}
-                    className={cn("size-8 object-contain drop-shadow-md sm:size-9", (index === 0) === (teamIndex === 1) ? "col-start-1" : "col-start-2")}
+                    className={cn("col-start-1 size-[clamp(2rem,12vw,3rem)] object-contain drop-shadow-md sm:size-9", (index === 0) === (teamIndex === 1) ? "sm:col-start-1" : "sm:col-start-2")}
                   />
                 ))}
               </div>
             ))}
-            <div className="col-start-2 row-start-1 mx-auto flex max-h-28 w-full max-w-24 items-center">
+            <div className="col-start-2 row-start-1 mx-auto flex max-h-28 w-full max-w-32 items-center sm:max-w-24">
               {logoImages}
             </div>
           </div>
         )}
         {logoImages && logoOverPhoto && !teamLogos && (
-          <div className="pointer-events-none absolute inset-0 isolate m-auto flex h-3/4 max-h-28 w-2/5 max-w-36 items-center before:absolute before:-inset-3 before:-z-10 before:bg-[radial-gradient(ellipse,rgba(0,0,0,0.3),transparent_72%)]">
+          <div className={cn("pointer-events-none absolute inset-0 isolate m-auto flex h-3/4 max-h-28 w-2/5 max-w-36 items-center before:absolute before:-inset-3 before:-z-10 before:bg-[radial-gradient(ellipse,rgba(0,0,0,0.3),transparent_72%)]", logoPanelClassName)}>
             {logoImages}
           </div>
         )}

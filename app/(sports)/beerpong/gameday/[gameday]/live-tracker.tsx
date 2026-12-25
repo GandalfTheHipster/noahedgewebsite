@@ -78,9 +78,10 @@ export function AdminScoreTrigger({ children }: { children: ReactNode }) {
   )
 }
 
-export function LiveTracker({ fixture, game, teams, starter, matchup }: {
+export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, matchup }: {
   fixture: string
   game: number
+  scoreKey?: string | number
   teams: [Team, Team]
   starter: 0 | 1
   matchup: ReactNode
@@ -103,7 +104,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup }: {
   const [shuffleChoice, setShuffleChoice] = useState<{ revision: number; formation: CupShuffle } | null>(null)
   const rackRef = useRef<HTMLDivElement>(null)
   const state = getLiveState(score.shots, starter, score.cupPositions, score.shuffles)
-  const { publicScore, publish } = useScoreboard(game)
+  const { publicScore, publish } = useScoreboard(scoreKey)
   const shootingTeam = teams[state.turn]
   const catchingUp = (publicScore?.revision ?? 0) > score.revision
   const canShoot = verified && team === shootingTeam.code && !state.finished && !pending && !resetOpen && !syncPaused && !catchingUp
@@ -165,7 +166,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup }: {
         }
         const data: Score = await response.json()
         setScore((current) => data.revision >= current.revision ? data : current)
-        publish(game, publicGameScore(data, starter))
+        publish(scoreKey, publicGameScore(data, starter))
         failures = 0
         setSyncPaused(false)
       } catch {
@@ -185,7 +186,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup }: {
       controller.abort()
       window.clearTimeout(timer)
     }
-  }, [expanded, fixture, game, publish, setFullScreen, starter, team, token])
+  }, [expanded, fixture, publish, scoreKey, setFullScreen, starter, team, token])
 
   useEffect(() => {
     if (choosingCup && canShoot) rackRef.current?.querySelector<HTMLButtonElement>("button:enabled")?.focus()
@@ -214,7 +215,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup }: {
       }
       setScore((current) => data.revision >= current.revision ? data : current)
       setSyncPaused(false)
-      publish(game, publicGameScore(data, starter))
+      publish(scoreKey, publicGameScore(data, starter))
       setCupSelectionRevision(null)
       setShuffleChoice(null)
       if (action === "undo") setNotice("Last shot undone.")
@@ -261,7 +262,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup }: {
         return
       }
       setScore((current) => data.revision >= current.revision ? data : current)
-      publish(game, publicGameScore(data, starter))
+      publish(scoreKey, publicGameScore(data, starter))
       setToken(null)
       setFullScreen(false)
       setAdminPasscode("")

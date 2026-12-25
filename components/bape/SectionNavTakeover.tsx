@@ -70,7 +70,7 @@ export function SectionNavTakeover({
           ref={content}
           style={pinned ? { marginLeft: bounds.left, width: bounds.width } : undefined}
         >
-          <div className="flex min-h-16 items-center gap-2 border-b border-border/70 py-2 sm:gap-3">
+          <div className={cn("flex min-h-16 items-center gap-2 py-2 sm:gap-3", sport === "olympics" && "border-b border-border/70")}>
             <span
               aria-hidden="true"
               className={cn("grid size-7 shrink-0 place-items-center sm:size-8", sport === "beerpong" && "max-sm:hidden")}
@@ -83,7 +83,7 @@ export function SectionNavTakeover({
             </span>
             <div className="min-w-0 flex-1">{children}</div>
           </div>
-          {mobileSecondaryNav && <div className="sm:hidden">{mobileSecondaryNav}</div>}
+          {mobileSecondaryNav && <div className="pb-2 sm:hidden">{mobileSecondaryNav}</div>}
         </div>
       </div>
     </div>

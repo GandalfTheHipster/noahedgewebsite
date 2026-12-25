@@ -1,15 +1,37 @@
+import type { PublicGameScore } from "./live-scoring"
 import type { BeerPongBracketMatch, BeerPongPlayoffMatch } from "./playoffs"
 
 export { playoffs2027 } from "./schedule-dates-2027"
 
 type PlayoffResult = Pick<BeerPongPlayoffMatch, "teamA" | "teamB" | "scoreA" | "scoreB">
 
-// Results are keyed by match ID and tied to the clubs that actually played.
-const playoffResults: Partial<Record<string, PlayoffResult>> = {}
+export const playoffRound = 3
+export const playoffStarter = 0
+const playoffGames = { "qf-1": 1, "qf-2": 2, "sf-1": 3, "sf-2": 4, gf: 5 } as const
+type PlayoffMatchId = keyof typeof playoffGames
+
+export function getPlayoffFixture(match: Pick<BeerPongBracketMatch, "id" | "teamA" | "teamB">) {
+  const { id, teamA, teamB } = match
+  if (!teamA || !teamB || !Object.hasOwn(playoffGames, id)) return null
+  const game = playoffGames[id as PlayoffMatchId]
+  return { game, key: `${playoffRound}-${game}-${teamA}-${teamB}`, teamA, teamB }
+}
+
+export function get2027LivePlayoffBracket(
+  standings: { code: string; rank: number }[],
+  scores: Record<string, PublicGameScore>,
+) {
+  return get2027PlayoffBracket(standings, (fixture) => {
+    const score = scores[fixture.key]
+    if (score?.status !== "final") return undefined
+    const [scoreA, scoreB] = score.cups
+    return { ...fixture, scoreA, scoreB }
+  })
+}
 
 export function get2027PlayoffBracket(
   standings: { code: string; rank: number }[],
-  results = playoffResults,
+  resultFor?: (fixture: NonNullable<ReturnType<typeof getPlayoffFixture>>) => PlayoffResult | undefined,
 ): BeerPongBracketMatch[] {
   const rankedTeams = new Map<number, string | null>()
   for (const { code, rank } of standings) {
@@ -25,13 +47,14 @@ export function get2027PlayoffBracket(
   }
 
   function match(
-    id: string,
+    id: PlayoffMatchId,
     round: BeerPongBracketMatch["round"],
     label: string,
     a: { code: string | null; label: string },
     b: { code: string | null; label: string },
   ): BeerPongBracketMatch {
-    const result = results[id]
+    const fixture = getPlayoffFixture({ id, teamA: a.code, teamB: b.code })
+    const result = fixture && resultFor?.(fixture)
     const recorded = result && result.teamA === a.code && result.teamB === b.code ? result : undefined
     const winner = recorded && recorded.scoreA !== recorded.scoreB
       ? recorded.scoreA > recorded.scoreB ? a.code : b.code

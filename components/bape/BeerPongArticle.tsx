@@ -104,9 +104,14 @@ export function BeerPongArticleArtwork({ slug, preview = false }: { slug: BeerPo
       const codes = slug === CHRISTMAS_DAY_CEASEFIRE.slug ? ["PCK", "KOB", "TUR", "DEM"] : ["KOB", "PCK"]
       const mergerTeams = codes.flatMap((code) => BEERPONG_TEAMS.find((team) => team.code === code) ?? [])
       return (
-      <div data-article-image className="h-full flex items-center justify-center gap-4 bg-[radial-gradient(ellipse_at_top,#40335b,#101622_75%)] px-3">
+      <div data-article-image className="h-full flex items-center justify-center gap-4 bg-[radial-gradient(ellipse_at_center,#40335b,#101622_75%)] px-3">
         {mergerTeams.map(({ code, logo, name }) => (
-          <div key={code} className="min-w-0 flex-1 max-w-36">
+          <div
+            key={code}
+            className={slug === CHRISTMAS_DAY_CEASEFIRE.slug
+              ? "w-[15%] max-w-24"
+              : "min-w-0 max-w-36 flex-1"}
+          >
             <Image loading={preview ? "eager" : undefined} src={logo} alt={`${name} crest`} width={240} height={240} className="aspect-square w-full object-contain drop-shadow-lg" />
           </div>
         ))}

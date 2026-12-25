@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 
-import { BapePageShell, BapeSectionHeader } from "@/components/bape/BapePageChrome"
+import { BapePageShell } from "@/components/bape/BapePageChrome"
 import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
 import { CompetitionCard, competitionResultProfile } from "@/components/bape/CompetitionCard"
 import { PersonProfileButtonByName } from "@/components/entity/PersonProfileButton"
@@ -23,8 +23,7 @@ export default function BeerPongHistoryPage() {
       <div className="flex flex-col gap-5 sm:gap-8">
         <BeerPongPageHeader />
 
-        <section className="flex flex-col gap-5">
-          <BapeSectionHeader title="Seasons and tournaments" />
+        <section aria-label="Seasons and tournaments">
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
             <CompetitionCard
               href="/beerpong"
@@ -81,6 +80,7 @@ export default function BeerPongHistoryPage() {
               tintPhoto
               logo={TURNBULL_2023.logo}
               logoOverPhoto
+              logoPanelClassName="max-sm:h-5/6 max-sm:max-h-36 max-sm:w-3/5 max-sm:max-w-48"
               accent="cream"
               titleAside={
                 <dl className="grid max-w-[45%] shrink-0 gap-2 [&_dd>button]:relative [&_dd>button]:z-20">

@@ -5,19 +5,23 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { cupRows, mergePublicGameScore, shuffleRows, type CupLayout, type PublicGameScore } from "@/lib/data/beerpong/live-scoring"
 
 const ScoreboardContext = createContext<{
-  scores: Record<number, PublicGameScore>
-  publish: (game: number, score: PublicGameScore) => void
+  scores: Record<string, PublicGameScore>
+  publish: (game: string | number, score: PublicGameScore) => void
 }>({ scores: {}, publish: () => {} })
 
-export function useScoreboard(game: number) {
-  const { scores, publish } = useContext(ScoreboardContext)
+export function useScoreboardScores() {
+  return useContext(ScoreboardContext)
+}
+
+export function useScoreboard(game: string | number) {
+  const { scores, publish } = useScoreboardScores()
   return { publicScore: scores[game], publish }
 }
 
 export function Scoreboard({ round, children }: { round: string; children: ReactNode }) {
-  const [scores, setScores] = useState<Record<number, PublicGameScore>>({})
+  const [scores, setScores] = useState<Record<string, PublicGameScore>>({})
 
-  const publish = useCallback((game: number, score: PublicGameScore) => {
+  const publish = useCallback((game: string | number, score: PublicGameScore) => {
     setScores((current) => {
       const next = mergePublicGameScore(current[game], score)
       return next === current[game] ? current : { ...current, [game]: next }
@@ -34,12 +38,11 @@ export function Scoreboard({ round, children }: { round: string; children: React
         if (document.visibilityState !== "visible") return
         const response = await fetch(`/api/beerpong/scoreboard?round=${round}`, { signal: controller.signal })
         if (!response.ok) throw new Error("Scoreboard unavailable")
-        const updates: Record<number, PublicGameScore> = await response.json()
+        const updates: Record<string, PublicGameScore> = await response.json()
         setScores((current) => {
           const next = { ...current }
           for (const [game, score] of Object.entries(updates)) {
-            const gameNumber = Number(game)
-            next[gameNumber] = mergePublicGameScore(current[gameNumber], score)
+            next[game] = mergePublicGameScore(current[game], score)
           }
           return next
         })
@@ -92,7 +95,7 @@ function MiniCupRack({ layout, count }: { layout: CupLayout | null | undefined; 
   )
 }
 
-export function PublicScore({ game, children }: { game: number; children: ReactNode }) {
+export function PublicScore({ game, children }: { game: string | number; children: ReactNode }) {
   const { publicScore } = useScoreboard(game)
   if (!publicScore || publicScore.status === "upcoming") return children
   const live = publicScore.status === "live"

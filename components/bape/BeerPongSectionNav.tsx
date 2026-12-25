@@ -4,7 +4,6 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useSyncExternalStore, type ReactNode } from "react"
 
-import { pageTab, pageTabList } from "@/components/bape/BapePageChrome"
 import { SectionNavTakeover } from "@/components/bape/SectionNavTakeover"
 import { getNextBeerPongScheduleHref } from "@/lib/data/beerpong/schedule-dates-2027"
 import { cn } from "@/lib/utils"
@@ -35,7 +34,7 @@ export function BeerPongSectionNav({ mobileScheduleNav }: { mobileScheduleNav?: 
 
   return (
     <SectionNavTakeover sport="beerpong" mobileSecondaryNav={mobileScheduleNav}>
-      <nav aria-label="Beer Pong League" className={cn(pageTabList, "max-sm:gap-0")}>
+      <nav aria-label="Beer Pong League" className="flex w-full border-b border-border/70 sm:w-fit sm:gap-6">
         {items.map((item) => {
           const isCurrentPage = pathname === item.href
           const isActive = isCurrentPage || (item.label === "Schedule" && isScheduleDetail) ||
@@ -50,9 +49,10 @@ export function BeerPongSectionNav({ mobileScheduleNav }: { mobileScheduleNav?: 
               scroll={false}
               aria-current={isCurrentPage ? "page" : undefined}
               className={cn(
-                pageTab,
-                "max-sm:flex-auto max-sm:justify-center max-sm:px-1",
-                isActive && "bg-muted font-semibold text-foreground hover:bg-muted hover:text-foreground",
+                "-mb-px inline-flex min-h-11 flex-auto items-center justify-center whitespace-nowrap border-b-2 border-transparent px-1 text-sm font-medium transition-colors focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:flex-none sm:px-2",
+                isActive
+                  ? "border-foreground text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               {item.label}

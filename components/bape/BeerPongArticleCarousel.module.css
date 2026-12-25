@@ -27,17 +27,10 @@
 .carousel [data-article-image] {
   position: absolute;
   inset: 0;
-  padding-bottom: 3rem;
 }
 
 .carousel [data-article-image] img:not([data-nimg="fill"]) {
   max-width: clamp(9.5rem, 24vw, 15rem);
-}
-
-@media (max-width: 639px) {
-  .carousel [data-article-image] {
-    padding-bottom: 7rem;
-  }
 }
 
 .carousel [data-article-content] {

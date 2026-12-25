@@ -113,6 +113,19 @@
   opacity: var(--site-nav-opacity, 1);
 }
 
+/* Crop the Dempsey crest to its visible artwork in every logo slot.
+   Match its asset ID in both direct and Next.js-optimized image URLs. */
+img[src*="15w5BOJxr7y2bkyLB61jYiEUgfU8VgaJH"] {
+  scale: 1.15;
+}
+
+@supports (object-view-box: inset(0)) {
+  img[src*="15w5BOJxr7y2bkyLB61jYiEUgfU8VgaJH"] {
+    object-view-box: inset(1.9531% 10.3515% 5.2734% 11.0677%);
+    scale: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .site-navigation {
     opacity: 1;
