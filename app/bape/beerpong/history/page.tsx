@@ -37,7 +37,7 @@ export default function BeerPongHistoryPage() {
               titleAside={
                 <dl className="shrink-0">
                   <dt className="text-xs font-medium text-muted-foreground">Status</dt>
-                  <dd className="text-sm font-medium text-emerald-700 dark:text-emerald-400">Preseason</dd>
+                  <dd className="text-sm font-medium text-white">Preseason</dd>
                 </dl>
               }
             />
