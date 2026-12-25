@@ -12,6 +12,13 @@ const accents = {
   amber: "border-t-amber-500/70",
 }
 
+const photoTints = {
+  orange: "bg-orange-500/25",
+  sky: "bg-sky-500/25",
+  violet: "bg-violet-500/25",
+  amber: "bg-amber-500/25",
+}
+
 export type CompetitionCardLogo = string | { light: string; dark: string }
 
 type CompetitionCardProps = {
@@ -19,7 +26,10 @@ type CompetitionCardProps = {
   title: string
   subtitle: string
   photo: string
+  tintPhoto?: boolean
   logo?: CompetitionCardLogo
+  logoOverPhoto?: boolean
+  titleAside?: ReactNode
   accent: keyof typeof accents
   results?: { label: string; value: ReactNode }[]
   children?: ReactNode
@@ -33,11 +43,35 @@ export function CompetitionCard({
   title,
   subtitle,
   photo,
+  tintPhoto = false,
   logo,
+  logoOverPhoto = false,
+  titleAside,
   accent,
   results,
   children,
 }: CompetitionCardProps) {
+  const logoImages = logo && (
+    <>
+      <Image
+        src={typeof logo === "string" ? logo : logo.light}
+        alt=""
+        width={logoOverPhoto ? 144 : 64}
+        height={logoOverPhoto ? 108 : 48}
+        className={cn("max-h-full w-full object-contain", typeof logo !== "string" && "dark:hidden")}
+      />
+      {typeof logo !== "string" && (
+        <Image
+          src={logo.dark}
+          alt=""
+          width={logoOverPhoto ? 144 : 64}
+          height={logoOverPhoto ? 108 : 48}
+          className="hidden max-h-full w-full object-contain dark:block"
+        />
+      )}
+    </>
+  )
+
   return (
     <article className="group/card relative isolate flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow focus-within:shadow-md hover:shadow-md">
       <div className="relative aspect-[2/1] max-h-48 overflow-hidden bg-muted">
@@ -48,7 +82,18 @@ export function CompetitionCard({
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover/card:scale-105"
         />
+        {tintPhoto && (
+          <div
+            aria-hidden="true"
+            className={cn("pointer-events-none absolute inset-0 backdrop-blur-[2px]", photoTints[accent])}
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-bl from-black/25 via-transparent to-transparent" />
+        {logoImages && logoOverPhoto && (
+          <div className="pointer-events-none absolute inset-0 isolate m-auto flex h-3/4 max-h-28 w-2/5 max-w-36 items-center before:absolute before:-inset-3 before:-z-10 before:bg-[radial-gradient(ellipse,rgba(0,0,0,0.3),transparent_72%)]">
+            {logoImages}
+          </div>
+        )}
       </div>
 
       <div className={cn("flex flex-1 items-center gap-3 border-t-2 px-4 py-3.5", accents[accent])}>
@@ -68,24 +113,10 @@ export function CompetitionCard({
           </h3>
           <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>
         </div>
-        {logo && (
+        {titleAside}
+        {logoImages && !logoOverPhoto && (
           <div className="flex h-12 w-16 shrink-0 items-center justify-center">
-            <Image
-              src={typeof logo === "string" ? logo : logo.light}
-              alt=""
-              width={64}
-              height={48}
-              className={cn("max-h-full w-full object-contain", typeof logo !== "string" && "dark:hidden")}
-            />
-            {typeof logo !== "string" && (
-              <Image
-                src={logo.dark}
-                alt=""
-                width={64}
-                height={48}
-                className="hidden max-h-full w-full object-contain dark:block"
-              />
-            )}
+            {logoImages}
           </div>
         )}
       </div>

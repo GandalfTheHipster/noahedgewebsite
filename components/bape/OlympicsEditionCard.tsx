@@ -33,22 +33,30 @@ export function OlympicsEditionCard({
       title={data.title}
       subtitle={data.location}
       photo={data.imageOfTheDay}
+      tintPhoto
       logo={logo}
+      logoOverPhoto
       accent={accent}
-      results={showResults ? [
-        {
-          label: "Winner",
-          value: data.winner ? (
-            <CountryProfileButton country={data.winner} compact className={competitionResultProfile} />
-          ) : "TBA",
-        },
-        {
-          label: "MVP",
-          value: data.mvp ? (
-            <PersonProfileButtonByName name={data.mvp} className={competitionResultProfile} />
-          ) : "TBA",
-        },
-      ] : undefined}
+      titleAside={showResults && (
+        <dl className="grid max-w-[45%] shrink-0 gap-2 [&_dd>button]:relative [&_dd>button]:z-20">
+          <div>
+            <dt className="text-xs font-medium text-muted-foreground">Winner</dt>
+            <dd className="text-sm font-medium">
+              {data.winner ? (
+                <CountryProfileButton country={data.winner} compact className={competitionResultProfile} />
+              ) : "TBA"}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs font-medium text-muted-foreground">MVP</dt>
+            <dd className="text-sm font-medium">
+              {data.mvp ? (
+                <PersonProfileButtonByName name={data.mvp} className={competitionResultProfile} />
+              ) : "TBA"}
+            </dd>
+          </div>
+        </dl>
+      )}
     >
       {disabled ? (
         <p className="font-medium">{status}</p>
