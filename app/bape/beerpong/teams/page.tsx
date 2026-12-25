@@ -10,6 +10,8 @@ export const metadata: Metadata = {
 }
 
 export default function BeerPongTeamsPage() {
+  const teams = [...BEERPONG_TEAMS].sort((a, b) => a.name.localeCompare(b.name))
+
   return (
     <BapePageShell>
       <div className="flex flex-col gap-8">
@@ -20,7 +22,7 @@ export default function BeerPongTeamsPage() {
             All Teams
           </h2>
           <ul className="grid gap-x-6 gap-y-7 pt-6 sm:grid-cols-2 lg:grid-cols-3">
-            {BEERPONG_TEAMS.map((team) => {
+            {teams.map((team) => {
               const profile = `/bape/beerpong/teams/${team.code.toLowerCase()}`
 
               return (
