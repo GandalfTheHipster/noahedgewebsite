@@ -5,15 +5,18 @@ export function lastShotTeam(shots: Shot[], starter: 0 | 1) {
   return shots.length % 2 === 1 ? starter : starter === 0 ? 1 : 0
 }
 
-export function getLiveState(shots: Shot[], starter: 0 | 1) {
+export const cupRows = [[1], [2, 3], [4, 5, 6]] as const
+
+export function getLiveState(shots: Shot[], starter: 0 | 1, cupPositions: (number | null)[] = []) {
   const cups = [6, 6]
+  const racks = [new Set<number>(cupRows.flat()), new Set<number>(cupRows.flat())]
   const attempts = [0, 0]
   const makes = [0, 0]
   const sequences: [Shot[], Shot[]] = [[], []]
   let turn = starter
   let winner: 0 | 1 | null = null
 
-  for (const shot of shots) {
+  for (const [index, shot] of shots.entries()) {
     const opponent = turn === 0 ? 1 : 0
     sequences[turn].push(shot)
     attempts[turn]++
@@ -21,16 +24,22 @@ export function getLiveState(shots: Shot[], starter: 0 | 1) {
       winner = opponent
       break
     }
-    if (shot === "redemption-made") cups[turn] = 1
+    if (shot === "redemption-made") {
+      cups[turn] = 1
+      racks[turn].add(cupRows[0][0])
+    }
     if (shot === "made" || shot === "redemption-made") {
       cups[opponent]--
+      const position = cupPositions[index]
+      if (position != null) racks[opponent].delete(position)
+      if (cups[opponent] === 0) racks[opponent].clear()
       makes[turn]++
     }
     turn = opponent
   }
 
   return {
-    cups, attempts, makes, sequences, turn, winner,
+    cups, racks, attempts, makes, sequences, turn, winner,
     finished: winner !== null,
     redemption: winner === null && cups[turn] === 0,
   }

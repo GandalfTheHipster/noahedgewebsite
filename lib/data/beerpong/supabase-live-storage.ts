@@ -7,12 +7,13 @@ import type { Shot } from "./live-scoring"
 type GameAction =
   | { action: "unlock"; team: string; digest: string; valid: boolean }
   | { action: "read"; team: string; digest: string }
-  | { action: "save"; team: string; digest: string; revision: number; shot: Shot }
+  | { action: "save"; team: string; digest: string; revision: number; shot: Shot; cup: number | null }
   | { action: "reset"; revision: number; valid: boolean }
 
 const scoreSchema = z.object({
   revision: z.number().int().nonnegative(),
   shots: z.array(z.enum(["made", "missed", "redemption-made", "redemption-missed"])),
+  cupPositions: z.array(z.number().int().min(1).max(6).nullable()).optional(),
 })
 const resultSchema = z.union([
   z.object({ status: z.literal(200), score: scoreSchema }),
@@ -21,7 +22,7 @@ const resultSchema = z.union([
 const scoreboardSchema = z.array(scoreSchema.extend({ fixture: z.string() }))
 
 export class ScoringStorageError extends Error {
-  constructor(readonly reason: "unconfigured" | "connection" | "response") {
+  constructor(readonly reason: "unconfigured" | "connection" | "response" | "cup-migration-required") {
     super("Supabase scoring is unavailable")
   }
 }
@@ -59,12 +60,16 @@ export async function scoringGame(fixture: string, teams: [string, string], inpu
     p_fixture: fixture,
     p_team_a: teams[0],
     p_team_b: teams[1],
+    ...(input.action === "save" && input.cup !== null ? { p_cup: input.cup } : {}),
     ...("team" in input ? { p_team: input.team, p_digest: input.digest } : {}),
     ...("valid" in input ? { p_valid: input.valid } : {}),
     ...("revision" in input ? { p_revision: input.revision } : {}),
     ...("shot" in input ? { p_shot: input.shot } : {}),
   }).abortSignal(AbortSignal.timeout(8000))
 
+  if (error?.code === "PGRST202" && input.action === "save" && input.cup !== null) {
+    throw new ScoringStorageError("cup-migration-required")
+  }
   if (error) throw new Error("Supabase live score request failed")
   return resultSchema.parse(data)
 }

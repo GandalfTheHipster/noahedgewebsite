@@ -4,13 +4,13 @@ import { Check, Crosshair, Undo2, X } from "lucide-react"
 import Image from "next/image"
 import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 
-import { getLiveState, lastShotTeam, type Shot } from "@/lib/data/beerpong/live-scoring"
+import { cupRows, getLiveState, lastShotTeam, type Shot } from "@/lib/data/beerpong/live-scoring"
 
 import { FixtureShots, FixtureStats } from "./fixture-stats"
 import { useScoreboard } from "./scoreboard"
 
 type Team = { code: string; name: string; logo?: string; color?: string }
-type Score = { shots: Shot[]; revision: number }
+type Score = { shots: Shot[]; revision: number; cupPositions?: (number | null)[] }
 
 function publicResult(score: Score, starter: 0 | 1) {
   const state = getLiveState(score.shots, starter)
@@ -38,7 +38,7 @@ export function AdminScoreTrigger({ children }: { children: ReactNode }) {
 
   if (!open) return children
 
-  function startHold() {
+  const startHold = () => {
     cancelHold()
     holdTimer.current = window.setTimeout(open, 5000)
   }
@@ -92,11 +92,20 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
   const [adminPasscode, setAdminPasscode] = useState("")
   const [notice, setNotice] = useState("")
   const [syncPaused, setSyncPaused] = useState(false)
-  const state = getLiveState(score.shots, starter)
+  const [cupSelectionRevision, setCupSelectionRevision] = useState<number | null>(null)
+  const rackRef = useRef<HTMLDivElement>(null)
+  const state = getLiveState(score.shots, starter, score.cupPositions)
   const { publicScore, publish } = useScoreboard(game)
   const shootingTeam = teams[state.turn]
   const trackingTeam = teams.find(({ code }) => code === team)
   const canShoot = verified && team === shootingTeam.code && !state.finished && !pending && !resetOpen && !syncPaused
+  const opponentIndex = team === teams[0].code ? 1 : 0
+  const opponentCups = state.cups[opponentIndex]
+  const opponentRack = state.racks[opponentIndex]
+  const hasUnknownPositions = opponentRack.size > opponentCups
+  const choosingCup = cupSelectionRevision === score.revision
+    && (publicScore?.revision ?? 0) <= score.revision
+    && team === shootingTeam.code && !state.finished && !resetOpen
   const lastTeam = lastShotTeam(score.shots, starter)
   const canUndo = lastTeam !== null && team === teams[lastTeam].code
   const showLive = verified
@@ -157,7 +166,11 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
     }
   }, [expanded, fixture, game, publish, starter, team, token])
 
-  async function submit(action: "unlock" | "undo" | "shot", shot?: Shot) {
+  useEffect(() => {
+    if (choosingCup && canShoot) rackRef.current?.querySelector<HTMLButtonElement>("button:enabled")?.focus()
+  }, [choosingCup, canShoot])
+
+  async function submit(action: "unlock" | "undo" | "shot", shot?: Shot, cup?: number) {
     setPending(true)
     setError("")
     setNotice("")
@@ -167,7 +180,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(action === "unlock"
           ? { action, fixture, team, passcode }
-          : { action, fixture, team, token, shot, revision: score.revision }),
+          : { action, fixture, team, token, shot, cup, revision: score.revision }),
       })
       const data = await response.json()
       if (!response.ok) {
@@ -178,6 +191,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
       setScore((current) => data.revision >= current.revision ? data : current)
       setSyncPaused(false)
       publish(game, publicResult(data, starter))
+      setCupSelectionRevision(null)
       if (action === "undo") setNotice("Last shot undone.")
       if (action === "unlock") {
         setToken(data.token)
@@ -199,6 +213,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
     if (pending || resetOpen) return
     setError("")
     setNotice("")
+    setCupSelectionRevision(null)
     setResetRevision(Math.max(score.revision, publicScore?.revision ?? 0))
   }
 
@@ -317,14 +332,41 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
                 {syncPaused ? "Waiting for the live score to reconnect" : `Waiting for ${shootingTeam.name}`}
               </p>
             )}
+            <div ref={rackRef} className="space-y-2 text-center">
+              {choosingCup && <p role="status" className="mt-1 text-sm text-muted-foreground">Select the cup you sank</p>}
+              {hasUnknownPositions && (
+                <p className="mt-1 text-xs text-muted-foreground">Some earlier makes have no recorded cup position.</p>
+              )}
+              <div className="grid gap-1.5">
+                {cupRows.map((row) => (
+                  <div key={row[0]} className="flex justify-center gap-1.5">
+                    {row.map((position) => {
+                      const available = opponentRack.has(position)
+                      return (
+                        <button
+                          key={position}
+                          type="button"
+                          aria-label={available ? `Cup ${position}` : `Cup ${position}, sunk`}
+                          disabled={!available || !choosingCup || !canShoot}
+                          className={`size-11 rounded-full border-[3px] transition-colors enabled:cursor-pointer enabled:hover:bg-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${available ? "border-neutral-400 bg-black enabled:border-white" : "border-dashed border-muted-foreground/30"}`}
+                          onClick={() => void submit("shot", state.redemption ? "redemption-made" : "made", position)}
+                        />
+                      )
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
             <div className="grid grid-cols-2 gap-2.5">
-              <button type="button" className={`${button} min-h-16 px-2`} disabled={!canShoot} onClick={() => void submit("shot", state.redemption ? "redemption-missed" : "missed")}>
+              <button type="button" className={`${button} min-h-16 px-2`} disabled={!canShoot || choosingCup} onClick={() => void submit("shot", state.redemption ? "redemption-missed" : "missed")}>
                 <X aria-hidden="true" className="mx-auto mb-1 size-5" />
                 {state.redemption && team === shootingTeam.code ? "Redemption miss" : "Miss"}
               </button>
-              <button type="button" className={`${button} ${primary} min-h-16 px-2`} disabled={!canShoot} onClick={() => void submit("shot", state.redemption ? "redemption-made" : "made")}>
-                <Check aria-hidden="true" className="mx-auto mb-1 size-5" />
-                {state.redemption && team === shootingTeam.code ? "Redemption make" : "Make"}
+              <button type="button" className={`${button} ${primary} min-h-16 px-2`} disabled={!canShoot} onClick={() => setCupSelectionRevision(choosingCup ? null : score.revision)}>
+                {choosingCup
+                  ? <X aria-hidden="true" className="mx-auto mb-1 size-5" />
+                  : <Check aria-hidden="true" className="mx-auto mb-1 size-5" />}
+                {choosingCup ? "Cancel" : state.redemption && team === shootingTeam.code ? "Redemption make" : "Make"}
               </button>
             </div>
           </>
@@ -340,8 +382,13 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
           </button>
         )}
         {!expanded && !resetOpen && (
-          <button type="button" className={`${button} ${primary}`} onClick={() => setExpanded(true)}>
-            <Crosshair aria-hidden="true" className="mr-2 inline size-4" />Track stats
+          <button
+            type="button"
+            className={`${button} flex w-full items-center justify-center gap-2 bg-muted/30 text-sm text-foreground`}
+            onClick={() => setExpanded(true)}
+          >
+            <Crosshair aria-hidden="true" className="size-4 text-muted-foreground" />
+            Track stats
           </button>
         )}
         {resetOpen && (

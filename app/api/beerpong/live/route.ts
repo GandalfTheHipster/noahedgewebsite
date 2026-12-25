@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 import { BEERPONG_2025_26_STANDINGS } from "@/lib/data/beerpong/beerpong"
-import { newScoringToken, passcodeMatches, scoringDigest, scoringGame, undoScoringShot } from "@/lib/data/beerpong/supabase-live-storage"
+import { newScoringToken, passcodeMatches, scoringDigest, scoringGame, ScoringStorageError, undoScoringShot } from "@/lib/data/beerpong/supabase-live-storage"
 import { gamedays2027 } from "@/lib/data/beerpong/gameday-2027"
 import { getLiveState, lastShotTeam } from "@/lib/data/beerpong/live-scoring"
 
@@ -22,6 +22,7 @@ const requestBody = z.discriminatedUnion("action", [
     team: z.string(),
     token: z.string().regex(/^[a-f0-9]{64}$/),
     shot: z.enum(["made", "missed", "redemption-made", "redemption-missed"]),
+    cup: z.number().int().min(1).max(6).optional(),
     revision: z.number().int().nonnegative(),
   }),
 ])
@@ -119,15 +120,26 @@ export async function POST(request: Request) {
       return result.status === 200 ? reply(result.score) : scoringFailure(result.status)
     }
 
-    const { shot } = input.data
-    const state = getLiveState(stored.score.shots, starter)
+    const { shot, cup } = input.data
+    const state = getLiveState(stored.score.shots, starter, stored.score.cupPositions)
     if (state.finished || team !== teams[state.turn] || state.redemption !== shot.startsWith("redemption-")) {
       return fail("That shot is unavailable on this turn.", 409)
     }
 
-    const result = await scoringGame(key, teams, { action: "save", team, digest, shot, revision })
+    if (shot === "made" || shot === "redemption-made") {
+      if (cup === undefined) return fail("Choose the cup that was sunk.", 400)
+      if (!state.racks[1 - state.turn].has(cup)) return fail("That cup has already been sunk.", 409)
+    } else if (cup !== undefined) {
+      return fail("A missed shot cannot have a cup position.", 400)
+    }
+
+    const result = await scoringGame(key, teams, { action: "save", team, digest, shot, revision, cup: cup ?? null })
+    if (result.status === 409) return fail("The game changed. Wait for the latest score and try again.", 409)
     return result.status === 200 ? reply(result.score) : scoringFailure(result.status)
-  } catch {
+  } catch (error) {
+    if (error instanceof ScoringStorageError && error.reason === "cup-migration-required") {
+      return fail("Cup tracking requires a scoring database update. Your shot was not saved.", 503)
+    }
     return fail("Live scoring storage is unavailable.", 503)
   }
 }
