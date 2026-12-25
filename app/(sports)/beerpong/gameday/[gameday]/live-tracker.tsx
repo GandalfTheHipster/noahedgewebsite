@@ -1,30 +1,34 @@
 "use client"
 
-import { Check, Crosshair, Undo2, X } from "lucide-react"
+import { Check, Crosshair, Maximize, Minimize, Undo2, X } from "lucide-react"
 import Image from "next/image"
 import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 
-import { cupRows, getLiveState, lastShotTeam, type Shot } from "@/lib/data/beerpong/live-scoring"
+import { cupRows, getLiveState, lastShotTeam, publicGameScore, shuffleOptions, shuffleRows, shuffledCupPositions, type CupShuffle, type Shot } from "@/lib/data/beerpong/live-scoring"
 
-import { FixtureShots, FixtureStats } from "./fixture-stats"
+import { useScoringLayout } from "./fixture-dialog"
+import { FixtureStats, ShotSequence } from "./fixture-stats"
 import { useScoreboard } from "./scoreboard"
 
 type Team = { code: string; name: string; logo?: string; color?: string }
-type Score = { shots: Shot[]; revision: number; cupPositions?: (number | null)[] }
+type Score = { shots: Shot[]; revision: number; cupPositions?: (number | null)[]; shuffles?: (CupShuffle | null)[] }
 
-function publicResult(score: Score, starter: 0 | 1) {
-  const state = getLiveState(score.shots, starter)
-  return {
-    revision: score.revision,
-    cups: [state.cups[0], state.cups[1]],
-    status: state.finished ? "final" : score.shots.length ? "live" : "upcoming",
-  } satisfies import("@/lib/data/beerpong/live-scoring").PublicGameScore
+const shuffleLabels: Record<CupShuffle, string> = {
+  forward: "Forward triangle",
+  backward: "Backward triangle",
+  "traffic-lights": "Traffic lights",
 }
+
 const button = "min-h-12 rounded-xl border px-4 py-2 font-semibold transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
 const primary = "border-transparent bg-primary text-primary-foreground hover:bg-primary/90"
 const field = "min-h-12 w-full rounded-xl border bg-background px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
 
 const AdminScoreContext = createContext<(() => void) | null>(null)
+
+export function MatchupShots({ game, side, name, shots }: { game: number; side: 0 | 1; name: string; shots?: readonly Shot[] }) {
+  const { publicScore } = useScoreboard(game)
+  return <ShotSequence name={name} shots={publicScore?.stats?.[side].shotSequence ?? shots} />
+}
 
 export function AdminScoreTrigger({ children }: { children: ReactNode }) {
   const open = useContext(AdminScoreContext)
@@ -71,14 +75,14 @@ export function AdminScoreTrigger({ children }: { children: ReactNode }) {
   )
 }
 
-export function LiveTracker({ fixture, game, teams, starter, matchup, children }: {
+export function LiveTracker({ fixture, game, teams, starter, matchup }: {
   fixture: string
   game: number
   teams: [Team, Team]
   starter: 0 | 1
   matchup: ReactNode
-  children: ReactNode
 }) {
+  const { fullScreen, setFullScreen } = useScoringLayout()
   const [expanded, setExpanded] = useState(false)
   const [team, setTeam] = useState("")
   const [passcode, setPasscode] = useState("")
@@ -93,31 +97,41 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
   const [notice, setNotice] = useState("")
   const [syncPaused, setSyncPaused] = useState(false)
   const [cupSelectionRevision, setCupSelectionRevision] = useState<number | null>(null)
+  const [shuffleChoice, setShuffleChoice] = useState<{ revision: number; formation: CupShuffle } | null>(null)
   const rackRef = useRef<HTMLDivElement>(null)
-  const state = getLiveState(score.shots, starter, score.cupPositions)
+  const state = getLiveState(score.shots, starter, score.cupPositions, score.shuffles)
   const { publicScore, publish } = useScoreboard(game)
   const shootingTeam = teams[state.turn]
-  const trackingTeam = teams.find(({ code }) => code === team)
-  const canShoot = verified && team === shootingTeam.code && !state.finished && !pending && !resetOpen && !syncPaused
+  const catchingUp = (publicScore?.revision ?? 0) > score.revision
+  const canShoot = verified && team === shootingTeam.code && !state.finished && !pending && !resetOpen && !syncPaused && !catchingUp
   const opponentIndex = team === teams[0].code ? 1 : 0
   const opponentCups = state.cups[opponentIndex]
-  const opponentRack = state.racks[opponentIndex]
+  const shuffleAvailable = state.shuffleAvailable[opponentIndex]
+  const selectedShuffle = shuffleAvailable && shuffleChoice?.revision === score.revision ? shuffleChoice.formation : null
+  const formation = selectedShuffle ?? state.formations[opponentIndex]
+  const opponentRack = selectedShuffle ? new Set(shuffledCupPositions(selectedShuffle, opponentCups)) : state.racks[opponentIndex]
+  const rows = formation
+    ? shuffleRows[formation].filter((row) => row.some((position) => opponentRack.has(position)))
+    : cupRows
+  const rackColumns = Math.max(1, ...rows.map((row) => row.length))
+  const cupWidth = `min(100cqh, calc((100cqw + 0.5rem) / ${rackColumns} - 0.5rem))`
   const hasUnknownPositions = opponentRack.size > opponentCups
   const choosingCup = cupSelectionRevision === score.revision
-    && (publicScore?.revision ?? 0) <= score.revision
+    && !catchingUp
     && team === shootingTeam.code && !state.finished && !resetOpen
+  const canChooseShuffle = shuffleAvailable && canShoot && !choosingCup
   const lastTeam = lastShotTeam(score.shots, starter)
   const canUndo = lastTeam !== null && team === teams[lastTeam].code
-  const showLive = verified
-  const liveFixture = {
+  const shotButtonSize = fullScreen ? "min-h-[clamp(4.5rem,10dvh,6.5rem)] text-lg" : "min-h-14 text-sm"
+  const liveFixture = publicScore && publicScore.status !== "upcoming" ? {
     game,
     teamA: teams[0].code,
     teamB: teams[1].code,
-    scoreA: state.cups[0],
-    scoreB: state.cups[1],
-    statsA: { cupsSunk: state.makes[0], shotSequence: state.sequences[0] },
-    statsB: { cupsSunk: state.makes[1], shotSequence: state.sequences[1] },
-  }
+    scoreA: publicScore.cups[0],
+    scoreB: publicScore.cups[1],
+    statsA: publicScore.stats?.[0],
+    statsB: publicScore.stats?.[1],
+  } : null
 
   useEffect(() => {
     if (!expanded || !token) return
@@ -134,6 +148,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
         })
         if (response.status === 401) {
           setToken(null)
+          setFullScreen(false)
           setError("Unlock scoring for this team again.")
           return
         }
@@ -144,7 +159,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
         }
         const data: Score = await response.json()
         setScore((current) => data.revision >= current.revision ? data : current)
-        publish(game, publicResult(data, starter))
+        publish(game, publicGameScore(data, starter))
         failures = 0
         setSyncPaused(false)
       } catch {
@@ -164,7 +179,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
       controller.abort()
       window.clearTimeout(timer)
     }
-  }, [expanded, fixture, game, publish, starter, team, token])
+  }, [expanded, fixture, game, publish, setFullScreen, starter, team, token])
 
   useEffect(() => {
     if (choosingCup && canShoot) rackRef.current?.querySelector<HTMLButtonElement>("button:enabled")?.focus()
@@ -180,18 +195,22 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(action === "unlock"
           ? { action, fixture, team, passcode }
-          : { action, fixture, team, token, shot, cup, revision: score.revision }),
+          : { action, fixture, team, token, shot, cup, shuffle: shot ? selectedShuffle ?? undefined : undefined, revision: score.revision }),
       })
       const data = await response.json()
       if (!response.ok) {
         setError(data.error)
-        if (response.status === 401) setToken(null)
+        if (response.status === 401) {
+          setToken(null)
+          setFullScreen(false)
+        }
         return
       }
       setScore((current) => data.revision >= current.revision ? data : current)
       setSyncPaused(false)
-      publish(game, publicResult(data, starter))
+      publish(game, publicGameScore(data, starter))
       setCupSelectionRevision(null)
+      setShuffleChoice(null)
       if (action === "undo") setNotice("Last shot undone.")
       if (action === "unlock") {
         setToken(data.token)
@@ -214,6 +233,7 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
     setError("")
     setNotice("")
     setCupSelectionRevision(null)
+    setShuffleChoice(null)
     setResetRevision(Math.max(score.revision, publicScore?.revision ?? 0))
   }
 
@@ -235,8 +255,9 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
         return
       }
       setScore((current) => data.revision >= current.revision ? data : current)
-      publish(game, { revision: data.revision, status: "upcoming", cups: [6, 6] })
+      publish(game, publicGameScore(data, starter))
       setToken(null)
+      setFullScreen(false)
       setAdminPasscode("")
       setResetRevision(null)
       setNotice("Backup saved. Game reset.")
@@ -248,148 +269,129 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
   }
 
   return (
-    <div>
+    <div className={fullScreen ? "mx-auto flex w-full max-w-2xl flex-1 flex-col" : undefined}>
       <AdminScoreContext.Provider value={openAdmin}>
         {matchup}
       </AdminScoreContext.Provider>
-      {showLive ? (
-        <div className="space-y-3 border-t bg-muted/20 px-4 py-4 sm:px-6">
-          <FixtureShots fixture={liveFixture} teams={teams} />
+      {liveFixture && !fullScreen && (
+        <div className="border-t bg-muted/20 px-4 py-3 sm:px-6">
           <FixtureStats fixture={liveFixture} teams={teams} />
         </div>
-      ) : children}
-      <section aria-label="Game controls" className="space-y-4 border-t p-4 sm:p-6">
-        {verified && trackingTeam && (
-          <div
-            className="flex items-center gap-3 rounded-xl border border-s-4 bg-muted px-3 py-2.5"
-            style={trackingTeam.color ? {
-              borderInlineStartColor: trackingTeam.color,
-              backgroundColor: `color-mix(in srgb, ${trackingTeam.color} 16%, hsl(var(--background)))`,
-            } : undefined}
-          >
-            {trackingTeam.logo && (
-              <Image src={trackingTeam.logo} alt="" width={44} height={44} className="size-11 shrink-0 object-contain" />
-            )}
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-muted-foreground">Tracking stats for</p>
-              <p className="font-semibold leading-tight">{trackingTeam.name}</p>
-            </div>
+      )}
+      <section aria-label="Game controls" className={`flex flex-col gap-3 border-t px-4 pt-3 sm:px-6 ${fullScreen ? "flex-1" : ""} ${verified ? "" : "pb-4"}`}>
+        {verified && (
+          <div className="flex items-center gap-2 rounded-xl bg-muted/40 px-3 py-1">
+            <p role="status" className="min-w-0 flex-1 text-sm font-medium">
+              {state.winner !== null
+                ? `Final · ${teams[state.winner].name} wins`
+                : syncPaused ? "Reconnecting live score…"
+                : catchingUp ? "Updating live score…"
+                : pending ? "Saving update…"
+                : choosingCup ? "Tap the cup you made"
+                : team !== shootingTeam.code ? `Waiting for ${shootingTeam.name}`
+                : state.redemption ? "Your redemption shot"
+                : "Your turn"}
+            </p>
+            <button
+              type="button"
+              className="grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+              aria-label={fullScreen ? "Exit full screen" : "Full screen scoring"}
+              title={fullScreen ? "Exit full screen" : "Full screen scoring"}
+              onClick={(event) => {
+                const toggle = event.currentTarget
+                setFullScreen(!fullScreen)
+                window.requestAnimationFrame(() => toggle.scrollIntoView({ block: "nearest" }))
+              }}
+            >
+              {fullScreen ? <Minimize aria-hidden="true" className="size-5" /> : <Maximize aria-hidden="true" className="size-5" />}
+            </button>
           </div>
         )}
-        {verified && state.winner !== null && (
-          <p role="status" className="text-sm font-semibold">Final · {teams[state.winner].name} wins</p>
-        )}
-        {expanded && !verified && !resetOpen && (
-          <form onSubmit={unlock} className="grid gap-3">
-            <fieldset disabled={pending} className="min-w-0">
-              <legend className="mb-2 text-sm font-semibold">Which team are you scoring for?</legend>
-              <div className="grid grid-cols-2 gap-2.5">
-                {teams.map(({ code, name, logo, color }) => (
-                  <label key={code} className="relative min-w-0">
-                    <input
-                      type="radio"
-                      name="scoring-team"
-                      value={code}
-                      checked={team === code}
-                      required
-                      className="peer sr-only"
-                      onChange={() => { setTeam(code); setPasscode(""); setError("") }}
-                    />
-                    <span
-                      className="flex h-full min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border bg-background p-2.5 text-center transition-colors hover:bg-muted peer-checked:border-primary peer-checked:bg-primary/5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-disabled:cursor-default peer-disabled:opacity-50"
-                      style={team === code && color ? {
-                        borderColor: color,
-                        backgroundColor: `color-mix(in srgb, ${color} 16%, hsl(var(--background)))`,
-                      } : undefined}
-                    >
-                      {logo && <Image src={logo} alt="" width={40} height={40} className="size-10 object-contain" />}
-                      <span className="text-balance text-xs font-semibold sm:text-sm">{name}</span>
-                    </span>
-                    {team === code && (
-                      <span aria-hidden="true" className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground">
-                        <Check className="size-3" />
-                      </span>
-                    )}
+        {!verified && !resetOpen && (
+          <form onSubmit={unlock} className="grid">
+            <div
+              inert={!expanded}
+              className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+            >
+              <div className="min-h-0 overflow-hidden">
+                <div className="grid gap-3 pb-3">
+                  <fieldset aria-label="Scoring team" disabled={pending} className="min-w-0">
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {teams.map(({ code, name, logo, color }) => (
+                        <label key={code} className="relative min-w-0">
+                          <input
+                            type="radio"
+                            name="scoring-team"
+                            value={code}
+                            checked={team === code}
+                            required
+                            className="peer sr-only"
+                            onChange={() => { setTeam(code); setPasscode(""); setError("") }}
+                          />
+                          <span
+                            className="flex h-full min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border bg-background p-2.5 text-center transition-colors hover:bg-muted peer-checked:border-primary peer-checked:bg-primary/5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-disabled:cursor-default peer-disabled:opacity-50"
+                            style={team === code && color ? {
+                              borderColor: color,
+                              backgroundColor: `color-mix(in srgb, ${color} 16%, hsl(var(--background)))`,
+                            } : undefined}
+                          >
+                            {logo && <Image src={logo} alt="" width={40} height={40} className="size-10 object-contain" />}
+                            <span className="text-balance text-xs font-semibold sm:text-sm">{name}</span>
+                          </span>
+                          {team === code && (
+                            <span aria-hidden="true" className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground">
+                              <Check className="size-3" />
+                            </span>
+                          )}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <label className="grid gap-1.5 text-sm font-medium">
+                    Team passcode
+                    <input type="password" required disabled={!team || pending} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={passcode} onChange={(event) => setPasscode(event.target.value)} className={`${field} disabled:opacity-50`} />
                   </label>
-                ))}
+                </div>
               </div>
-            </fieldset>
-            {team && (
-              <label className="grid gap-1.5 text-sm font-medium">
-                Team passcode
-                <input type="password" required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={passcode} onChange={(event) => setPasscode(event.target.value)} className={field} />
-              </label>
-            )}
-            <button type="submit" className={`${button} ${primary}`} disabled={pending || !team || passcode.length !== 6}>
+            </div>
+            <button
+              type={expanded ? "submit" : "button"}
+              aria-expanded={expanded ? undefined : false}
+              className={`${button} ${expanded ? primary : "flex w-full items-center justify-center gap-2 bg-muted/30 text-sm text-foreground"}`}
+              disabled={expanded && (pending || !team || passcode.length !== 6)}
+              onClick={expanded ? undefined : () => setExpanded(true)}
+            >
+              {!expanded && <Crosshair aria-hidden="true" className="size-4 text-muted-foreground" />}
               {pending ? "Unlocking…" : "Unlock scoring"}
             </button>
           </form>
         )}
         {verified && !state.finished && (
-          <>
-            {(syncPaused || team !== shootingTeam.code) && (
-              <p role="status" className="text-sm text-muted-foreground">
-                {syncPaused ? "Waiting for the live score to reconnect" : `Waiting for ${shootingTeam.name}`}
-              </p>
+          <div ref={rackRef} role="group" aria-label={`${teams[opponentIndex].name} cup rack`} className={`py-2 text-center ${fullScreen ? "flex flex-1 flex-col gap-2" : "space-y-2"}`}>
+            {hasUnknownPositions && (
+              <p className="mt-1 text-xs text-muted-foreground">Some earlier makes have no recorded cup position.</p>
             )}
-            <div ref={rackRef} className="space-y-2 text-center">
-              {choosingCup && <p role="status" className="mt-1 text-sm text-muted-foreground">Select the cup you sank</p>}
-              {hasUnknownPositions && (
-                <p className="mt-1 text-xs text-muted-foreground">Some earlier makes have no recorded cup position.</p>
-              )}
-              <div className="grid gap-1.5">
-                {cupRows.map((row) => (
-                  <div key={row[0]} className="flex justify-center gap-1.5">
-                    {row.map((position) => {
-                      const available = opponentRack.has(position)
-                      return (
-                        <button
-                          key={position}
-                          type="button"
-                          aria-label={available ? `Cup ${position}` : `Cup ${position}, sunk`}
-                          disabled={!available || !choosingCup || !canShoot}
-                          className={`size-11 rounded-full border-[3px] transition-colors enabled:cursor-pointer enabled:hover:bg-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${available ? "border-neutral-400 bg-black enabled:border-white" : "border-dashed border-muted-foreground/30"}`}
-                          onClick={() => void submit("shot", state.redemption ? "redemption-made" : "made", position)}
-                        />
-                      )
-                    })}
-                  </div>
-                ))}
-              </div>
+            <div className={`grid gap-2 ${fullScreen ? "auto-rows-fr flex-1" : ""}`}>
+              {rows.map((row) => (
+                <div key={row[0]} className={`flex items-center justify-center gap-2 ${fullScreen ? "min-h-12 [container-type:size]" : ""}`}>
+                  {row.map((position) => {
+                    const available = opponentRack.has(position)
+                    return (
+                      <button
+                        key={position}
+                        type="button"
+                        aria-label={available ? `Cup ${position}` : `Cup ${position}, sunk`}
+                        disabled={!available || !choosingCup || !canShoot}
+                        className={`aspect-square shrink-0 ${fullScreen ? "scroll-mb-56" : "size-12 scroll-mb-44"} ${formation && !available ? "invisible" : ""} scroll-mt-24 rounded-full border-2 transition-colors enabled:cursor-pointer enabled:hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${available ? "border-muted-foreground/60 bg-muted/20 enabled:border-primary enabled:bg-primary/10" : "border-dashed border-muted-foreground/30"}`}
+                        style={fullScreen ? { width: cupWidth } : undefined}
+                        onClick={() => void submit("shot", state.redemption ? "redemption-made" : "made", position)}
+                      />
+                    )
+                  })}
+                </div>
+              ))}
             </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button type="button" className={`${button} min-h-16 px-2`} disabled={!canShoot || choosingCup} onClick={() => void submit("shot", state.redemption ? "redemption-missed" : "missed")}>
-                <X aria-hidden="true" className="mx-auto mb-1 size-5" />
-                {state.redemption && team === shootingTeam.code ? "Redemption miss" : "Miss"}
-              </button>
-              <button type="button" className={`${button} ${primary} min-h-16 px-2`} disabled={!canShoot} onClick={() => setCupSelectionRevision(choosingCup ? null : score.revision)}>
-                {choosingCup
-                  ? <X aria-hidden="true" className="mx-auto mb-1 size-5" />
-                  : <Check aria-hidden="true" className="mx-auto mb-1 size-5" />}
-                {choosingCup ? "Cancel" : state.redemption && team === shootingTeam.code ? "Redemption make" : "Make"}
-              </button>
-            </div>
-          </>
-        )}
-        {verified && canUndo && (
-          <button
-            type="button"
-            className={button}
-            disabled={pending || resetOpen || syncPaused}
-            onClick={() => void submit("undo")}
-          >
-            <Undo2 aria-hidden="true" className="mr-2 inline size-4" />Undo last shot
-          </button>
-        )}
-        {!expanded && !resetOpen && (
-          <button
-            type="button"
-            className={`${button} flex w-full items-center justify-center gap-2 bg-muted/30 text-sm text-foreground`}
-            onClick={() => setExpanded(true)}
-          >
-            <Crosshair aria-hidden="true" className="size-4 text-muted-foreground" />
-            Track stats
-          </button>
+          </div>
         )}
         {resetOpen && (
           <form onSubmit={reset} className="grid gap-2 border-t pt-3">
@@ -405,6 +407,55 @@ export function LiveTracker({ fixture, game, teams, starter, matchup, children }
         )}
         {notice && <p role="status" className="text-sm">{notice}</p>}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {verified && (
+          <div className="sticky bottom-0 z-10 -mx-4 mt-auto space-y-3 border-t bg-card px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6">
+            {!state.finished && (fullScreen || canChooseShuffle) && (
+              <div role="group" aria-label="Three-cup shuffle" className="grid grid-cols-3 gap-2">
+                {shuffleOptions.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={selectedShuffle === option}
+                    disabled={!canChooseShuffle}
+                    className={`${button} flex flex-col items-center justify-center gap-1.5 px-1 text-xs leading-tight aria-pressed:border-primary aria-pressed:bg-muted aria-pressed:ring-1 aria-pressed:ring-primary`}
+                    onClick={() => setShuffleChoice(selectedShuffle === option ? null : { revision: score.revision, formation: option })}
+                  >
+                    <span aria-hidden="true" className="flex h-6 flex-col items-center justify-center gap-0.5">
+                      {shuffleRows[option].map((row) => (
+                        <span key={row[0]} className="flex gap-0.5">
+                          {row.map((cup) => <span key={cup} className="size-1.5 rounded-full border border-current" />)}
+                        </span>
+                      ))}
+                    </span>
+                    {shuffleLabels[option]}
+                  </button>
+                ))}
+              </div>
+            )}
+            <button
+              type="button"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg text-sm font-medium text-muted-foreground enabled:hover:bg-muted enabled:hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
+              disabled={!canUndo || pending || resetOpen || syncPaused || catchingUp}
+              onClick={() => void submit("undo")}
+            >
+              <Undo2 aria-hidden="true" className="size-4" />Undo last shot
+            </button>
+            {!state.finished && (
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" className={`${button} flex items-center justify-center gap-2 px-2 ${shotButtonSize}`} disabled={!canShoot || choosingCup} onClick={() => void submit("shot", state.redemption ? "redemption-missed" : "missed")}>
+                  <X aria-hidden="true" className="size-5 shrink-0" />
+                  {state.redemption && team === shootingTeam.code ? "Redemption miss" : "Miss"}
+                </button>
+                <button type="button" className={`${button} ${choosingCup ? "" : primary} flex items-center justify-center gap-2 px-2 ${shotButtonSize}`} disabled={!canShoot} onClick={() => setCupSelectionRevision(choosingCup ? null : score.revision)}>
+                  {choosingCup
+                    ? <X aria-hidden="true" className="size-5 shrink-0" />
+                    : <Check aria-hidden="true" className="size-5 shrink-0" />}
+                  {choosingCup ? "Cancel" : state.redemption && team === shootingTeam.code ? "Redemption make" : "Make"}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </section>
     </div>
   )

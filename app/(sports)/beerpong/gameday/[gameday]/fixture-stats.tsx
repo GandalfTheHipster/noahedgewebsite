@@ -17,65 +17,29 @@ function formatShotPercentage(totals: ReturnType<typeof getShotTotals>) {
   return `${Math.round((totals.shotsMade / totals.shotsAttempted) * 100)}%`
 }
 
-const madeDot = "rounded-full bg-foreground"
-const missedDot = "rounded-full border border-muted-foreground"
-const redemptionShape = "scale-75 rotate-45 rounded-[2px]"
 const shotMarkers: Record<ShotOutcome, { label: string; className: string }> = {
-  made: { label: "Made", className: madeDot },
-  missed: { label: "Missed", className: missedDot },
-  "redemption-made": { label: "Redemption made", className: `${redemptionShape} bg-foreground` },
-  "redemption-missed": { label: "Redemption missed", className: `${redemptionShape} border-2 border-foreground` },
+  made: { label: "Made", className: "rounded-full bg-foreground" },
+  missed: { label: "Missed", className: "rounded-full border border-muted-foreground" },
+  "redemption-made": { label: "Redemption made", className: "scale-75 rotate-45 rounded-sm bg-foreground" },
+  "redemption-missed": { label: "Redemption missed", className: "scale-75 rotate-45 rounded-sm border border-muted-foreground" },
 }
 
-function ShotGrid({ code, name, stats }: { code: string; name?: string; stats: Fixture["statsA"] }) {
-  const totals = getShotTotals(stats)
+export function ShotSequence({ name, shots }: { name: string; shots?: readonly ShotOutcome[] }) {
+  if (!shots?.length) return null
 
   return (
-    <div className="space-y-2 text-center">
-      <p className="text-xs font-semibold">
-        <span className="sr-only">{name ?? code}</span><span aria-hidden="true">{code}</span>
-      </p>
-      <p className="text-sm tabular-nums">
-        {totals ? `${totals.shotsMade} of ${totals.shotsAttempted} made` : "—"}
-      </p>
-      {stats?.shotSequence && (
-        <ol role="list" aria-label={`${name ?? code} shots in order`} className="mx-auto grid w-full max-w-40 grid-cols-10 gap-x-1 gap-y-2">
-          {stats.shotSequence.map((shot, index) => {
-            const marker = shotMarkers[shot]
-            const label = `Shot ${index + 1}: ${marker.label}`
-
-            return (
-              <li key={index} title={label} className="aspect-square">
-                <span className="sr-only">{label}</span>
-                <span aria-hidden="true" className={`block size-full ${marker.className}`} />
-              </li>
-            )
-          })}
-        </ol>
-      )}
-    </div>
-  )
-}
-
-export function FixtureShots({ fixture, teams }: { fixture: Fixture; teams: [Team | undefined, Team | undefined] }) {
-  const { teamA, teamB, statsA, statsB } = fixture
-  if (!statsA?.shotSequence?.length && !statsB?.shotSequence?.length) return null
-
-  return (
-    <figure className="space-y-3 border-b pb-4">
-      <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <span className="text-sm font-semibold">Shots in order</span>
-        <span className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1.5"><span aria-hidden="true" className={`size-2.5 ${madeDot}`} />Made</span>
-          <span className="flex items-center gap-1.5"><span aria-hidden="true" className={`size-2.5 ${missedDot}`} />Missed</span>
-          <span className="flex items-center gap-1.5"><span aria-hidden="true" className={`size-2.5 ${shotMarkers["redemption-missed"].className}`} />Redemption</span>
-        </span>
-      </figcaption>
-      <div className="grid grid-cols-2 gap-4">
-        <ShotGrid code={teamA} name={teams[0]?.name} stats={statsA} />
-        <ShotGrid code={teamB} name={teams[1]?.name} stats={statsB} />
-      </div>
-    </figure>
+    <span role="list" aria-label={`${name} shots in order`} className="flex max-w-36 flex-wrap justify-center gap-1">
+      {shots.map((shot, index) => {
+        const marker = shotMarkers[shot]
+        const label = `Shot ${index + 1}: ${marker.label}`
+        return (
+          <span role="listitem" key={index} title={label} className="size-2.5">
+            <span className="sr-only">{label}</span>
+            <span aria-hidden="true" className={`block size-full ${marker.className}`} />
+          </span>
+        )
+      })}
+    </span>
   )
 }
 

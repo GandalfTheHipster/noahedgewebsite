@@ -71,7 +71,7 @@ const rules = [
   {
     title: "Final Three-Cup Reshuffle",
     content: (
-      <p>When the opposing side is down to three cups, the shooting side may request one reshuffle before its next shot. The available formations are a forward triangle, a backward triangle or a straight line of three cups (traffic lights). Taking the next shot forfeits the option.</p>
+      <p>Once the opposing side is down to three cups, the shooting side may request one reshuffle before any later shot while opposing cups remain. The available formations are a forward triangle, a backward triangle or a straight line (traffic lights), using the cups still in play.</p>
     ),
   },
   {

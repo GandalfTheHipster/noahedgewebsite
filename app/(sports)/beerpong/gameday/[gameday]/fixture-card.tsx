@@ -7,8 +7,8 @@ import { formatGamedayTime, type gamedays2027 } from "@/lib/data/beerpong/gameda
 import { SeasonTeamRecord } from "../../season-standings"
 
 import { FixtureDialog } from "./fixture-dialog"
-import { FixtureShots, FixtureStats } from "./fixture-stats"
-import { AdminScoreTrigger, LiveTracker } from "./live-tracker"
+import { FixtureStats } from "./fixture-stats"
+import { AdminScoreTrigger, LiveTracker, MatchupShots } from "./live-tracker"
 import { PublicScore } from "./scoreboard"
 
 type Fixture = (typeof gamedays2027)[number]["fixtures"][number]
@@ -16,38 +16,39 @@ type Team = { name: string; logo: string; color: string }
 
 const gamedaySeeds = new Map(BEERPONG_2025_26_STANDINGS.map(({ code }, index) => [code, index + 1]))
 
-function FixtureTeam({ code, team, inDialog, shootsFirst }: {
+function FixtureTeam({ code, team, inDialog, game, side, shots }: {
   code: string
   team?: Team
   inDialog: boolean
-  shootsFirst: boolean
+  game: number
+  side: 0 | 1
+  shots?: NonNullable<Fixture["statsA"]>["shotSequence"]
 }) {
-  const className = "flex flex-col items-center gap-2.5 text-center text-sm font-semibold leading-tight"
+  const className = `flex flex-col items-center ${inDialog ? "gap-1.5" : "gap-2.5"} text-center text-sm font-semibold leading-tight`
   const content = (
     <>
-      {team && <Image src={team.logo} alt="" width={56} height={56} className="size-14 object-contain" />}
-      <span className="text-balance">
-        {team?.name ?? code}
-        {shootsFirst && (
-          <>
-            <span aria-hidden="true">*</span>
-            <span className="sr-only"> (first shot)</span>
-          </>
-        )}
-      </span>
+      {team && (
+        <Image src={team.logo} alt="" width={56} height={56} className={inDialog ? "size-12 object-contain" : "size-14 object-contain"} />
+      )}
+      <span className="text-balance">{team?.name ?? code}</span>
     </>
   )
 
-  return (
-    <span className="flex min-w-0 flex-col items-center gap-1.5 text-center">
-      {inDialog && team ? (
-        <TeamLink code={code} className={className}>{content}</TeamLink>
-      ) : (
-        <span className={className}>{content}</span>
-      )}
-      {inDialog && <SeasonTeamRecord code={code} />}
-    </span>
-  )
+  const identity = team && inDialog
+    ? <TeamLink code={code} className={className}>{content}</TeamLink>
+    : <span className={className}>{content}</span>
+
+  if (inDialog) {
+    return (
+      <span className="flex min-w-0 flex-col items-center gap-1 py-2 text-center">
+        {identity}
+        <SeasonTeamRecord code={code} />
+        <MatchupShots game={game} side={side} name={team?.name ?? code} shots={shots} />
+      </span>
+    )
+  }
+
+  return <span className="flex min-w-0 flex-col items-center gap-1.5 text-center">{identity}</span>
 }
 
 function Matchup({ fixture, teams, inDialog = false }: {
@@ -56,29 +57,25 @@ function Matchup({ fixture, teams, inDialog = false }: {
   inDialog?: boolean
 }) {
   const { teamA, teamB, scoreA, scoreB } = fixture
-  const seedA = gamedaySeeds.get(teamA)
-  const seedB = gamedaySeeds.get(teamB)
-  const firstTeam = inDialog && seedA !== undefined && seedB !== undefined
-    ? seedA < seedB ? teamA : teamB
-    : undefined
-
-  const score = (
-    <PublicScore game={fixture.game}>
-      <span className="flex h-14 items-center justify-center gap-1.5">
-        <span className="min-w-6 text-center text-lg font-bold tabular-nums">{scoreA}</span>
-        <span className="text-xs font-medium text-muted-foreground">
-          {fixture.status === "completed" ? "–" : "vs"}
-        </span>
-        <span className="min-w-6 text-center text-lg font-bold tabular-nums">{scoreB}</span>
-      </span>
-    </PublicScore>
+  const completed = fixture.status === "completed"
+  const fixtureScore = (
+    <span className="flex h-14 items-center justify-center gap-1.5">
+      {completed && <span className="min-w-6 text-center text-lg font-bold tabular-nums">{scoreA}</span>}
+      <span className="text-xs font-medium text-muted-foreground">{completed ? "–" : "vs"}</span>
+      {completed && <span className="min-w-6 text-center text-lg font-bold tabular-nums">{scoreB}</span>}
+    </span>
   )
+  const score = completed ? fixtureScore : <PublicScore game={fixture.game}>{fixtureScore}</PublicScore>
 
   return (
-    <span className="grid min-h-32 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 px-3 py-4 sm:px-4">
-      <FixtureTeam code={teamA} team={teams[0]} inDialog={inDialog} shootsFirst={firstTeam === teamA} />
-      {inDialog && fixture.status !== "completed" ? <AdminScoreTrigger>{score}</AdminScoreTrigger> : score}
-      <FixtureTeam code={teamB} team={teams[1]} inDialog={inDialog} shootsFirst={firstTeam === teamB} />
+    <span className={`grid min-h-32 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 px-3 py-4 sm:px-4 ${inDialog ? "items-stretch" : "items-start"}`}>
+      <FixtureTeam code={teamA} team={teams[0]} inDialog={inDialog} game={fixture.game} side={0} shots={fixture.statsA?.shotSequence} />
+      {inDialog ? (
+        <span className="self-center">
+          {fixture.status !== "completed" ? <AdminScoreTrigger>{score}</AdminScoreTrigger> : score}
+        </span>
+      ) : score}
+      <FixtureTeam code={teamB} team={teams[1]} inDialog={inDialog} game={fixture.game} side={1} shots={fixture.statsB?.shotSequence} />
     </span>
   )
 }
@@ -93,8 +90,7 @@ export function FixtureCard({ fixture, teams }: {
   const timeAndTable = <><time dateTime={time}>{formatGamedayTime(time)}</time> · Table {table}</>
 
   const gameDetails = (
-    <div className="space-y-3 border-t bg-muted/20 px-4 py-4 sm:px-6">
-      <FixtureShots fixture={fixture} teams={teams} />
+    <div className="border-t bg-muted/20 px-4 py-3 sm:px-6">
       <FixtureStats fixture={fixture} teams={teams} />
     </div>
   )
@@ -126,9 +122,7 @@ export function FixtureCard({ fixture, teams }: {
           ]}
           starter={(gamedaySeeds.get(fixture.teamA) ?? Infinity) < (gamedaySeeds.get(fixture.teamB) ?? Infinity) ? 0 : 1}
           matchup={<Matchup fixture={fixture} teams={teams} inDialog />}
-        >
-          {gameDetails}
-        </LiveTracker>
+        />
       ) : (
         <>
           <Matchup fixture={fixture} teams={teams} inDialog />

@@ -7,9 +7,32 @@ export function lastShotTeam(shots: Shot[], starter: 0 | 1) {
 
 export const cupRows = [[1], [2, 3], [4, 5, 6]] as const
 
-export function getLiveState(shots: Shot[], starter: 0 | 1, cupPositions: (number | null)[] = []) {
+export const shuffleOptions = ["forward", "backward", "traffic-lights"] as const
+export type CupShuffle = typeof shuffleOptions[number]
+
+export const shuffleRows: Record<CupShuffle, readonly (readonly number[])[]> = {
+  forward: [[1], [2, 3]],
+  backward: [[1, 2], [3]],
+  "traffic-lights": [[1], [2], [3]],
+}
+
+export function shuffledCupPositions(formation: CupShuffle, count: number) {
+  if (count === 1) {
+    return [formation === "backward" ? 3 : formation === "traffic-lights" ? 2 : 1]
+  }
+  return shuffleRows[formation].flat().slice(0, count)
+}
+
+export function getLiveState(
+  shots: Shot[],
+  starter: 0 | 1,
+  cupPositions: (number | null)[] = [],
+  shuffles: (CupShuffle | null)[] = [],
+) {
   const cups = [6, 6]
   const racks = [new Set<number>(cupRows.flat()), new Set<number>(cupRows.flat())]
+  const formations: [CupShuffle | null, CupShuffle | null] = [null, null]
+  const shuffleUsed = [false, false]
   const attempts = [0, 0]
   const makes = [0, 0]
   const sequences: [Shot[], Shot[]] = [[], []]
@@ -18,6 +41,13 @@ export function getLiveState(shots: Shot[], starter: 0 | 1, cupPositions: (numbe
 
   for (const [index, shot] of shots.entries()) {
     const opponent = turn === 0 ? 1 : 0
+    const shuffle = shuffles[index]
+    if (shuffle && !shuffleUsed[opponent] && cups[opponent] > 0 && cups[opponent] <= 3) {
+      formations[opponent] = shuffle
+      racks[opponent] = new Set(shuffledCupPositions(shuffle, cups[opponent]))
+      shuffleUsed[opponent] = true
+    }
+
     sequences[turn].push(shot)
     attempts[turn]++
     if (shot === "redemption-missed") {
@@ -26,6 +56,7 @@ export function getLiveState(shots: Shot[], starter: 0 | 1, cupPositions: (numbe
     }
     if (shot === "redemption-made") {
       cups[turn] = 1
+      formations[turn] = null
       racks[turn].add(cupRows[0][0])
     }
     if (shot === "made" || shot === "redemption-made") {
@@ -39,7 +70,8 @@ export function getLiveState(shots: Shot[], starter: 0 | 1, cupPositions: (numbe
   }
 
   return {
-    cups, racks, attempts, makes, sequences, turn, winner,
+    cups, racks, formations, attempts, makes, sequences, turn, winner,
+    shuffleAvailable: cups.map((count, team) => count > 0 && count <= 3 && !shuffleUsed[team]),
     finished: winner !== null,
     redemption: winner === null && cups[turn] === 0,
   }
@@ -49,4 +81,48 @@ export type PublicGameScore = {
   revision: number
   status: "upcoming" | "live" | "final"
   cups: [number, number]
+  layouts?: [CupLayout | null, CupLayout | null]
+  stats?: [PublicTeamStats, PublicTeamStats]
+}
+
+type PublicTeamStats = { cupsSunk: number; shotSequence: Shot[] }
+
+export type CupLayout = { positions: number[]; formation: CupShuffle | null }
+
+export function publicGameScore(
+  score: { shots: Shot[]; revision: number; cupPositions?: (number | null)[]; shuffles?: (CupShuffle | null)[] },
+  starter: 0 | 1,
+): PublicGameScore {
+  const { cups, racks, formations, finished, makes, sequences } = getLiveState(score.shots, starter, score.cupPositions, score.shuffles)
+  const layout = (team: 0 | 1) => racks[team].size === cups[team]
+    ? { positions: [...racks[team]], formation: formations[team] }
+    : null
+
+  return {
+    revision: score.revision,
+    status: finished ? "final" : score.shots.length ? "live" : "upcoming",
+    cups: [cups[0], cups[1]],
+    layouts: [layout(0), layout(1)],
+    stats: [
+      { cupsSunk: makes[0], shotSequence: sequences[0] },
+      { cupsSunk: makes[1], shotSequence: sequences[1] },
+    ],
+  }
+}
+
+export function mergePublicGameScore(current: PublicGameScore | undefined, incoming: PublicGameScore): PublicGameScore {
+  if (!current || incoming.revision > current.revision) return incoming
+  if (incoming.revision < current.revision) return current
+  if (incoming.status !== current.status || incoming.cups.some((count, side) => count !== current.cups[side])) {
+    return incoming
+  }
+
+  return {
+    ...incoming,
+    stats: incoming.stats ?? current.stats,
+    layouts: [
+      incoming.layouts?.[0] ?? current.layouts?.[0] ?? null,
+      incoming.layouts?.[1] ?? current.layouts?.[1] ?? null,
+    ],
+  }
 }
