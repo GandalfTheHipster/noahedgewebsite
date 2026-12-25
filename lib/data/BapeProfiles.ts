@@ -523,7 +523,7 @@ export const BAPE_PROFILES: BapeProfile[] = [
   },
   {
     bapeID: 32,
-    firstName: "Steph",
+    firstName: "Stephanie",
     lastName: "Payne",
     gold: 0,
     silver: 0,
@@ -541,6 +541,19 @@ export const BAPE_PROFILES: BapeProfile[] = [
     bronze: 0,
     pointsAllTime: 0,
     avatarUrl: DEFAULT_BAPE_PROFILE_AVATAR,
+    country: [],
+  },
+  {
+    bapeID: 34,
+    firstName: "Connor",
+    lastName: "Lukosius",
+    gold: 0,
+    silver: 0,
+    bronze: 0,
+    pointsAllTime: 0,
+    avatarUrl: "https://lh3.googleusercontent.com/d/148HOwZoCFEoDfImDFDVBharyqNcsuwe8",
+    avatarAddedOn: "2026-12-25",
+    avatarIsAiGenerated: true,
     country: [],
   },
 ]

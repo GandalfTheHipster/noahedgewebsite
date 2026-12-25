@@ -52,21 +52,32 @@ const articleDetails = {
 
 export function BeerPongArticleArtwork({ slug, preview = false }: { slug: BeerPongArticleSlug; preview?: boolean }) {
   switch (slug) {
-    case "league-expansion":
+    case "league-expansion": {
+      const expansionTeams = BEERPONG_TEAMS.filter(({ code }) => code === "BAC" || code === "WIL")
       return (
-      <div
-        data-article-image
-        role="img"
-        aria-label="The league logo between two placeholder team crests marked with question marks"
-        className="h-full grid place-items-center bg-[radial-gradient(ellipse_at_center,#354963,#101622_80%)] px-3 text-white [container-type:inline-size]"
-      >
-        <div aria-hidden="true" className="flex w-full items-center justify-center gap-[clamp(0.5rem,2cqw,1.25rem)] [&>span]:grid [&>span]:h-[clamp(3.5rem,14cqw,6.5rem)] [&>span]:w-[clamp(2.5rem,10cqw,4.75rem)] [&>span]:shrink-0 [&>span]:grid-rows-[84%_1fr] [&>span]:place-items-center [&>span]:text-[clamp(2.25rem,8cqw,4rem)] [&>span]:font-bold [&>span]:leading-none [&>span]:[clip-path:polygon(0_0,100%_0,100%_68%,50%_100%,0_68%)]">
-          <span className="bg-sky-300/25 text-sky-100">?</span>
-          <Image loading={preview ? "eager" : undefined} src={BEERPONG_LEAGUE_LOGO} alt="" width={240} height={240} className="aspect-square w-full min-w-0 max-w-36 object-contain drop-shadow-lg" />
-          <span className="bg-amber-300/25 text-amber-100">?</span>
+        <div
+          data-article-image
+          role="img"
+          aria-label="The Bape Beer Pong League logo between the Bad Apples Club and Willetton BPC crests"
+          className="grid h-full place-items-center bg-[radial-gradient(ellipse_at_center,#354963,#101622_80%)] px-3 sm:px-6"
+        >
+          <div aria-hidden="true" className="grid w-full max-w-xl grid-cols-3 items-center gap-2 sm:gap-5">
+            <Image loading={preview ? "eager" : undefined} src={BEERPONG_LEAGUE_LOGO} alt="" width={240} height={240} className="col-start-2 row-start-1 aspect-square w-full object-contain drop-shadow-lg" />
+            {expansionTeams.map(({ code, logo }) => (
+              <Image
+                key={code}
+                loading={preview ? "eager" : undefined}
+                src={logo}
+                alt=""
+                width={240}
+                height={240}
+                className={`${code === "BAC" ? "col-start-1" : "col-start-3"} row-start-1 aspect-square w-full object-contain drop-shadow-lg`}
+              />
+            ))}
+          </div>
         </div>
-      </div>
       )
+    }
     case "kobe-kvrgic-merger": {
       const mergerTeams = BEERPONG_TEAMS.filter(({ code }) => code === "KOB" || code === "PCK")
       return (

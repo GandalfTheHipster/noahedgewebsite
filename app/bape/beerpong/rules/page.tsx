@@ -32,7 +32,7 @@ const rules = [
   {
     title: "Starting Play",
     content: (
-      <p>The higher-seeded side takes the first shot in every game.</p>
+      <p>In the 2027 regular season, the first-listed team takes the first shot. Each pair of clubs swaps who starts on the second gameday. In the playoffs, the higher-seeded team starts.</p>
     ),
   },
   {

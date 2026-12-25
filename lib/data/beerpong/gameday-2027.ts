@@ -2,7 +2,6 @@ import type { BeerPongFixture } from "./BeerPongFixture"
 import { gamedayDates2027 } from "./schedule-dates-2027"
 
 const startMinute = 18 * 60
-const endMinute = 23 * 60
 const tableCount = 2
 export const gamedaySlotMinutes = 20
 
@@ -10,11 +9,6 @@ function clockTime(minuteOfDay: number) {
   const hours = Math.floor(minuteOfDay / 60)
   const minutes = minuteOfDay % 60
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`
-}
-
-export const gamedayHours = {
-  start: clockTime(startMinute),
-  end: clockTime(endMinute),
 }
 
 export function formatGamedayTime(time: string) {
@@ -45,44 +39,41 @@ const gamedayResults: Partial<Record<number, Partial<Record<number, GamedayResul
 type Matchup = [teamA: string, teamB: string]
 type Slot = [table1: Matchup, table2: Matchup]
 
-// Teams rest every third slot, and each team plays five games on each table per day.
+// Each pair of slots gives all eight clubs one game. Each club has two back-to-backs per day.
 const gameday1Slots: Slot[] = [
-  [["DEM", "TAP"], ["HAR", "TUR"]],
-  [["HAR", "KOB"], ["TUR", "PCK"]],
-  [["KOB", "DEM"], ["PCK", "TAP"]],
-  [["TAP", "TUR"], ["DEM", "HAR"]],
-  [["HAR", "PCK"], ["TUR", "KOB"]],
-  [["KOB", "TAP"], ["PCK", "DEM"]],
-  [["DEM", "TUR"], ["TAP", "HAR"]],
-  [["TUR", "HAR"], ["KOB", "PCK"]],
-  [["TAP", "PCK"], ["DEM", "KOB"]],
-  [["HAR", "DEM"], ["TUR", "TAP"]],
-  [["PCK", "TUR"], ["KOB", "HAR"]],
-  [["TAP", "KOB"], ["DEM", "PCK"]],
-  [["TUR", "DEM"], ["HAR", "TAP"]],
-  [["PCK", "HAR"], ["KOB", "TUR"]],
-  [["PCK", "KOB"], ["TAP", "DEM"]],
+  [["TAP", "PCK"], ["DEM", "TUR"]],
+  [["BAC", "WIL"], ["HAR", "KOB"]],
+  [["DEM", "HAR"], ["KOB", "WIL"]],
+  [["TAP", "TUR"], ["PCK", "BAC"]],
+  [["PCK", "DEM"], ["TAP", "HAR"]],
+  [["TUR", "WIL"], ["KOB", "BAC"]],
+  [["WIL", "HAR"], ["TUR", "BAC"]],
+  [["KOB", "PCK"], ["DEM", "TAP"]],
+  [["DEM", "KOB"], ["TUR", "PCK"]],
+  [["HAR", "BAC"], ["WIL", "TAP"]],
+  [["BAC", "TAP"], ["HAR", "PCK"]],
+  [["WIL", "DEM"], ["TUR", "KOB"]],
+  [["HAR", "TUR"], ["BAC", "DEM"]],
+  [["TAP", "KOB"], ["PCK", "WIL"]],
 ]
 
-const gameday2Slots: Slot[] = [
-  [["KOB", "TAP"], ["PCK", "TUR"]],
-  [["TAP", "HAR"], ["KOB", "DEM"]],
-  [["HAR", "TUR"], ["DEM", "PCK"]],
-  [["PCK", "KOB"], ["TUR", "TAP"]],
-  [["TAP", "DEM"], ["KOB", "HAR"]],
-  [["HAR", "PCK"], ["DEM", "TUR"]],
-  [["TUR", "KOB"], ["PCK", "TAP"]],
-  [["DEM", "HAR"], ["TAP", "KOB"]],
-  [["PCK", "DEM"], ["TUR", "HAR"]],
-  [["TAP", "TUR"], ["KOB", "PCK"]],
-  [["DEM", "KOB"], ["HAR", "TAP"]],
-  [["PCK", "HAR"], ["TUR", "DEM"]],
-  [["KOB", "TUR"], ["TAP", "PCK"]],
-  [["DEM", "TAP"], ["HAR", "KOB"]],
-  [["TUR", "PCK"], ["HAR", "DEM"]],
-]
+// Swap tables and opening shots for the return fixtures, and mirror the time slots.
+const gameday2Slots = [...gameday1Slots].reverse().map(
+  ([[a, b], [c, d]]): Slot => [[d, c], [b, a]],
+)
 
 const slotsByRound = { 1: gameday1Slots, 2: gameday2Slots }
+
+export const gamedayHours = {
+  start: clockTime(startMinute),
+  end: clockTime(startMinute + gameday1Slots.length * gamedaySlotMinutes),
+}
+
+export const regularSeasonStarter = 0
+
+export function getGamedayFixtureKey({ round, game, teamA, teamB }: Pick<BeerPongFixture, "round" | "game" | "teamA" | "teamB">) {
+  return `${round}-${game}-${teamA}-${teamB}`
+}
 
 export const gamedays2027 = gamedayDates2027.map(({ round, ...event }) => ({
   ...event,

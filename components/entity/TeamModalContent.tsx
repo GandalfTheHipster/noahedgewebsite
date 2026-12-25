@@ -2,7 +2,9 @@ import Image from "next/image"
 import { Dialog } from "radix-ui"
 import { ArrowRight } from "lucide-react"
 
+import { EntityTrigger } from "@/components/entity/EntityTrigger"
 import { PersonProfileButton } from "@/components/entity/PersonProfileButton"
+import { BAPE_PROFILES } from "@/lib/data/BapeProfiles"
 import { BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
 import { BEERPONG_2025_26_ARCHIVE, getBeerPongPlayoffFinish } from "@/lib/data/beerpong/playoffs"
 
@@ -54,12 +56,16 @@ export function TeamModalContent({ teamCode }: TeamModalContentProps) {
           Players
         </h3>
         <div className="mt-3 flex flex-wrap gap-2">
-          {team.players.map((playerId) => (
-            <PersonProfileButton
-              key={playerId}
-              bapeID={String(playerId)}
-            />
-          ))}
+          {team.players.map((playerId) => {
+            if (!team.hidePlayerPortraits) return <PersonProfileButton key={playerId} bapeID={String(playerId)} />
+
+            const player = BAPE_PROFILES.find(({ bapeID }) => bapeID === playerId)
+            return player && (
+              <EntityTrigger key={playerId} type="person" id={String(playerId)} className="rounded-lg border px-3 py-2 text-sm font-medium hover:bg-muted">
+                {player.firstName} {player.lastName}
+              </EntityTrigger>
+            )
+          })}
         </div>
       </div>
 

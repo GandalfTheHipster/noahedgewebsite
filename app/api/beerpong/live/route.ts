@@ -1,11 +1,9 @@
 import { z } from "zod"
 
-import { BEERPONG_2025_26_STANDINGS } from "@/lib/data/beerpong/beerpong"
 import { newScoringToken, passcodeMatches, scoringDigest, scoringGame, ScoringStorageError, undoScoringShot } from "@/lib/data/beerpong/supabase-live-storage"
-import { gamedays2027 } from "@/lib/data/beerpong/gameday-2027"
+import { gamedays2027, getGamedayFixtureKey, regularSeasonStarter as starter } from "@/lib/data/beerpong/gameday-2027"
 import { getLiveState, lastShotTeam, shuffleOptions, shuffledCupPositions } from "@/lib/data/beerpong/live-scoring"
 
-const seeds = BEERPONG_2025_26_STANDINGS.map(({ code }) => code)
 const requestBody = z.discriminatedUnion("action", [
   z.object({ action: z.literal("reset"), fixture: z.string(), passcode: z.string().min(1).max(128), revision: z.number().int().nonnegative() }),
   z.object({ action: z.literal("unlock"), fixture: z.string(), team: z.string(), passcode: z.string().regex(/^\d{6}$/) }),
@@ -29,7 +27,7 @@ const requestBody = z.discriminatedUnion("action", [
 ])
 
 function getFixture(key: string) {
-  return gamedays2027.flatMap((day) => day.fixtures).find(({ round, game }) => key === `${round}-${game}`)
+  return gamedays2027.flatMap((day) => day.fixtures).find((fixture) => key === getGamedayFixtureKey(fixture))
 }
 
 function teamPasscode(team: string) {
@@ -110,7 +108,6 @@ export async function POST(request: Request) {
     if (stored.status !== 200) return scoringFailure(stored.status)
     if (revision !== stored.score.revision) return fail("The game changed. Wait for the latest score and try again.", 409)
 
-    const starter = seeds.indexOf(fixture.teamA) < seeds.indexOf(fixture.teamB) ? 0 : 1
     if (input.data.action === "undo") {
       const lastTeam = lastShotTeam(stored.score.shots, starter)
       if (lastTeam === null || team !== teams[lastTeam]) {

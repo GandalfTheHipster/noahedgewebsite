@@ -3,6 +3,8 @@
 import Image from "next/image"
 import { useState, type CSSProperties, type ReactNode } from "react"
 
+import { BEERPONG_LEAGUE_LOGO } from "@/lib/data/beerpong/beerpong"
+
 type FixtureListProps = {
   teams: { code: string; name: string; logo?: string; color?: string }[]
   fixtures: { game: number; teamA: string; teamB: string; card: ReactNode }[]
@@ -38,7 +40,8 @@ export function FixtureList({ teams, fixtures }: FixtureListProps) {
             style={{ "--team-color": color ?? "hsl(var(--muted-foreground))" } as CSSProperties}
             className="relative grid size-12 shrink-0 place-items-center rounded-sm pb-1 text-xs font-bold after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-[var(--team-color)] after:opacity-0 hover:after:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:after:opacity-100"
           >
-            {logo ? <Image src={logo} alt="" width={36} height={36} className="size-9 object-contain" /> : code}
+            {logo && <Image src={logo} alt="" width={36} height={36} className={logo === BEERPONG_LEAGUE_LOGO ? "size-6 object-contain" : "size-9 object-contain"} />}
+            {(!logo || logo === BEERPONG_LEAGUE_LOGO) && <span aria-hidden="true">{code}</span>}
           </button>
         ))}
       </div>

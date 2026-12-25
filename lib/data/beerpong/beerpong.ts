@@ -12,6 +12,7 @@ export type LeagueTeam = {
   l: number
   netCups: number
   players: number[]
+  hidePlayerPortraits?: boolean
 }
 
 export const BEERPONG_LEAGUE_LOGO = "https://lh3.googleusercontent.com/d/1wre_04fUNAqtreLqTUti-vuWVXCf1AW8"
@@ -104,15 +105,55 @@ export const BEERPONG_2025_26_TEAMS: LeagueTeam[] = [
   },
 ]
 
-export const BEERPONG_TEAMS = BEERPONG_2025_26_TEAMS.map((team): LeagueTeam => {
-  if (team.code !== "DEM") return team
+const updatedTeamLogos: Record<string, string | undefined> = {
+  DEM: "https://lh3.googleusercontent.com/d/15w5BOJxr7y2bkyLB61jYiEUgfU8VgaJH",
+  TAP: "https://lh3.googleusercontent.com/d/1nuBGT4wAyLNSi0ZYJsqeVal4kiq1EBWQ",
+  TUR: "https://lh3.googleusercontent.com/d/1copz9Gb1R1KU1epASSzjQ-IgEd-FLQqJ",
+}
+
+const returningTeams = BEERPONG_2025_26_TEAMS.map((team): LeagueTeam => {
+  const logo = updatedTeamLogos[team.code]
+  if (!logo) return team
 
   return {
     ...team,
-    logo: "https://lh3.googleusercontent.com/d/10uDrcMwFIkZJNfqCUSluHqAx5XGzCtxI",
+    logo,
     previousLogos: [{ src: team.logo, label: "2025–26" }, ...(team.previousLogos ?? [])],
   }
 })
+
+export const BEERPONG_TEAMS: LeagueTeam[] = [
+  ...returningTeams,
+  {
+    name: "Bad Apples Club",
+    shortName: "Bad Apples",
+    code: "BAC",
+    logo: "https://lh3.googleusercontent.com/d/10i75LeRmheEZeY_-if68JXPypm0OEutD",
+    color: "#619b36",
+    establishedYear: 2027,
+    mp: 0,
+    pts: 0,
+    w: 0,
+    l: 0,
+    netCups: 0,
+    players: [32, 34, 24],
+    hidePlayerPortraits: true,
+  },
+  {
+    name: "Willetton BPC",
+    shortName: "Willetton",
+    code: "WIL",
+    logo: "https://lh3.googleusercontent.com/d/1o0rwM2rmsHCCIk7olukAiCB4RJ9JRP7o",
+    color: "#e76227",
+    establishedYear: 2027,
+    mp: 0,
+    pts: 0,
+    w: 0,
+    l: 0,
+    netCups: 0,
+    players: [23, 17, 21],
+  },
+]
 
 type StandingTotals = Pick<LeagueTeam, "pts" | "w" | "netCups">
 

@@ -2,8 +2,7 @@ import { ChevronRight } from "lucide-react"
 import Image from "next/image"
 
 import { TeamLink } from "@/components/entity/TeamLink"
-import { BEERPONG_2025_26_STANDINGS } from "@/lib/data/beerpong/beerpong"
-import { formatGamedayTime, type gamedays2027 } from "@/lib/data/beerpong/gameday-2027"
+import { formatGamedayTime, getGamedayFixtureKey, regularSeasonStarter, type gamedays2027 } from "@/lib/data/beerpong/gameday-2027"
 import { SeasonTeamRecord } from "../../season-standings"
 
 import { FixtureDialog } from "./fixture-dialog"
@@ -13,8 +12,6 @@ import { PublicScore } from "./scoreboard"
 
 type Fixture = (typeof gamedays2027)[number]["fixtures"][number]
 type Team = { name: string; logo: string; color: string }
-
-const gamedaySeeds = new Map(BEERPONG_2025_26_STANDINGS.map(({ code }, index) => [code, index + 1]))
 
 function FixtureTeam({ code, team, inDialog, game, side, shots }: {
   code: string
@@ -114,13 +111,13 @@ export function FixtureCard({ fixture, teams }: {
     >
       {!final ? (
         <LiveTracker
-          fixture={`${fixture.round}-${game}`}
+          fixture={getGamedayFixtureKey(fixture)}
           game={game}
           teams={[
             { code: fixture.teamA, name: teams[0]?.name ?? fixture.teamA, logo: teams[0]?.logo, color: teams[0]?.color },
             { code: fixture.teamB, name: teams[1]?.name ?? fixture.teamB, logo: teams[1]?.logo, color: teams[1]?.color },
           ]}
-          starter={(gamedaySeeds.get(fixture.teamA) ?? Infinity) < (gamedaySeeds.get(fixture.teamB) ?? Infinity) ? 0 : 1}
+          starter={regularSeasonStarter}
           matchup={<Matchup fixture={fixture} teams={teams} inDialog />}
         />
       ) : (

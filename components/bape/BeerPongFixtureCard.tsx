@@ -1,4 +1,5 @@
 import Image from "next/image"
+import type { ReactNode } from "react"
 
 import { BapePanel } from "@/components/bape/BapePageChrome"
 import { TeamLink } from "@/components/entity/TeamLink"
@@ -51,8 +52,10 @@ function getFixtureNumber(fixture: (typeof BEERPONG_FIXTURES)[number]) {
 
 export function BeerPongFixtureCard({
   fixture,
+  scheduleLabel,
 }: {
   fixture: (typeof BEERPONG_FIXTURES)[number]
+  scheduleLabel?: ReactNode
 }) {
   const isCompleted = fixture.status === "completed"
   const teamAWon =
@@ -63,13 +66,13 @@ export function BeerPongFixtureCard({
     isCompleted && fixture.scoreA !== null && fixture.scoreB !== null
       ? fixture.scoreB > fixture.scoreA
       : false
-  const fixtureNumber = getFixtureNumber(fixture)
+  const fixtureNumber = scheduleLabel ? 0 : getFixtureNumber(fixture)
 
   return (
     <BapePanel className="p-4 transition hover:-translate-y-0.5 hover:shadow-md">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span>Regular season</span>
+          <span>{scheduleLabel ?? "Regular season"}</span>
           {fixtureNumber > 0 ? (
             <>
               <span>/</span>
