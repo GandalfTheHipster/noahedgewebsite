@@ -14,6 +14,7 @@ type OlympicsEditionCardProps = {
   data: OlympicPageData
   status: string
   disabled?: boolean
+  showMvp?: boolean
   logo?: CompetitionCardLogo
 }
 
@@ -22,6 +23,7 @@ export function OlympicsEditionCard({
   data,
   status,
   disabled = false,
+  showMvp = true,
   logo,
 }: OlympicsEditionCardProps) {
   const accent = data.date === "2021" ? "orange" : data.date === "2023" ? "sky" : "violet"
@@ -47,14 +49,14 @@ export function OlympicsEditionCard({
               ) : "TBA"}
             </dd>
           </div>
-          <div>
+          {showMvp && <div>
             <dt className="text-xs font-medium text-muted-foreground">MVP</dt>
             <dd className="text-sm font-medium">
               {data.mvp ? (
                 <PersonProfileButtonByName name={data.mvp} className={competitionResultProfile} />
               ) : "TBA"}
             </dd>
-          </div>
+          </div>}
         </dl>
       )}
     >

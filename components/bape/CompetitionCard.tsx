@@ -74,7 +74,7 @@ export function CompetitionCard({
 
   return (
     <article className="group/card relative isolate flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow focus-within:shadow-md hover:shadow-md">
-      <div className="relative aspect-[2/1] max-h-48 overflow-hidden bg-muted">
+      <div className="relative aspect-[2/1] w-full max-h-48 shrink-0 overflow-hidden bg-muted">
         <Image
           src={photo}
           alt=""
