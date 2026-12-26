@@ -100,24 +100,8 @@ export function BeerPongArticleArtwork({ slug, preview = false }: { slug: BeerPo
       )
     }
     case CHRISTMAS_DAY_CEASEFIRE.slug:
-    case "kobe-kvrgic-merger": {
-      const codes = slug === CHRISTMAS_DAY_CEASEFIRE.slug ? ["PCK", "KOB", "TUR", "DEM"] : ["KOB", "PCK"]
-      const mergerTeams = codes.flatMap((code) => BEERPONG_TEAMS.find((team) => team.code === code) ?? [])
-      return (
-      <div data-article-image className="h-full flex items-center justify-center gap-4 bg-[radial-gradient(ellipse_at_center,#40335b,#101622_75%)] px-3">
-        {mergerTeams.map(({ code, logo, name }) => (
-          <div
-            key={code}
-            className={slug === CHRISTMAS_DAY_CEASEFIRE.slug
-              ? "w-[15%] max-w-24"
-              : "min-w-0 max-w-36 flex-1"}
-          >
-            <Image loading={preview ? "eager" : undefined} src={logo} alt={`${name} crest`} width={240} height={240} className="aspect-square w-full object-contain drop-shadow-lg" />
-          </div>
-        ))}
-      </div>
-      )
-    }
+    case "kobe-kvrgic-merger":
+      return <MergerCrests confirmed={slug === CHRISTMAS_DAY_CEASEFIRE.slug} />
     case "taplin-championship": {
       const { champion, photo } = BEERPONG_2025_26_ARCHIVE
       return (
@@ -139,6 +123,42 @@ export function BeerPongArticleArtwork({ slug, preview = false }: { slug: BeerPo
   }
 }
 
+
+function MergerCrests({ confirmed }: { confirmed: boolean }) {
+  const crestCodes = confirmed ? ["PCK", "KOB", "TUR", "DEM"] : ["KOB", "PCK"]
+  const crests = crestCodes.flatMap((code) => {
+    const team = BEERPONG_TEAMS.find((team) => team.code === code)
+    return team ? [team] : []
+  })
+
+  return (
+    <div
+      data-article-image
+      role="img"
+      aria-label={crests.map(({ name }) => name).join(", ") + " team crests"}
+      className={`grid h-full place-items-center px-5 sm:px-8 ${confirmed
+        ? "bg-[radial-gradient(ellipse_at_center,#554769,#171522_80%)]"
+        : "bg-[radial-gradient(ellipse_at_center,#4a3d60,#171522_80%)]"}`}
+    >
+      <div
+        aria-hidden="true"
+        className={`grid w-full items-center gap-3 sm:gap-6 ${confirmed ? "max-w-xl grid-cols-4" : "max-w-xs grid-cols-2"}`}
+      >
+        {crests.map(({ code, logo }) => (
+          <div key={code} className="relative aspect-square">
+            <Image
+              src={logo}
+              alt=""
+              fill
+              sizes={confirmed ? "(min-width: 640px) 130px, 22vw" : "(min-width: 640px) 150px, 36vw"}
+              className="object-contain drop-shadow-lg"
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export function BeerPongArticle({ slug }: { slug: BeerPongArticleSlug }) {
   const title = beerPongArticleTitles[slug]

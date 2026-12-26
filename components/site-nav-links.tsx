@@ -4,11 +4,11 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { cn } from "@/lib/utils"
-import { CupAnimation, TrophyAnimation } from "./sports-animations"
+import { CupAnimation, PortraitAnimation, TrophyAnimation } from "./sports-animations"
 import styles from "./site-nav.module.css"
 
 const navItems = [
-  { href: "/", label: "Home" },
+  { href: "/", label: "Home", className: styles.home, Animation: PortraitAnimation },
   { href: "/olympics", label: "Olympics", className: styles.olympics, Animation: TrophyAnimation },
   { href: "/beerpong", label: "Beer Pong", className: styles.beerPong, Animation: CupAnimation },
 ]
@@ -30,14 +30,13 @@ export function SiteNavLinks() {
             href={href}
             aria-current={isCurrentPage ? "page" : isActive ? "location" : undefined}
             className={cn(
-              "relative flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2 py-2 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:min-h-9 md:flex-none md:px-3",
+              "relative flex min-h-11 min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2 py-2 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-[360px]:text-[13px] md:min-h-9 md:flex-none md:px-3 md:py-1.5",
               isActive ? "bg-muted text-foreground ring-1 ring-inset ring-border/60" : "text-muted-foreground",
-              href === "/" && "md:hidden",
               className,
             )}
           >
             {label}
-            {Animation && <Animation />}
+            <Animation />
           </Link>
         )
       })}

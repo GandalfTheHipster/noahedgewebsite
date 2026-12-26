@@ -93,28 +93,68 @@ export function getBeerPongPlayoffFinish(teamCode: string) {
 }
 
 const champion = BEERPONG_2025_26_TEAMS.find((team) => team.code === "TAP")
+const runnerUp = BEERPONG_2025_26_TEAMS.find((team) => getBeerPongPlayoffFinish(team.code) === "Runner-up")
 const minorPremiers = BEERPONG_2025_26_TEAMS.find((team) => team.code === "DEM")
 
-if (!champion || !minorPremiers) {
-  throw new Error("Champion and minor premiers must be included in the Beer Pong team list.")
+if (!champion || !runnerUp || !minorPremiers) {
+  throw new Error("Champion, runner-up and minor premiers must be included in the Beer Pong team list.")
 }
 
-const seasonPhotoIds = [
-  "1NB1Gy7HebWr8TxVFi20xr75CxwAmO3Gl",
-  "1WqWOFlCymM7mjB3uwG9UZFFmVJNtOkcW",
-  "1h5iBOa6lgi37IybsmUTbiZpGwxbMBnd-",
-  "18OQ7rz2wSUzOm2-j5F2m5Tso1G8LAYpp",
-  "1h4n3PVrhG7gpKjDsZJGvHm4gxnFuLlRQ",
-  "1VTt4xTLZC9KQ8acwsOPpscJi3SJiiRDt",
-  "1WIOUTkbzELAFxVzLnjuuqfDsl1UJGuWU",
+const seasonCoverPhotoId = "18OQ7rz2wSUzOm2-j5F2m5Tso1G8LAYpp"
+
+const seasonPhotoGroups = [
+  {
+    title: "2026",
+    ids: [
+      "1WqWOFlCymM7mjB3uwG9UZFFmVJNtOkcW",
+      "1h5iBOa6lgi37IybsmUTbiZpGwxbMBnd-",
+      seasonCoverPhotoId,
+      "1h4n3PVrhG7gpKjDsZJGvHm4gxnFuLlRQ",
+      "1VTt4xTLZC9KQ8acwsOPpscJi3SJiiRDt",
+      "1WIOUTkbzELAFxVzLnjuuqfDsl1UJGuWU",
+      "1NB1Gy7HebWr8TxVFi20xr75CxwAmO3Gl",
+    ],
+  },
+  {
+    title: "2025",
+    ids: [
+      "1EKlUqjQY7YkXGOFplDWbuk1zDur3mKgn",
+      "1zYE03aaDzqXoMgBQEewEkltOWxV7xggH",
+      "1c2n9j097JQ3xpo-SLJfvs-U2yeNT1y4c",
+      "19USBIsv6ZoNPZ8JdH_pMyxE5FBmP1Dkb",
+      "1tGgN3YtggBnGNXRPf1SY96w-SCVbalgT",
+      "1SH77ZHSBLdhbk6gyAIDHXG5MLQA5CX8U",
+      "1F_GT1gxFpTrYgP2jU42OYFVDHIV9vvTv",
+      "1-1j264wbiKqdMCCsXC4IdIp6A1xxzOAt",
+    ],
+  },
+  {
+    title: "2024",
+    ids: [
+      "1NFYMTLcj6jMLe1HG7wZekP9tYSzuosCZ",
+      "1YPfU-yn9T3aAlNFfENS6edPAohZMBik4",
+      "1BtMH1buUvrcbpRGpTNBas6YDN45U-nUt",
+      "1KS3nUI3UE9JouqQtBYcPoAgVOzkOHx4g",
+      "1g5SvC72DjT_ItXFw3nq0wj8HpCkgDehb",
+      "1owQNMYG8EVbBI_X846bMwwe5qABwytr-",
+      "1x51JQKfEfRiai4_0iZWT7I1xodaasdno",
+      "1ix56_cjC0_CeuLZhY_JkCa0G2cifO64X",
+      "1jqkwpy6z6W2P4p6jLFIwTlpzIaQPNOIX",
+      "1BHxWssPIYAN37lykyatE6DoA3o0OW67B",
+    ],
+  },
 ]
 
 export const BEERPONG_2025_26_ARCHIVE = {
   season: "2026",
   title: "2026 Season",
-  images: seasonPhotoIds.map((id) => ({ src: `https://lh3.googleusercontent.com/d/${id}` })),
-  photo: `https://lh3.googleusercontent.com/d/${seasonPhotoIds[3]}`,
+  photoGroups: seasonPhotoGroups.map(({ title, ids }) => ({
+    title,
+    images: ids.map((id) => ({ src: `https://lh3.googleusercontent.com/d/${id}` })),
+  })),
+  photo: `https://lh3.googleusercontent.com/d/${seasonCoverPhotoId}`,
   champion,
+  runnerUp,
   minorPremiers,
 } as const
 

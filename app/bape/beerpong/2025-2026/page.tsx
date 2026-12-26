@@ -8,13 +8,13 @@ import {
   BapePageShell,
   BapeSectionHeader,
 } from "@/components/bape/BapePageChrome"
-import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
 import { BeerPongPlayoffBracket } from "@/components/bape/BeerPongPlayoffBracket"
 import { BeerPongLeagueTable } from "@/components/bape/BeerPongLeagueTable"
 import { BeerPongPointsChart } from "@/components/bape/BeerPongPointsChart"
 import { BeerPongSeasonResults } from "@/components/bape/BeerPongSeasonResults"
 import { OlympicsImageGallery } from "@/components/bape/OlympicsImageGallery"
 import { EntityTrigger } from "@/components/entity/EntityTrigger"
+import { TeamProfileButton } from "@/components/entity/TeamProfileButton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { BAPE_PROFILES, getBapeProfileAvatar } from "@/lib/data/BapeProfiles"
 import { BEERPONG_LEAGUE_LOGO, BEERPONG_2025_26_TEAMS } from "@/lib/data/beerpong/beerpong"
@@ -31,7 +31,12 @@ export default function BeerPongSeasonArchivePage({
 }: {
   searchParams: Promise<{ tab?: string | string[] }>
 }) {
-  const { champion, images, minorPremiers, photo, title } = BEERPONG_2025_26_ARCHIVE
+  const { champion, minorPremiers, photo, photoGroups, runnerUp, season } = BEERPONG_2025_26_ARCHIVE
+  const seasonHonours = [
+    { label: "Champion", team: champion },
+    { label: "Runner-Up", team: runnerUp },
+    { label: "Minor Premier", team: minorPremiers },
+  ]
   const honoursOrder = [champion.code, minorPremiers.code]
   const getHonoursRank = (code: string) => {
     const rank = honoursOrder.indexOf(code)
@@ -128,28 +133,41 @@ export default function BeerPongSeasonArchivePage({
   return (
     <BapePageShell>
       <div className="flex flex-col gap-5 sm:gap-8">
-        <BeerPongPageHeader seasonTitle={title} />
-        <section className="overflow-hidden rounded-[1.5rem] border border-border/70 bg-card shadow-sm">
-          <div className="relative isolate grid min-h-28 place-items-center overflow-hidden bg-muted/30 sm:min-h-52">
+        <header className="overflow-hidden rounded-[1.5rem] border border-border/70 bg-card shadow-sm">
+          <div className="relative isolate flex min-h-40 items-center justify-center gap-3 overflow-hidden bg-[#40111b] px-4 py-5 text-6xl font-extrabold text-white sm:min-h-52 sm:gap-4 sm:px-8 sm:text-9xl">
             <Image
               src={photo}
               alt=""
               fill
               priority
-              sizes="(max-width: 1280px) 100vw, 1240px"
-              className="-z-20 object-cover object-[center_35%] sm:scale-105 sm:opacity-65 sm:blur-[2px]"
+              sizes="(max-width: 1152px) 100vw, 1088px"
+              className="-z-20 scale-105 object-cover object-[center_35%] blur-[2px]"
             />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-br from-background/65 to-background/20" />
-            <Image
-              src={BEERPONG_LEAGUE_LOGO}
-              alt=""
-              width={280}
-              height={280}
-              sizes="(min-width: 640px) 128px, 80px"
-              className="size-20 object-contain drop-shadow-lg sm:size-32"
-            />
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[#781c2d]/60" />
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/35" />
+            <div className="flex h-[1.04cap] w-[0.946cap] shrink-0 items-center justify-center overflow-hidden drop-shadow-lg">
+              <Image
+                src={BEERPONG_LEAGUE_LOGO}
+                alt=""
+                width={128}
+                height={128}
+                sizes="(min-width: 640px) 96px, 48px"
+                className="size-[1.05cap] max-w-none shrink-0"
+              />
+            </div>
+            <h1 className="-translate-y-[0.032cap] leading-[1cap] tracking-tight">{season}</h1>
           </div>
-        </section>
+          <dl className="grid gap-4 border-t border-border/70 p-5 sm:grid-cols-3 sm:gap-6 sm:p-6">
+            {seasonHonours.map(({ label, team }) => (
+              <div key={label} className="flex min-w-0 flex-col items-center text-center">
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">{label}</dt>
+                <dd className="mt-2 w-fit max-w-full">
+                  <TeamProfileButton code={team.code} logo={team.logo} compact showMeta={false} labelMode="full" />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </header>
 
         <Suspense fallback={<p className="text-sm text-muted-foreground">Loading season archive…</p>}>
           <SeasonArchiveTabs searchParams={searchParams}>
@@ -183,13 +201,14 @@ export default function BeerPongSeasonArchivePage({
               <SeasonStats />
             </TabsContent>
 
-            <TabsContent value="images" className="min-w-0 space-y-5">
+            <TabsContent value="images" className="min-w-0 space-y-6">
               <BapeSectionHeader title="Season photos" />
-              <OlympicsImageGallery
-                title="2026 Beer Pong League"
-                images={images}
-                showDirectLink
-              />
+              {photoGroups.map(({ title, images }) => (
+                <section key={title} className="space-y-3 border-t border-border/60 pt-4">
+                  <h3 className="text-lg font-semibold tracking-tight sm:text-xl">{title}</h3>
+                  <OlympicsImageGallery title={`Beer Pong League · ${title}`} images={images} showDirectLink paginated />
+                </section>
+              ))}
             </TabsContent>
           </SeasonArchiveTabs>
         </Suspense>

@@ -302,11 +302,6 @@ export const BAPE_PROFILES: BapeProfile[] = [
     avatarIsAiGenerated: true,
     portraitHistory: [
       {
-        imageUrl: "/images/players/ZRdGNWdm-hs-noah.webp",
-        addedOn: "2026-10-10",
-        swappedOutOn: "2026-12-09",
-      },
-      {
         imageUrl: "https://lh3.googleusercontent.com/d/1e0IQe2sWGfDXWauEkZUkYUfxN0z09xfR",
         addedOn: "2021",
         isAiGenerated: false,

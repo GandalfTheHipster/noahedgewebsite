@@ -26,6 +26,7 @@ function PlayoffTeamRow({
   winner,
   champion,
   featured,
+  spacious,
   linkTeam = true,
 }: {
   code: string | null
@@ -35,12 +36,14 @@ function PlayoffTeamRow({
   winner: boolean
   champion?: boolean
   featured?: boolean
+  spacious?: boolean
   linkTeam?: boolean
 }) {
   return (
     <span
       className={cn(
         "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-2 py-1 xl:gap-3 xl:rounded-xl xl:border xl:px-2.5 xl:py-2",
+        spacious && "min-h-14 px-3 py-2 xl:min-h-16 xl:px-3 xl:py-2.5",
         featured && "xl:grid-cols-[minmax(0,1fr)_4rem] xl:gap-4 xl:px-4 xl:py-3",
         champion
           ? "border-foreground/30 bg-muted text-foreground"
@@ -64,13 +67,14 @@ function PlayoffTeamRow({
                 labelMode="full"
                 className={cn(
                   "min-h-8 w-full text-sm max-xl:[&_img]:size-6",
+                  spacious && "min-h-9 max-xl:[&_img]:size-9",
                   featured && "xl:justify-center xl:[&_img]:size-20 xl:[&>span]:hidden",
                   winner && "text-foreground [&_span]:text-foreground",
                 )}
               />
             </span> : (
               <span className="flex min-h-8 min-w-0 items-center gap-2 text-sm font-semibold">
-                <Image src={team.logo} alt="" width={28} height={28} className="size-7 shrink-0 object-contain" />
+                <Image src={team.logo} alt="" width={spacious ? 36 : 28} height={spacious ? 36 : 28} className={cn("shrink-0 object-contain", spacious ? "size-9" : "size-7")} />
                 <span>{team.name}</span>
               </span>
             )}
@@ -113,6 +117,7 @@ function MatchCard({ match, teams, scheduleDate, tracking }: {
           score={tracking?.score?.status === "live" ? tracking.score.cups[0] : match.scoreA}
           winner={wonA}
           featured={featured}
+          spacious={Boolean(scheduleDate)}
           champion={isFinal && wonA}
           linkTeam={linkTeam}
         />
@@ -123,6 +128,7 @@ function MatchCard({ match, teams, scheduleDate, tracking }: {
           score={tracking?.score?.status === "live" ? tracking.score.cups[1] : match.scoreB}
           winner={wonB}
           featured={featured}
+          spacious={Boolean(scheduleDate)}
           champion={isFinal && wonB}
           linkTeam={linkTeam}
         />
@@ -137,7 +143,7 @@ function MatchCard({ match, teams, scheduleDate, tracking }: {
         description={<time dateTime={scheduleDate}>{matchDate.format(new Date(scheduleDate))}</time>}
         card={
           <>
-            <span className="flex items-center justify-between gap-3 border-b bg-muted/30 px-4 py-2.5 text-xs font-semibold">
+            <span className="flex items-center justify-between gap-3 border-b bg-muted/30 px-4 py-3 text-sm font-semibold">
               {match.label}
               <span className="flex items-center gap-2 text-muted-foreground">
                 {tracking?.score?.status === "live" && <span className="text-red-600 dark:text-red-400">Live</span>}
@@ -184,7 +190,7 @@ function RoundColumn({
 }) {
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5 xl:gap-3", className)}>
-      <p className="px-1 text-sm font-semibold tracking-tight text-muted-foreground">
+      <p className={cn("px-1 text-sm font-semibold tracking-tight text-muted-foreground", scheduleDate && "max-sm:text-center")}>
         {title}
       </p>
       <div className="grid gap-1.5 sm:grid-cols-2 xl:grid-cols-1 xl:gap-3">

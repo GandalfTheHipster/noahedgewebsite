@@ -45,7 +45,7 @@ export default async function BeerPongGamedayPage({ params }: GamedayPageProps) 
 
   return (
     <BapePageShell>
-      <div className="space-y-6 sm:space-y-8">
+      <div className="space-y-4 sm:space-y-8">
         <BeerPongPageHeader titleAs="p" mobileScheduleNav={<BeerPongScheduleNav currentHref={gameday.href} />} />
 
         <BeerPongScheduleBanner title={gameday.label} date={gameday.date} compactOnMobile>

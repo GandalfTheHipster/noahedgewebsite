@@ -17,13 +17,13 @@ export function BeerPongPageHeader({
   return (
     <header className="flex flex-col gap-4 sm:gap-5">
       <BapePageTitle as={titleAs}>
-        <span className="flex items-center justify-center gap-3 font-extrabold sm:inline">
+        <span className="flex items-center justify-center gap-3 font-extrabold sm:justify-start sm:gap-4">
           <Image
             src={BEERPONG_LEAGUE_LOGO}
             alt=""
             width={64}
             height={64}
-            className="size-12 shrink-0 object-contain sm:hidden"
+            className="size-12 shrink-0 object-contain sm:size-14"
           />
           {seasonTitle ? <span>{seasonTitle}</span> : (
             <>

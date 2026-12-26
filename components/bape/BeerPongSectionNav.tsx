@@ -34,7 +34,7 @@ export function BeerPongSectionNav({ mobileScheduleNav }: { mobileScheduleNav?: 
 
   return (
     <SectionNavTakeover sport="beerpong" mobileSecondaryNav={mobileScheduleNav}>
-      <nav aria-label="Beer Pong League" className="flex w-full border-b border-border/70 sm:w-fit sm:gap-6">
+      <nav aria-label="Beer Pong League" className="flex w-full border-b border-border/70 sm:gap-6">
         {items.map((item) => {
           const isCurrentPage = pathname === item.href
           const isActive = isCurrentPage || (item.label === "Schedule" && isScheduleDetail) ||

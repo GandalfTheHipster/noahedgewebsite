@@ -2,6 +2,7 @@ import { CalendarDays } from "lucide-react"
 import Image from "next/image"
 import type { ReactNode } from "react"
 
+import { TURNBULL_2023_TABLE_PHOTO } from "@/lib/data/beerpong/turnbull-2023"
 import { cn } from "@/lib/utils"
 
 const fullDate = new Intl.DateTimeFormat("en-AU", { dateStyle: "full", timeZone: "UTC" })
@@ -19,7 +20,7 @@ export function BeerPongScheduleBanner({ title, date, compactOnMobile = false, c
     )}>
       <div className={cn("absolute inset-0 -z-10", compactOnMobile && "max-sm:hidden")}>
         <Image
-          src="/images/bbpl/league-pass/table.webp"
+          src={TURNBULL_2023_TABLE_PHOTO}
           alt=""
           fill
           sizes="(min-width: 640px) 65vw, 100vw"

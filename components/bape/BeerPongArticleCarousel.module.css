@@ -8,12 +8,12 @@
 
 .slide {
   grid-area: 1 / 1;
-  opacity: 0;
+  visibility: hidden;
 }
 
 .slide[data-active="true"] {
   z-index: 1;
-  opacity: 1;
+  visibility: visible;
 }
 
 .carousel article > a {
@@ -87,10 +87,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .slide {
-    transition: opacity 450ms ease-in-out;
-  }
-
   .slide[data-active="true"] [data-article-image] {
     animation: article-image-zoom 8s linear both;
   }

@@ -5,7 +5,7 @@ import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
 import { CompetitionCard, competitionResultProfile } from "@/components/bape/CompetitionCard"
 import { PersonProfileButtonByName } from "@/components/entity/PersonProfileButton"
 import { TeamProfileButton } from "@/components/entity/TeamProfileButton"
-import { BEERPONG_2025_26_TEAMS, BEERPONG_2027_TEAMS, BEERPONG_LEAGUE_LOGO } from "@/lib/data/beerpong/beerpong"
+import { BEERPONG_LEAGUE_LOGO } from "@/lib/data/beerpong/beerpong"
 import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
 import { TURNBULL_2023 } from "@/lib/data/beerpong/turnbull-2023"
 
@@ -23,24 +23,21 @@ export default function BeerPongHistoryPage() {
       <div className="flex flex-col gap-5 sm:gap-8">
         <BeerPongPageHeader />
 
-        <section aria-label="Seasons and tournaments">
+        <section aria-label="Seasons and tournaments" className="[&_article_h3]:text-xl [&_article_h3+p]:text-base">
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
             <CompetitionCard
               href="/beerpong"
               title="2027 Season"
               subtitle="Bape Beer Pong League"
+              photo="https://lh3.googleusercontent.com/d/1vvGCvcZfyqnXGDYMCKJ6yOa9wF0N9z4c"
+              photoPosition="center 36%"
+              tintPhoto
               logo={BEERPONG_LEAGUE_LOGO}
               logoOverPhoto
-              teamLogos={BEERPONG_2027_TEAMS}
+              photoYear="2027"
               accent="green"
-              titleAside={
-                <dl className="shrink-0">
-                  <dt className="text-xs font-medium text-muted-foreground">Status</dt>
-                  <dd className="text-sm font-medium text-white">Preseason</dd>
-                </dl>
-              }
             />
-            {pastSeasons.map(({ title, href, photo, champion }) => (
+            {pastSeasons.map(({ title, href, photo, champion, season }) => (
               <CompetitionCard
                 key={href}
                 href={href}
@@ -50,7 +47,7 @@ export default function BeerPongHistoryPage() {
                 tintPhoto
                 logo={BEERPONG_LEAGUE_LOGO}
                 logoOverPhoto
-                teamLogos={BEERPONG_2025_26_TEAMS}
+                photoYear={season}
                 accent="maroon"
                 titleAside={
                   <dl className="grid max-w-[45%] shrink-0 gap-2 [&_dd>button]:relative [&_dd>button]:z-20">

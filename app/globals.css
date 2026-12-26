@@ -109,10 +109,6 @@
   }
 }
 
-.site-navigation {
-  opacity: var(--site-nav-opacity, 1);
-}
-
 /* Crop the Dempsey crest to its visible artwork in every logo slot.
    Match its asset ID in both direct and Next.js-optimized image URLs. */
 img[src*="15w5BOJxr7y2bkyLB61jYiEUgfU8VgaJH"] {
@@ -126,12 +122,6 @@ img[src*="15w5BOJxr7y2bkyLB61jYiEUgfU8VgaJH"] {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .site-navigation {
-    opacity: 1;
-  }
-}
-
-body:has([data-section-nav-pinned]) .site-navigation {
+.site-navigation[data-section-nav-owner] {
   visibility: hidden;
 }

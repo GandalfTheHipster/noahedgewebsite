@@ -51,6 +51,8 @@ const tournamentPhotoIds = [
   "1wbNnWBpPM6irSM8ios1hqKaW2m6gmAZL",
 ]
 
+export const TURNBULL_2023_TABLE_PHOTO = "https://lh3.googleusercontent.com/d/1x7gsWl4H_0esoAjVIFknwR71SfFvAvY0"
+
 export const TURNBULL_2023 = {
   year: "2023",
   title: "andrew turnbull Beer Pong Tournament 2023",

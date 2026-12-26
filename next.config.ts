@@ -3,11 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   images: {
+    formats: ["image/avif"],
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "i.postimg.cc",
-      },
       {
         protocol: "https",
         hostname: "lh3.googleusercontent.com",

@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import Image from "next/image"
 
 import { BapePageShell, BapeSectionHeader } from "@/components/bape/BapePageChrome"
-import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
 import { OlympicsImageGallery } from "@/components/bape/OlympicsImageGallery"
 import { PersonProfileButtonByName } from "@/components/entity/PersonProfileButton"
 import { TURNBULL_2023 } from "@/lib/data/beerpong/turnbull-2023"
@@ -15,8 +14,6 @@ export default function TurnbullTournamentPage() {
   return (
     <BapePageShell>
       <div className="space-y-8 sm:space-y-10">
-        <BeerPongPageHeader titleAs="p" />
-
         <header className="overflow-hidden rounded-2xl border bg-card">
           <div className="relative isolate grid min-h-44 place-items-center overflow-hidden bg-neutral-950 sm:min-h-64">
             <Image src={photo} alt="" fill preload sizes="100vw" className="-z-20 object-cover object-[center_25%]" />

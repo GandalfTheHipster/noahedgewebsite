@@ -82,7 +82,7 @@ export function OlympicsHub({ view }: { view: "Home" | "Editions" | "Stats" }) {
   return (
     <BapePageShell>
       <div className="flex flex-col gap-5 sm:gap-8">
-        <header>
+        <header className="max-sm:text-center">
           <BapePageTitle>
             <span className="inline-flex items-center gap-2 sm:gap-3">
               <span>Bape Olympics</span>

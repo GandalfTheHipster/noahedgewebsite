@@ -60,12 +60,11 @@ export function PlayoffStandings() {
     <>
       <section aria-labelledby="playoff-bracket" className="sm:space-y-4">
         <h2 id="playoff-bracket" className="text-2xl font-bold tracking-tight max-sm:sr-only">Playoff bracket</h2>
-        {!seasonComplete && <p className="mb-2 text-sm text-muted-foreground">Live scoring opens once regular-season standings are final.</p>}
         <BeerPongPlayoffBracket matches={matches} standings={seeds} scheduleDate={playoffs2027.date} trackMatch={trackMatch} />
       </section>
 
       <section aria-labelledby="playoff-standings" className="space-y-3">
-        <h2 id="playoff-standings" className="text-2xl font-bold tracking-tight">Current standings</h2>
+        <h2 id="playoff-standings" className="text-2xl font-bold tracking-tight max-sm:text-center">Current standings</h2>
         <BeerPongLeagueTable standings={standings} />
       </section>
     </>

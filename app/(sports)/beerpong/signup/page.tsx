@@ -5,6 +5,7 @@ import Link from "next/link"
 
 import { BapePageShell, BapePanel } from "@/components/bape/BapePageChrome"
 import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
+import { TURNBULL_2023, TURNBULL_2023_TABLE_PHOTO } from "@/lib/data/beerpong/turnbull-2023"
 
 import { LeaguePassSignup } from "./league-pass-signup"
 
@@ -12,8 +13,6 @@ export const metadata: Metadata = {
   title: "BBPL League Pass",
   description: "The Bape Beer Pong League’s satirical streaming pass. Every game, every cup, one season pass.",
 }
-
-const photos = "/images/bbpl/league-pass"
 
 const perks = [
   { label: "Live and on-demand", detail: "Catch every game from the opening toss to the last cup." },
@@ -25,9 +24,9 @@ const perks = [
 ]
 
 const matchNight = [
-  { photo: "shot", caption: "The shot", alt: "A player lines up a toss under the patio lights" },
-  { photo: "table", caption: "The table", alt: "Players gather around a beer pong table set with cups" },
-  { photo: "reaction", caption: "The aftermath", alt: "Players raise their arms at the far end of the table" },
+  { photo: "https://lh3.googleusercontent.com/d/1hpX9LpfezJU7I_jAAMdmth48fOHggV1V", caption: "The shot", alt: "A player lines up a toss under the patio lights" },
+  { photo: TURNBULL_2023_TABLE_PHOTO, caption: "The table", alt: "Players gather around a beer pong table set with cups" },
+  { photo: "https://lh3.googleusercontent.com/d/1oDd_tdUOty3aDep2Dy4uSlq1N6m_AFeM", caption: "The aftermath", alt: "Players raise their arms at the far end of the table" },
 ]
 
 export default function BeerPongSignupPage() {
@@ -64,7 +63,7 @@ export default function BeerPongSignupPage() {
             </div>
             <div className="relative min-h-56 overflow-hidden sm:min-h-80 md:min-h-[26rem]">
               <Image
-                src={`${photos}/hero.webp`}
+                src={TURNBULL_2023.photo}
                 alt="A player follows through on a toss across a table of cups"
                 fill
                 preload
@@ -74,7 +73,7 @@ export default function BeerPongSignupPage() {
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#381018]/50 via-transparent to-[#381018]/25 md:bg-gradient-to-r md:from-[#381018]/70" />
               <div className="absolute bottom-4 right-4 w-[clamp(4.5rem,12vw,8.5rem)] rotate-3 rounded-sm bg-[#fff5e6] p-1.5 pb-3 shadow-xl sm:bottom-6 sm:right-6">
                 <Image
-                  src={`${photos}/portrait.webp`}
+                  src="https://lh3.googleusercontent.com/d/17VQBi4LcwAMUzEL6FeYn77SFBOtbJy5i"
                   alt="A league player in a beanie and varsity jacket"
                   width={480}
                   height={720}
@@ -123,7 +122,7 @@ export default function BeerPongSignupPage() {
             {matchNight.map(({ photo, caption, alt }) => (
               <figure key={photo} className="relative isolate aspect-[3/2] overflow-hidden rounded-xl bg-[#381018]">
                 <Image
-                  src={`${photos}/${photo}.webp`}
+                  src={photo}
                   alt={alt}
                   fill
                   sizes="(min-width: 1152px) 352px, (min-width: 640px) 33vw, 100vw"

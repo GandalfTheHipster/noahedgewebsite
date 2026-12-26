@@ -2,10 +2,6 @@
 
 Personal site built with Next.js.
 
-Supabase authentication is temporarily disabled. The navigation has no login
-control, and `/auth/*` and `/protected/*` redirect to the homepage. Supabase
-clients are disabled even when credentials are configured.
-
 ### Bape portrait history
 
 Click a portrait in a person's profile modal to view their current and previous
@@ -25,7 +21,7 @@ Example historical entry:
 ```ts
 portraitHistory: [
   {
-    imageUrl: "/images/players/previous-portrait.webp",
+    imageUrl: "https://lh3.googleusercontent.com/d/FILE_ID",
     addedOn: "2025-01-15",
     swappedOutOn: "2026-10-06",
     isAiGenerated: true,
@@ -51,16 +47,11 @@ portraitHistory: [
    Reuse that rule for gallery photos. Open the page and check the new image.
 
 The `lh3.googleusercontent.com` URL format is unofficial, so verify each link
-before publishing. If it stops loading, check the file's sharing settings or
-serve a copy from the site's `public/` folder.
-
-To restore authentication, set `supabaseEnabled` to `true` in
-`lib/supabase/env.ts` and restore the authentication control in
-`components/site-nav.tsx`. The existing integration and dependencies are retained.
+before publishing. If it stops loading, check the file's sharing settings and file ID.
 
 ## Live Gameday scoring
 
-Supabase PostgreSQL stores shots, scorer sessions, and admin reset backups. Live scoring uses the website’s team PINs and admin passcode. It can run with the website’s Supabase Auth integration disabled.
+Supabase PostgreSQL stores shots, scorer sessions, and admin reset backups. Live scoring uses the website’s team PINs and admin passcode.
 
 1. In the Supabase project SQL Editor, run [the live-scoring migration](supabase/migrations/20261224000100_beerpong_live_scoring.sql). The database starts with no recorded shots.
 2. Set the production server environment variables in Vercel:

@@ -1,3 +1,59 @@
+.home.home {
+  gap: 0.375rem;
+}
+
+.portraitScene {
+  display: inline-flex;
+  flex: none;
+  width: 28px;
+  height: 24px;
+  pointer-events: none;
+}
+
+.portraitFigure {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.portraitHead {
+  transform-origin: 13px 18px;
+}
+
+.portraitArm {
+  transform-origin: 19px 22px;
+  transform: rotate(58deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portraitScene[data-playing] .portraitHead,
+  .home:focus-visible .portraitScene:not([data-playing]) .portraitHead {
+    animation: portraitNod 1.4s ease-in-out;
+  }
+
+  .portraitScene[data-playing] .portraitArm,
+  .home:focus-visible .portraitScene:not([data-playing]) .portraitArm {
+    animation: portraitThumbsUp 1.4s ease-in-out;
+  }
+
+  .portraitScene[data-playing="hover"] .portraitHead,
+  .portraitScene[data-playing="hover"] .portraitArm {
+    animation-iteration-count: infinite;
+  }
+}
+
+@keyframes portraitNod {
+  0%, 75%, 100% { transform: rotate(0); }
+  24% { transform: rotate(-10deg); }
+  38%, 62% { transform: rotate(-5deg); }
+}
+
+@keyframes portraitThumbsUp {
+  0%, 100% { transform: rotate(58deg); }
+  24% { transform: rotate(-8deg); }
+  38%, 72% { transform: rotate(0); }
+}
+
 .scene,
 .trophyScene {
   position: absolute;
@@ -23,36 +79,17 @@
 }
 
 .cup,
-.scene::after {
+.cupFront {
   position: absolute;
   right: 2px;
   bottom: 0;
   width: 16px;
+  height: 16px;
   transform-origin: center 100%;
 }
 
-.cup {
-  height: 16px;
-}
-
-.cup::before {
-  content: "";
-  display: block;
-  height: 6px;
-  border: 1px solid #fecaca;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 100%, #a9252c, #4c101b);
-}
-
-.scene::after {
-  content: "";
-  height: 13px;
+.cupFront {
   z-index: 1;
-  background:
-    linear-gradient(#fecaca, #ef8c91) top / 100% 2px no-repeat,
-    linear-gradient(transparent 68%, #68111d55 69%, transparent 80%),
-    linear-gradient(105deg, #a51e2d, #f85559 44%, #b91c32);
-  clip-path: polygon(0 0, 25% 13%, 50% 18%, 75% 13%, 100% 0, 82% 100%, 18% 100%);
 }
 
 .ball {
@@ -75,7 +112,7 @@
   }
 
   .scene[data-playing="hover"] .cup,
-  .scene[data-playing="hover"]::after {
+  .scene[data-playing="hover"] .cupFront {
     animation: throwReaction 26.6s ease-in-out infinite;
   }
 }
@@ -370,12 +407,13 @@
   }
 
   .scene[data-playing="once"] .cup,
-  .scene[data-playing="once"]::after {
+  .scene[data-playing="once"] .cupFront {
     animation: cup 1.2s ease-in-out;
   }
 }
 
 @media (width < 48rem) {
+  .home.home,
   .beerPong.beerPong,
   .olympics.olympics {
     gap: 0.375rem;
@@ -393,7 +431,7 @@
   }
 
   .beerPong > .scene .cup,
-  .beerPong > .scene::after {
+  .beerPong > .scene .cupFront {
     right: 0;
   }
 
@@ -405,6 +443,15 @@
     width: 18px;
     margin-inline-start: 0;
     transform: translateY(-3px) scale(0.9);
+  }
+}
+
+@media (width < 360px) {
+  .home.home,
+  .beerPong.beerPong,
+  .olympics.olympics {
+    gap: 0.25rem;
+    padding-inline: 0.125rem;
   }
 }
 

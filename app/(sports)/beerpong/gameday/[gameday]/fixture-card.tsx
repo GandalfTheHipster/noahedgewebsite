@@ -21,11 +21,11 @@ function FixtureTeam({ code, team, inDialog, game, side, shots }: {
   side: 0 | 1
   shots?: NonNullable<Fixture["statsA"]>["shotSequence"]
 }) {
-  const className = `flex flex-col items-center ${inDialog ? "gap-1.5" : "gap-2.5"} text-center text-sm font-semibold leading-tight`
+  const className = `flex flex-col items-center text-center font-semibold leading-tight ${inDialog ? "gap-1.5 text-sm" : "gap-1.5 text-xs sm:gap-2.5 sm:text-sm"}`
   const content = (
     <>
       {team && (
-        <Image src={team.logo} alt="" width={56} height={56} className={inDialog ? "size-12 object-contain" : "size-14 object-contain"} />
+        <Image src={team.logo} alt="" width={56} height={56} className={inDialog ? "size-12 object-contain" : "size-11 object-contain sm:size-14"} />
       )}
       <span className="text-balance">{team?.name ?? code}</span>
     </>
@@ -56,7 +56,7 @@ function Matchup({ fixture, teams, inDialog = false }: {
   const { teamA, teamB, scoreA, scoreB } = fixture
   const completed = fixture.status === "completed"
   const fixtureScore = (
-    <span className="flex h-14 items-center justify-center gap-1.5">
+    <span className={`flex items-center justify-center gap-1.5 ${inDialog ? "h-14" : "h-11 sm:h-14"}`}>
       {completed && <span className="min-w-6 text-center text-lg font-bold tabular-nums">{scoreA}</span>}
       <span className="text-xs font-medium text-muted-foreground">{completed ? "–" : "vs"}</span>
       {completed && <span className="min-w-6 text-center text-lg font-bold tabular-nums">{scoreB}</span>}
@@ -65,7 +65,7 @@ function Matchup({ fixture, teams, inDialog = false }: {
   const score = completed ? fixtureScore : <PublicScore game={fixture.game}>{fixtureScore}</PublicScore>
 
   return (
-    <span className={`grid min-h-32 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 px-3 py-4 sm:px-4 ${inDialog ? "items-stretch" : "items-start"}`}>
+    <span className={`grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 px-3 sm:px-4 ${inDialog ? "min-h-32 items-stretch py-4" : "items-start py-2.5 sm:min-h-32 sm:py-4"}`}>
       <FixtureTeam code={teamA} team={teams[0]} inDialog={inDialog} game={fixture.game} side={0} shots={fixture.statsA?.shotSequence} />
       {inDialog ? (
         <span className="self-center">
@@ -98,7 +98,7 @@ export function FixtureCard({ fixture, teams }: {
       description={timeAndTable}
       card={
         <>
-          <span className="flex items-center justify-between gap-3 border-b bg-muted/30 px-4 py-2.5 text-xs">
+          <span className="flex items-center justify-between gap-3 border-b bg-muted/30 px-3 py-1.5 text-xs sm:px-4 sm:py-2.5">
             <span className="font-semibold">Game {game}{resultLabel && ` · ${resultLabel}`}</span>
             <span className="flex items-center gap-2 font-medium text-muted-foreground">
               <span>{timeAndTable}</span>

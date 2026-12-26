@@ -1,4 +1,4 @@
-import { SiteNav } from "@/components/site-nav"
+import { SiteNav, siteContainer } from "@/components/site-nav"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 
 export default function ProfileLayout({
@@ -11,7 +11,7 @@ export default function ProfileLayout({
       <div className="flex w-full flex-1 flex-col items-center gap-20">
         <SiteNav />
 
-        <div className="flex w-full max-w-5xl flex-1 flex-col items-center gap-20 p-5">
+        <div className={`${siteContainer} flex flex-1 flex-col items-center gap-20 py-5`}>
           {children}
         </div>
 
