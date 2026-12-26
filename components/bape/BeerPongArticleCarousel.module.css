@@ -19,28 +19,20 @@
 .carousel article > a {
   position: relative;
   display: flex;
+  flex: 1;
   align-items: flex-end;
   min-height: clamp(19rem, 42vw, 30rem);
   isolation: isolate;
-}
-
-.carousel [data-article-image] {
-  position: absolute;
-  inset: 0;
-}
-
-.carousel [data-article-image] img:not([data-nimg="fill"]) {
-  max-width: clamp(9.5rem, 24vw, 15rem);
-}
-
-.carousel [data-article-content] {
-  position: relative;
-  align-self: flex-end;
-  width: 100%;
-  padding-top: 4rem;
-  padding-bottom: 2.25rem;
   color: white;
-  background: linear-gradient(transparent, rgb(0 0 0 / 85%));
+  background: #171522;
+}
+
+.headline {
+  position: relative;
+  width: 100%;
+  padding-top: 3rem;
+  padding-bottom: 2rem;
+  background: linear-gradient(transparent, rgb(0 0 0 / 90%));
 }
 
 .progress {
@@ -87,11 +79,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .slide[data-active="true"] [data-article-image] {
+  .slide[data-active="true"] [data-article-photo] {
     animation: article-image-zoom 8s linear both;
   }
 
-  .carousel:focus-within [data-article-image] {
+  .carousel:focus-within [data-article-photo] {
     animation-play-state: paused;
   }
 }

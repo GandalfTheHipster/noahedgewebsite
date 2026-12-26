@@ -68,14 +68,14 @@ export function BeerPongArticleCarousel({ articles }: { articles: CarouselArticl
 
         return (
           <div key={slug} ref={isActive ? activeSlideRef : undefined} className={styles.slide} data-active={isActive} inert={!isActive}>
-            <article aria-labelledby={`${slug}-headline`} className="overflow-hidden rounded-xl border bg-card">
+            <article aria-labelledby={`${slug}-headline`} className="flex h-full flex-col overflow-hidden rounded-xl border bg-card">
               <Link
                 href={`/beerpong/articles/${slug}`}
                 aria-labelledby={`${slug}-headline`}
                 className="group focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
               >
                 {(isActive || index <= artworkThrough) && artwork}
-                <div data-article-content className="self-center px-5 py-5 lg:px-7">
+                <div className={`${styles.headline} px-5 lg:px-7`}>
                   <h2 id={`${slug}-headline`} className="max-w-[26ch] text-pretty text-2xl font-bold leading-[1.12] tracking-tight underline-offset-4 group-hover:underline sm:text-3xl xl:text-4xl">
                     {title}
                   </h2>

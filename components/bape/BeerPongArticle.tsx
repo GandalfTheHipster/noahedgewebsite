@@ -2,10 +2,10 @@ import { ArrowRight } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 
+import { BeerPongArticleArtwork } from "@/components/bape/BeerPongArticleArtwork"
 import { TeamLink } from "@/components/entity/TeamLink"
 import { BAPE_PROFILES } from "@/lib/data/BapeProfiles"
-import { BEERPONG_LEAGUE_LOGO, BEERPONG_TEAMS, CHRISTMAS_DAY_CEASEFIRE } from "@/lib/data/beerpong/beerpong"
-import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
+import { BEERPONG_TEAMS, CHRISTMAS_DAY_CEASEFIRE } from "@/lib/data/beerpong/beerpong"
 import { gamedayDates2027 } from "@/lib/data/beerpong/schedule-dates-2027"
 
 const expansionTeams = BEERPONG_TEAMS.filter(({ code }) => code === "BAC" || code === "WIL")
@@ -72,94 +72,6 @@ export const latestBeerPongHeadlines = [...beerPongArticleSlugs]
   .sort((a, b) => articleDetails[b].date.localeCompare(articleDetails[a].date))
   .slice(0, 3)
 
-export function BeerPongArticleArtwork({ slug, preview = false }: { slug: BeerPongArticleSlug; preview?: boolean }) {
-  switch (slug) {
-    case "league-expansion": {
-      return (
-        <div
-          data-article-image
-          role="img"
-          aria-label="The Bape Beer Pong League logo between the Bad Apples Club and Willetton BPC crests"
-          className="grid h-full place-items-center bg-[radial-gradient(ellipse_at_center,#354963,#101622_80%)] px-3 sm:px-6"
-        >
-          <div aria-hidden="true" className="grid w-full max-w-xl grid-cols-3 items-center gap-2 sm:gap-5">
-            <Image loading={preview ? "eager" : undefined} src={BEERPONG_LEAGUE_LOGO} alt="" width={240} height={240} className="col-start-2 row-start-1 aspect-square w-full object-contain drop-shadow-lg" />
-            {expansionTeams.map(({ code, logo }) => (
-              <Image
-                key={code}
-                loading={preview ? "eager" : undefined}
-                src={logo}
-                alt=""
-                width={240}
-                height={240}
-                className={`${code === "BAC" ? "col-start-1" : "col-start-3"} row-start-1 aspect-square w-full object-contain drop-shadow-lg`}
-              />
-            ))}
-          </div>
-        </div>
-      )
-    }
-    case CHRISTMAS_DAY_CEASEFIRE.slug:
-    case "kobe-kvrgic-merger":
-      return <MergerCrests confirmed={slug === CHRISTMAS_DAY_CEASEFIRE.slug} />
-    case "taplin-championship": {
-      const { champion, photo } = BEERPONG_2025_26_ARCHIVE
-      return (
-      <div data-article-image className="h-full relative">
-        <Image
-          loading={preview ? "eager" : undefined}
-          src={photo}
-          alt=""
-          fill
-          sizes={preview ? "(min-width: 1152px) 766px, (min-width: 1024px) 69vw, calc(100vw - 2.5rem)" : "(min-width: 1024px) 70vw, 100vw"}
-          className="object-cover"
-        />
-        <div className="absolute inset-0 flex items-center justify-center bg-black/35 px-4">
-          <Image loading={preview ? "eager" : undefined} src={champion.logo} alt="Taplin BPC crest" width={240} height={240} className="aspect-square w-full max-w-36 object-contain drop-shadow-lg" />
-        </div>
-      </div>
-      )
-    }
-  }
-}
-
-
-function MergerCrests({ confirmed }: { confirmed: boolean }) {
-  const crestCodes = confirmed ? ["PCK", "KOB", "TUR", "DEM"] : ["KOB", "PCK"]
-  const crests = crestCodes.flatMap((code) => {
-    const team = BEERPONG_TEAMS.find((team) => team.code === code)
-    return team ? [team] : []
-  })
-
-  return (
-    <div
-      data-article-image
-      role="img"
-      aria-label={crests.map(({ name }) => name).join(", ") + " team crests"}
-      className={`grid h-full place-items-center px-5 sm:px-8 ${confirmed
-        ? "bg-[radial-gradient(ellipse_at_center,#554769,#171522_80%)]"
-        : "bg-[radial-gradient(ellipse_at_center,#4a3d60,#171522_80%)]"}`}
-    >
-      <div
-        aria-hidden="true"
-        className={`grid w-full items-center gap-3 sm:gap-6 ${confirmed ? "max-w-xl grid-cols-4" : "max-w-xs grid-cols-2"}`}
-      >
-        {crests.map(({ code, logo }) => (
-          <div key={code} className="relative aspect-square">
-            <Image
-              src={logo}
-              alt=""
-              fill
-              sizes={confirmed ? "(min-width: 640px) 130px, 22vw" : "(min-width: 640px) 150px, 36vw"}
-              className="object-contain drop-shadow-lg"
-            />
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 export function BeerPongArticle({ slug }: { slug: BeerPongArticleSlug }) {
   const title = beerPongArticleTitles[slug]
   const { category, author, date, dateLabel, summary, body } = articleDetails[slug]
@@ -177,9 +89,7 @@ export function BeerPongArticle({ slug }: { slug: BeerPongArticleSlug }) {
       </header>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,26%)]">
         <div className="min-w-0">
-          <div className="aspect-video overflow-hidden rounded-xl bg-muted [&_img:not([data-nimg=fill])]:max-w-[clamp(7rem,20vw,15rem)]">
-            <BeerPongArticleArtwork slug={slug} />
-          </div>
+          <BeerPongArticleArtwork slug={slug} />
           <div className="mt-6 max-w-prose space-y-5 text-base leading-relaxed sm:text-lg">
             {body.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>

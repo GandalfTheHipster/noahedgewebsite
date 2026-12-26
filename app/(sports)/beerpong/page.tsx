@@ -3,7 +3,8 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { BapePageShell } from "@/components/bape/BapePageChrome"
-import { BeerPongArticleArtwork, beerPongArticleSlugs, beerPongArticleTitles, latestBeerPongHeadlines } from "@/components/bape/BeerPongArticle"
+import { beerPongArticleSlugs, beerPongArticleTitles, latestBeerPongHeadlines } from "@/components/bape/BeerPongArticle"
+import { BeerPongArticleArtwork } from "@/components/bape/BeerPongArticleArtwork"
 import { BeerPongArticleCarousel } from "@/components/bape/BeerPongArticleCarousel"
 import { BeerPongLeaguePassBanner } from "@/components/bape/BeerPongLeaguePassBanner"
 import { BeerPongPageHeader } from "@/components/bape/BeerPongPageHeader"
@@ -25,7 +26,7 @@ export default function BeerPong2027SeasonPage() {
           <BeerPongArticleCarousel articles={beerPongArticleSlugs.map((slug) => ({
             slug,
             title: beerPongArticleTitles[slug],
-            artwork: <BeerPongArticleArtwork slug={slug} preview />,
+            artwork: <BeerPongArticleArtwork slug={slug} placement="carousel" />,
           }))} />
           <aside className="flex flex-col gap-5 lg:self-stretch">
             <section aria-labelledby="beer-pong-headlines" className="hidden rounded-xl border bg-card px-5 py-4 text-card-foreground lg:block">
