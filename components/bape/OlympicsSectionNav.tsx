@@ -22,10 +22,9 @@ export function OlympicsSectionNav({
   const items = [
     { href: baseHref, label: "Overview" },
     ...(!isUpcoming || year === "2026"
-      ? [{ href: `${baseHref}/medaltable`, label: year === "2026" ? "Results" : "Medal Table" }]
+      ? [{ href: `${baseHref}/results`, label: "Results" }]
       : []),
     ...(hasCalendar ? [{ href: `${baseHref}/calendar`, label: "Calendar" }] : []),
-    ...(year !== "2026" ? [{ href: `${baseHref}/events`, label: "Events" }] : []),
     ...(!isUpcoming || year === "2026"
       ? [{ href: `${baseHref}/images`, label: "Images" }]
       : []),

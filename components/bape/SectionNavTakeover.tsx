@@ -12,10 +12,12 @@ export function SectionNavTakeover({
   children,
   sport,
   mobileSecondaryNav,
+  hideMobileIcon = false,
 }: {
   children: ReactNode
   sport: "olympics" | "beerpong"
   mobileSecondaryNav?: ReactNode
+  hideMobileIcon?: boolean
 }) {
   const anchor = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
@@ -81,6 +83,7 @@ export function SectionNavTakeover({
               className={cn(
                 "grid size-7 shrink-0 place-items-center sm:size-8",
                 sport === "beerpong" && (pinned ? "max-sm:hidden" : "hidden"),
+                hideMobileIcon && "max-sm:hidden",
               )}
             >
               {sport === "beerpong" ? (

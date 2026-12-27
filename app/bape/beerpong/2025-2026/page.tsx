@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
-import { SeasonStats } from "./SeasonStats"
+import { SeasonArchiveTabs } from "./SeasonArchiveTabs"
 import { seasonArchiveTabs } from "./archive-tabs"
 import Image from "next/image"
-import { Suspense, type ReactNode } from "react"
 
 import {
   BapePageShell,
@@ -15,7 +14,7 @@ import { BeerPongSeasonResults } from "@/components/bape/BeerPongSeasonResults"
 import { OlympicsImageGallery } from "@/components/bape/OlympicsImageGallery"
 import { EntityTrigger } from "@/components/entity/EntityTrigger"
 import { TeamProfileButton } from "@/components/entity/TeamProfileButton"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { BAPE_PROFILES, getBapeProfileAvatar } from "@/lib/data/BapeProfiles"
 import { BEERPONG_LEAGUE_LOGO, BEERPONG_2025_26_TEAMS } from "@/lib/data/beerpong/beerpong"
 import { BEERPONG_COMPLETED_FIXTURES } from "@/lib/data/beerpong/BeerPongFixture"
@@ -26,18 +25,14 @@ export const metadata: Metadata = {
   title: "2026 Season | Bape Beer Pong League",
 }
 
-export default function BeerPongSeasonArchivePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ tab?: string | string[] }>
-}) {
+export default function BeerPongSeasonArchivePage() {
   const { champion, minorPremiers, photo, photoGroups, runnerUp, season } = BEERPONG_2025_26_ARCHIVE
   const seasonHonours = [
     { label: "Champion", team: champion },
     { label: "Runner-Up", team: runnerUp },
     { label: "Minor Premier", team: minorPremiers },
   ]
-  const honoursOrder = [champion.code, minorPremiers.code]
+  const honoursOrder = [champion.code, runnerUp.code, minorPremiers.code]
   const getHonoursRank = (code: string) => {
     const rank = honoursOrder.indexOf(code)
     return rank === -1 ? honoursOrder.length : rank
@@ -63,10 +58,11 @@ export default function BeerPongSeasonArchivePage({
   const teamsSection = (
     <section className="space-y-4">
       <BapeSectionHeader title="Teams and players" />
-      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(10rem,calc((100%_-_0.75rem)/2))),1fr))] gap-3 md:grid-cols-3">
         {teams.map((team) => {
           const isChampion = team.code === champion.code
           const honours = [
+            team.code === runnerUp.code ? "Runner-Up" : null,
             team.code === minorPremiers.code ? "Minor Premiers" : null,
           ].filter(Boolean)
           const players = Object.values(BAPE_PROFILES).filter((player) => team.players.includes(player.bapeID))
@@ -100,7 +96,7 @@ export default function BeerPongSeasonArchivePage({
                   </p>
                 )}
               </div>
-              <ul className={`grid gap-2 px-3 py-2 sm:px-4 ${players.length > 1 ? "grid-cols-2" : ""}`}>
+              <ul className={`grid gap-2 px-3 py-2 sm:px-4 ${players.length > 1 ? "xl:grid-cols-2" : ""}`}>
                 {players.map((player) => (
                   <li key={player.bapeID} className="min-w-0">
                     <EntityTrigger
@@ -134,7 +130,7 @@ export default function BeerPongSeasonArchivePage({
     <BapePageShell>
       <div className="flex flex-col gap-5 sm:gap-8">
         <header className="overflow-hidden rounded-[1.5rem] border border-border/70 bg-card shadow-sm">
-          <div className="relative isolate flex min-h-40 items-center justify-center gap-3 overflow-hidden bg-[#40111b] px-4 py-5 text-6xl font-extrabold text-white sm:min-h-52 sm:gap-4 sm:px-8 sm:text-9xl">
+          <div className="relative isolate flex min-h-40 items-center justify-center gap-3 overflow-hidden bg-[#40111b] px-4 py-5 text-[clamp(3.75rem,23vw,7rem)] font-extrabold text-white sm:min-h-52 sm:gap-4 sm:px-8 sm:text-9xl">
             <Image
               src={photo}
               alt=""
@@ -151,85 +147,62 @@ export default function BeerPongSeasonArchivePage({
                 alt=""
                 width={128}
                 height={128}
-                sizes="(min-width: 640px) 96px, 48px"
+                sizes="(min-width: 640px) 96px, min(85px, 18vw)"
                 className="size-[1.05cap] max-w-none shrink-0"
               />
             </div>
             <h1 className="-translate-y-[0.032cap] leading-[1cap] tracking-tight">{season}</h1>
           </div>
-          <dl className="grid gap-4 border-t border-border/70 p-5 sm:grid-cols-3 sm:gap-6 sm:p-6">
+          <dl className="grid grid-cols-3 gap-2 border-t border-border/70 px-2 py-4 sm:gap-6 sm:p-6">
             {seasonHonours.map(({ label, team }) => (
               <div key={label} className="flex min-w-0 flex-col items-center text-center">
-                <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">{label}</dt>
+                <dt className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground sm:text-[11px] sm:tracking-[0.18em]">{label}</dt>
                 <dd className="mt-2 w-fit max-w-full">
-                  <TeamProfileButton code={team.code} logo={team.logo} compact showMeta={false} labelMode="full" />
+                  <TeamProfileButton code={team.code} logo={team.logo} compact showMeta={false} labelMode="full" className="max-sm:flex-col max-sm:gap-1 max-sm:text-center max-sm:[&_img]:size-7 max-sm:[&_.truncate]:whitespace-normal max-sm:[&_.truncate]:text-xs" />
                 </dd>
               </div>
             ))}
           </dl>
         </header>
 
-        <Suspense fallback={<p className="text-sm text-muted-foreground">Loading season archive…</p>}>
-          <SeasonArchiveTabs searchParams={searchParams}>
-            <div className="overflow-x-auto border-b border-border">
-              <TabsList variant="line" aria-label="Season archive" className="h-11 w-full justify-start sm:w-fit">
-                {seasonArchiveTabs.map(({ value, label }) => (
-                  <TabsTrigger key={value} value={value} className="px-2 sm:px-5">
-                    {label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </div>
-
-            <TabsContent value="overview" className="min-w-0 space-y-8">
-              {teamsSection}
-              {playoffsSection}
-              {standingsSection}
-            </TabsContent>
-
-            <TabsContent value="playoffs" className="min-w-0">
-              {playoffsSection}
-            </TabsContent>
-
-            <TabsContent value="results" className="min-w-0 space-y-5">
-              <BapeSectionHeader title="Regular-season results" />
-              <BeerPongSeasonResults teams={BEERPONG_2025_26_TEAMS} fixtures={BEERPONG_COMPLETED_FIXTURES} />
-              <BeerPongPointsChart fixtures={BEERPONG_COMPLETED_FIXTURES} />
-            </TabsContent>
-
-            <TabsContent value="stats" className="min-w-0">
-              <SeasonStats />
-            </TabsContent>
-
-            <TabsContent value="images" className="min-w-0 space-y-6">
-              <BapeSectionHeader title="Season photos" />
-              {photoGroups.map(({ title, images }) => (
-                <section key={title} className="space-y-3 border-t border-border/60 pt-4">
-                  <h3 className="text-lg font-semibold tracking-tight sm:text-xl">{title}</h3>
-                  <OlympicsImageGallery title={`Beer Pong League · ${title}`} images={images} showDirectLink paginated />
-                </section>
+        <SeasonArchiveTabs>
+          <div className="overflow-x-auto border-b border-border">
+            <TabsList variant="line" aria-label="Season archive" className="h-11 w-full justify-start sm:w-fit">
+              {seasonArchiveTabs.map(({ value, label }) => (
+                <TabsTrigger key={value} value={value} className="px-2 sm:px-5">
+                  {label}
+                </TabsTrigger>
               ))}
-            </TabsContent>
-          </SeasonArchiveTabs>
-        </Suspense>
+            </TabsList>
+          </div>
+
+          <TabsContent value="overview" className="min-w-0 space-y-8">
+            {teamsSection}
+            {playoffsSection}
+            {standingsSection}
+          </TabsContent>
+
+          <TabsContent value="playoffs" className="min-w-0">
+            {playoffsSection}
+          </TabsContent>
+
+          <TabsContent value="results" className="min-w-0 space-y-5">
+            <BapeSectionHeader title="Regular-season results" />
+            <BeerPongSeasonResults teams={BEERPONG_2025_26_TEAMS} fixtures={BEERPONG_COMPLETED_FIXTURES} />
+            <BeerPongPointsChart fixtures={BEERPONG_COMPLETED_FIXTURES} />
+          </TabsContent>
+
+          <TabsContent value="images" className="min-w-0 space-y-6">
+            <BapeSectionHeader title="Season photos" />
+            {photoGroups.map(({ title, images }) => (
+              <section key={title} className="space-y-3 border-t border-border/60 pt-4">
+                <h3 className="text-lg font-semibold tracking-tight sm:text-xl">{title}</h3>
+                <OlympicsImageGallery title={`Beer Pong League · ${title}`} images={images} showDirectLink paginated />
+              </section>
+            ))}
+          </TabsContent>
+        </SeasonArchiveTabs>
       </div>
     </BapePageShell>
-  )
-}
-
-async function SeasonArchiveTabs({
-  searchParams,
-  children,
-}: {
-  searchParams: Promise<{ tab?: string | string[] }>
-  children: ReactNode
-}) {
-  const { tab } = await searchParams
-  const selectedTab = seasonArchiveTabs.find(({ value }) => value === tab)?.value ?? "overview"
-
-  return (
-    <Tabs key={selectedTab} defaultValue={selectedTab} className="gap-5">
-      {children}
-    </Tabs>
   )
 }

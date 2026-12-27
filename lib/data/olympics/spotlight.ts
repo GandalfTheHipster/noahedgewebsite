@@ -75,7 +75,7 @@ function eventLink(year: string, id: string, name: string) {
   const event = editions.find(edition => edition.date === year)?.events.find(event => event.name === name)
   return {
     emoji: event?.emoji,
-    href: `/bape/olympics/${year}/${year === "2026" ? "medaltable" : "events"}#event-${id}`,
+    href: `/bape/olympics/${year}/results#event-${id}`,
   }
 }
 
@@ -228,7 +228,7 @@ export function getSpotlightFacts(): SpotlightFact[] {
       value: `+${margin} points`,
       headline: `${winner.name} won by the widest margin in Bape Olympics history`,
       detail: `${winner.name} finished on ${winner.pts} points, ahead of ${runnerUp.name} on ${runnerUp.pts}. The winning margins in 2021 and 2023 were three and four points respectively.`,
-      href: `/bape/olympics/${edition.date}/medaltable`,
+      href: `/bape/olympics/${edition.date}/results`,
     })
   }
 

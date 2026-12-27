@@ -3,7 +3,7 @@ import { OlympicsMedalTablePage } from "@/components/bape/OlympicsEditionPages"
 import { OLYMPICS_2021_DATA } from "@/lib/data/olympics/olympics-2021"
 
 export const metadata: Metadata = {
-  title: "Medal Table | Bape Olympics 2021",
+  title: "Results | Bape Olympics 2021",
 }
 
 export default function Olympics2021MedalTablePage() {

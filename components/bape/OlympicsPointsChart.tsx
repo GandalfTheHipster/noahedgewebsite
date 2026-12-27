@@ -1,4 +1,5 @@
 import { TeamPointsChart } from "@/components/bape/TeamPointsChart"
+import { getOlympicCountry } from "@/lib/data/olympics/countries"
 import type { OlympicPageData } from "@/lib/data/olympics/olympics-template"
 import { expandDivisionResults } from "@/lib/data/olympics/division-results"
 
@@ -6,11 +7,9 @@ const eventOrder = [
   "trivia", "wii-tennis", "mario-kart", "pickleball", "sprint", "cricket",
   "cooking", "wii-bowling", "beer-pong", "two-square", "basketball", "futsal", "drinking",
 ]
-const teamStyle: Record<string, { flag: string; color: string }> = {
-  Scotland: { flag: "🏴󠁧󠁢󠁳󠁣󠁴󠁿", color: "#2563eb" },
-  Mongolia: { flag: "🇲🇳", color: "#dc2626" },
-  Estonia: { flag: "🇪🇪", color: "#0ea5e9" },
-  "South Africa": { flag: "🇿🇦", color: "#16a34a" },
+const chartColors: Partial<Record<string, string>> = {
+  Estonia: "#0ea5e9",
+  "South Korea": "#2563eb",
 }
 const medalPoints = { gold: 3, silver: 2, bronze: 1 } as const
 
@@ -18,9 +17,10 @@ export function OlympicsPointsChart({ data, teams }: {
   data: OlympicPageData
   teams: { team: string; members: string[] }[]
 }) {
-  const events = eventOrder.flatMap((id) =>
-    data.events.filter((event) => event.id === id && event.status === "completed"),
-  )
+  const completedEvents = data.events.filter((event) => event.status === "completed")
+  const events = data.date === "2026"
+    ? eventOrder.flatMap((id) => completedEvents.filter((event) => event.id === id))
+    : completedEvents
   if (!events.length) return null
 
   const teamByRecipient = new Map(teams.flatMap(({ team, members }) =>
@@ -39,11 +39,11 @@ export function OlympicsPointsChart({ data, teams }: {
       total += eventAwards.reduce((sum, award) => sum + (award.team === team ? award.points : 0), 0)
       return total
     })
-    const { flag, color } = teamStyle[team]
+    const country = getOlympicCountry(team)
     return {
       team,
-      color,
-      legend: <span role="img" aria-label={team}>{flag}</span>,
+      color: chartColors[team] ?? country?.color ?? "#64748b",
+      legend: country ? <span role="img" aria-label={team}>{country.flag}</span> : team,
       totals: [0, ...totals],
     }
   })

@@ -143,8 +143,8 @@ export function OlympicsMedalTablePage({ data }: OlympicsEditionPageProps) {
   return (
     <OlympicsPageFrame data={data}>
       <OlympicsMedalTableSection data={data} />
-      {data.date === "2026" && <OlympicsEventsSection data={data} hideHeading />}
-      {data.date === "2026" && <OlympicsPointsChart data={data} teams={getTeamRosters(data)} />}
+      <OlympicsEventsSection data={data} />
+      <OlympicsPointsChart data={data} teams={getTeamRosters(data)} />
     </OlympicsPageFrame>
   )
 }
@@ -154,27 +154,13 @@ function OlympicsMedalTableSection({ data }: OlympicsEditionPageProps) {
   const entries = data.medalTable.toSorted(compareMedalStandings)
 
   return (
-    <section className="flex flex-col gap-5" aria-label={data.date === "2026" ? "Medal standings" : undefined}>
-      {data.date !== "2026" && <BapeSectionHeader title="Medal Table" />}
-
+    <section className="flex flex-col gap-5" aria-label="Medal standings">
       <OlympicsMedalTable entries={entries} isUpcoming={!hasResults} />
     </section>
   )
 }
 
-export function OlympicsStandingsPage({ data }: OlympicsEditionPageProps) {
-  return <OlympicsMedalTablePage data={data} />
-}
-
-export function OlympicsEventsPage({ data }: OlympicsEditionPageProps) {
-  return (
-    <OlympicsPageFrame data={data}>
-      <OlympicsEventsSection data={data} />
-    </OlympicsPageFrame>
-  )
-}
-
-function OlympicsEventsSection({ data, hideHeading = false }: OlympicsEditionPageProps & { hideHeading?: boolean }) {
+function OlympicsEventsSection({ data }: OlympicsEditionPageProps) {
   const hasResults = hasOlympicsResults(data)
   const title = hasResults ? "Event results" : "Events"
   const completedEvents = data.events.filter(
@@ -185,8 +171,7 @@ function OlympicsEventsSection({ data, hideHeading = false }: OlympicsEditionPag
 
   return (
     <>
-      <section className="flex flex-col gap-5" aria-label={hideHeading ? title : undefined}>
-        {!hideHeading && <BapeSectionHeader title={title} />}
+      <section id="event-results" className="flex scroll-mt-20 flex-col gap-5" aria-label={title}>
 
         {data.events.length > 0 && !hasResults ? (
           <UpcomingEventCategoryList data={data} />

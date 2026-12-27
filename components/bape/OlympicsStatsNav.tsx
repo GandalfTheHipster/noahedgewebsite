@@ -18,8 +18,8 @@ export function OlympicsStatsNav() {
   const pathname = usePathname()
 
   return (
-    <SectionNavTakeover sport="olympics">
-      <nav aria-label="Olympics statistics" className="flex flex-wrap gap-x-3 md:gap-x-7">
+    <SectionNavTakeover sport="olympics" hideMobileIcon>
+      <nav aria-label="Olympics statistics" className="flex gap-x-3 overflow-x-auto sm:flex-wrap sm:overflow-visible md:gap-x-7">
         {items.map((item) => {
           const isCurrentPage = pathname === item.href
           const isActive = isCurrentPage || (item.href === "/bape/olympics/stats/event-winners" && pathname.startsWith(`${item.href}/`))
@@ -31,7 +31,7 @@ export function OlympicsStatsNav() {
               scroll={false}
               aria-current={isCurrentPage ? "page" : undefined}
               className={cn(
-                "flex min-h-11 items-center gap-1 whitespace-nowrap border-b-2 border-transparent py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                "flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap border-b-2 border-transparent py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                 isActive && "border-foreground text-foreground",
               )}
             >
