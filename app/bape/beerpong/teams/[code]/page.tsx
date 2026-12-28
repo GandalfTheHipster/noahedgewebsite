@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react"
@@ -149,7 +149,7 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
               </h1>
             </div>
             <div className={`${styles.crest} grid aspect-square place-items-center`}>
-              <Image src={team.logo} alt="" width={220} height={220} preload className="size-full max-h-[220px] object-contain drop-shadow-xl" />
+              <DirectImage src={team.logo} alt="" width={220} height={220} preload className="size-full max-h-[220px] object-contain drop-shadow-xl" />
             </div>
           </div>
           <nav aria-label="Team profile" className="flex border-x border-b bg-card sm:px-4">
@@ -198,10 +198,10 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
                       <span>Final</span>
                     </div>
                     <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 text-sm font-semibold">
-                      <Image src={seasonTeam?.logo ?? team.logo} alt="" width={24} height={24} className="size-5 object-contain" />
+                      <DirectImage src={seasonTeam?.logo ?? team.logo} alt="" width={24} height={24} className="size-5 object-contain" />
                       <span title={team.name} className="truncate">{team.shortName}</span>
                       <span className="font-bold tabular-nums">{score}</span>
-                      {opponent ? <Image src={opponent.logo} alt="" width={24} height={24} className="size-5 object-contain" /> : <span />}
+                      {opponent ? <DirectImage src={opponent.logo} alt="" width={24} height={24} className="size-5 object-contain" /> : <span />}
                       <span title={opponent?.name} className="truncate">{opponent?.shortName ?? (isTeamA ? match.teamB : match.teamA)}</span>
                       <span className="font-bold tabular-nums">{opponentScore}</span>
                     </div>
@@ -225,7 +225,7 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
                     className="flex h-full w-full flex-col overflow-hidden rounded-sm border bg-card hover:bg-muted"
                   >
                     <span className={`${styles.playerPortrait} grid h-32 w-full place-items-end justify-items-center border-b sm:h-40`}>
-                      <Image
+                      <DirectImage
                         src={player.portrait ?? BEERPONG_LEAGUE_LOGO}
                         alt=""
                         width={160}
@@ -288,7 +288,7 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
                     <tr key={club.code}>
                       <th scope="row" className="px-2 py-2 text-left font-medium sm:px-4">
                         <a href={`/bape/beerpong/teams/${club.code.toLowerCase()}`} className="inline-flex items-center gap-1.5 hover:underline sm:gap-2">
-                          <Image src={club.logo} alt="" width={28} height={28} className="size-4 shrink-0 object-contain sm:size-7" />
+                          <DirectImage src={club.logo} alt="" width={28} height={28} className="size-4 shrink-0 object-contain sm:size-7" />
                           {club.name}
                         </a>
                       </th>
@@ -332,7 +332,7 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
                           <span className="text-muted-foreground">Table {table}</span>
                         </div>
                         <TeamLink code={opponentCode} className="flex min-w-0 items-center gap-2 font-semibold">
-                          {opponent && <Image src={opponent.logo} alt="" width={28} height={28} className="size-7 shrink-0 object-contain" />}
+                          {opponent && <DirectImage src={opponent.logo} alt="" width={28} height={28} className="size-7 shrink-0 object-contain" />}
                           {opponent?.shortName ?? opponentCode}
                         </TeamLink>
                         {score !== null && opponentScore !== null && (
@@ -392,7 +392,7 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
                 <li key={src} className="w-40 overflow-hidden rounded-sm border bg-card sm:w-48">
                   <figure>
                     <div className="grid aspect-square place-items-center border-b bg-muted/40 p-5">
-                      <Image src={src} alt={`${label} crest`} width={144} height={144} className="size-full object-contain" />
+                      <DirectImage src={src} alt={`${label} crest`} width={144} height={144} className="size-full object-contain" />
                     </div>
                     <figcaption className="px-3 py-3 text-sm font-bold">{label}</figcaption>
                   </figure>

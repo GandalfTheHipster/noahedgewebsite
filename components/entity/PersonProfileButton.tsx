@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 
 import { EntityTrigger } from "@/components/entity/EntityTrigger"
 import {
@@ -110,7 +110,7 @@ export function PersonProfileButton({
       )}
     >
       <span className="relative shrink-0">
-        <Image
+        <DirectImage
           src={getBapeProfileAvatar(profile, olympicsYear)}
           alt={fullName}
           width={compact ? 28 : 34}
@@ -224,7 +224,7 @@ export function PersonProfileCardByName({
           isLarge ? "aspect-square" : "aspect-square",
         )}
       >
-        <Image
+        <DirectImage
           src={getBapeProfileAvatar(profile)}
           alt={fullName}
           fill

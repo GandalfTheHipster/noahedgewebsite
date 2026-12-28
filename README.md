@@ -42,9 +42,8 @@ portraitHistory: [
    without a sign-in prompt, Drive viewer, or download.
 4. Use the direct URL as the image source. For the 2026 Olympics photo, set
    `imageOfTheDay` in `lib/data/olympics/olympics-2026.ts`.
-5. The existing Next.js image configuration allows HTTPS URLs on
-   `lh3.googleusercontent.com` with paths matching `/d/*` and no query string.
-   Reuse that rule for gallery photos. Open the page and check the new image.
+5. Use `DirectImage` for gallery photos and open the page to check the new image.
+   The Next.js image optimizer is reserved for the homepage portrait.
 
 The `lh3.googleusercontent.com` URL format is unofficial, so verify each link
 before publishing. If it stops loading, check the file's sharing settings and file ID.

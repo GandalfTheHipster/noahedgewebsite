@@ -1,6 +1,6 @@
 "use client"
 
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import { useState, type CSSProperties, type ReactNode } from "react"
 
 import { BEERPONG_LEAGUE_LOGO } from "@/lib/data/beerpong/beerpong"
@@ -40,7 +40,7 @@ export function FixtureList({ teams, fixtures }: FixtureListProps) {
             style={{ "--team-color": color ?? "hsl(var(--muted-foreground))" } as CSSProperties}
             className="relative grid size-12 shrink-0 place-items-center rounded-sm pb-1 text-xs font-bold after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-[var(--team-color)] after:opacity-0 hover:after:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:after:opacity-100 max-sm:h-11 max-sm:w-auto max-sm:min-w-9 max-sm:flex-1 max-sm:rounded-lg max-sm:aria-pressed:bg-muted"
           >
-            {logo && <Image src={logo} alt="" width={36} height={36} className={logo === BEERPONG_LEAGUE_LOGO ? "size-6 object-contain" : "size-8 object-contain sm:size-9"} />}
+            {logo && <DirectImage src={logo} alt="" width={36} height={36} className={logo === BEERPONG_LEAGUE_LOGO ? "size-6 object-contain" : "size-8 object-contain sm:size-9"} />}
             {(!logo || logo === BEERPONG_LEAGUE_LOGO) && <span aria-hidden="true">{code}</span>}
           </button>
         ))}

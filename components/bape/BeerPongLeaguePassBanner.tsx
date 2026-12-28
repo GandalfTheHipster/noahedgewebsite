@@ -1,4 +1,4 @@
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 
@@ -22,7 +22,7 @@ export function BeerPongLeaguePassBanner() {
         Stream from the front row
       </h2>
       <span className="order-first inline-flex min-w-0 items-center gap-2 sm:order-none">
-        <Image src={BEERPONG_LEAGUE_LOGO} alt="" width={64} height={64} sizes="(min-width: 640px) 48px, (min-width: 480px) 64px, 48px" className="size-12 shrink-0 object-contain min-[480px]:size-16 sm:size-12" />
+        <DirectImage src={BEERPONG_LEAGUE_LOGO} alt="" width={64} height={64} sizes="(min-width: 640px) 48px, (min-width: 480px) 64px, 48px" className="size-12 shrink-0 object-contain min-[480px]:size-16 sm:size-12" />
         <span className="hidden truncate text-2xl font-black leading-tight tracking-tight sm:inline">BBPL League Pass</span>
       </span>
       <span className="inline-flex min-h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white px-3 py-1.5 text-[11px] font-bold uppercase text-[#781c2d] transition-colors group-hover:bg-zinc-100 sm:min-h-8 sm:gap-1.5 sm:px-4 sm:py-2.5 sm:text-xs">

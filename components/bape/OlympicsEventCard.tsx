@@ -1,4 +1,4 @@
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 
 import { UpcomingOlympicsEvent } from "@/components/bape/UpcomingOlympicsEvent"
 import { EntityTrigger } from "@/components/entity/EntityTrigger"
@@ -106,7 +106,7 @@ function Medalist({ name, year, teamRosters, compact }: { name: string; year: st
   return profile ? (
     <EntityTrigger type="person" id={String(profile.bapeID)} className={cn(className, compact && "w-1/2 px-0.5")}>
       <span className={cn("relative", compact ? "w-full max-w-9" : "shrink-0")}>
-        <Image
+        <DirectImage
           src={getBapeProfileAvatar(profile, year)}
           alt={team ? `${name}, ${team.name}` : name}
           width={36}

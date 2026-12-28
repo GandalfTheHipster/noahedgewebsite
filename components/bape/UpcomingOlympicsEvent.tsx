@@ -1,6 +1,6 @@
 "use client"
 
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import { Dialog } from "radix-ui"
 import { ArrowUpRight, ChevronDown, X } from "lucide-react"
 
@@ -351,7 +351,7 @@ function CookingDetails({ nights }: { nights: NonNullable<OlympicEvent["nights"]
                             {profile.firstName[0]}{profile.lastName[0]}
                           </span>
                         ) : (
-                          <Image src={getBapeProfileAvatar(profile)} alt="" width={24} height={24} className="portrait-shadow size-6 shrink-0 rounded-full object-cover" />
+                          <DirectImage src={getBapeProfileAvatar(profile)} alt="" width={24} height={24} className="portrait-shadow size-6 shrink-0 rounded-full object-cover" />
                         )}
                         <span className="break-words">{profile.firstName} {profile.lastName}</span>
                       </EntityTrigger>
@@ -473,7 +473,7 @@ function DrinkingDetails({ rosters, event }: {
                     <th scope="row" className="px-4 py-2 text-left font-semibold">
                       {profile ? (
                         <EntityTrigger type="person" id={String(profile.bapeID)} className="flex min-h-10 w-full items-center gap-2 text-sm font-semibold">
-                          <Image src={getBapeProfileAvatar(profile)} alt="" width={32} height={32} className="portrait-shadow hidden size-8 shrink-0 rounded-full object-cover sm:block" />
+                          <DirectImage src={getBapeProfileAvatar(profile)} alt="" width={32} height={32} className="portrait-shadow hidden size-8 shrink-0 rounded-full object-cover sm:block" />
                           <span className="break-words">{name}</span>
                         </EntityTrigger>
                       ) : name}
@@ -541,7 +541,7 @@ function SprintRunners({ runners }: { runners: string[] }) {
               <li key={name} className="rounded-xl border bg-muted/20 px-4 py-2">
                 {profile ? (
                   <EntityTrigger type="person" id={String(profile.bapeID)} className="flex min-h-10 w-full items-center gap-3 text-sm font-semibold">
-                    <Image
+                    <DirectImage
                       src={getBapeProfileAvatar(profile)}
                       alt=""
                       width={40}

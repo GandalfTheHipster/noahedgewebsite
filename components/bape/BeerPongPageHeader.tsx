@@ -1,4 +1,4 @@
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import type { ReactNode } from "react"
 
 import { BapePageTitle } from "@/components/bape/BapePageChrome"
@@ -18,7 +18,7 @@ export function BeerPongPageHeader({
     <header className="flex flex-col gap-4 sm:gap-5">
       <BapePageTitle as={titleAs}>
         <span className="flex items-center justify-center gap-3 font-extrabold sm:justify-start sm:gap-4">
-          <Image
+          <DirectImage
             src={BEERPONG_LEAGUE_LOGO}
             alt=""
             width={64}

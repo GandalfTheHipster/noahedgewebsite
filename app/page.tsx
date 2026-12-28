@@ -4,18 +4,19 @@ import { BapePageTitle } from "@/components/bape/BapePageChrome"
 import { SocialLinks } from "@/components/landing/SocialLinks"
 import { SiteNav, siteContainer } from "@/components/site-nav"
 import { ThemeSwitcher } from "@/components/theme-switcher"
+import { homePortraitSources } from "@/lib/home-portrait"
 
 const portrait = { alt: "Noah Edge", width: 900, height: 1200 }
 const { props: mobilePortrait } = getImageProps({
   ...portrait,
-  src: "https://lh3.googleusercontent.com/d/1x23qIj86Ehu865whJM4O-KnyWgU1h73d",
+  src: homePortraitSources.mobile,
   sizes: "128px",
   loading: "eager",
   fetchPriority: "high",
 })
 const { props: desktopPortrait } = getImageProps({
   ...portrait,
-  src: "https://lh3.googleusercontent.com/d/1FTUekZzvg-0TOX_bx-d2M4K2VI021SDk",
+  src: homePortraitSources.desktop,
   sizes: "192px",
 })
 

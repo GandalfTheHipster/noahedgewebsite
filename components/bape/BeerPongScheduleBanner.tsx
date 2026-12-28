@@ -1,5 +1,5 @@
 import { CalendarDays } from "lucide-react"
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import type { ReactNode } from "react"
 
 import { TURNBULL_2023_TABLE_PHOTO } from "@/lib/data/beerpong/turnbull-2023"
@@ -19,7 +19,7 @@ export function BeerPongScheduleBanner({ title, date, compactOnMobile = false, c
       compactOnMobile && "max-sm:overflow-visible max-sm:rounded-none max-sm:bg-transparent max-sm:p-0 max-sm:text-foreground",
     )}>
       <div className={cn("absolute inset-0 -z-10", compactOnMobile && "max-sm:hidden")}>
-        <Image
+        <DirectImage
           src={TURNBULL_2023_TABLE_PHOTO}
           alt=""
           fill

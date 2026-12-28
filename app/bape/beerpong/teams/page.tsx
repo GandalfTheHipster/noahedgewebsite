@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import Link from "next/link"
 
 import { BapePageShell } from "@/components/bape/BapePageChrome"
@@ -28,7 +28,7 @@ export default function BeerPongTeamsPage() {
                   href={profile}
                   className="inline-flex max-w-full flex-col items-center gap-2 rounded-md underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 sm:flex-row sm:gap-3"
                 >
-                  <Image
+                  <DirectImage
                     src={team.logo}
                     alt=""
                     width={112}

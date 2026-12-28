@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import { usePathname } from "next/navigation"
 
 import { TrophyAnimation } from "@/components/sports-animations"
@@ -87,7 +87,7 @@ export function SectionNavTakeover({
               )}
             >
               {sport === "beerpong" ? (
-                <Image src={BEERPONG_LEAGUE_LOGO} alt="" width={32} height={32} className="size-full object-contain" />
+                <DirectImage src={BEERPONG_LEAGUE_LOGO} alt="" width={32} height={32} className="size-full object-contain" />
               ) : (
                 <TrophyAnimation besideTitle />
               )}

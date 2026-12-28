@@ -1,7 +1,7 @@
 "use client"
 
 import { Check, Crosshair, Maximize, Minimize, Undo2, X } from "lucide-react"
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 
 import { cupRows, getLiveState, lastShotTeam, publicGameScore, shuffleOptions, shuffleRows, shuffledCupPositions, type CupShuffle, type Shot } from "@/lib/data/beerpong/live-scoring"
@@ -342,7 +342,7 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
                               backgroundColor: `color-mix(in srgb, ${color} 16%, hsl(var(--background)))`,
                             } : undefined}
                           >
-                            {logo && <Image src={logo} alt="" width={40} height={40} className="size-10 object-contain" />}
+                            {logo && <DirectImage src={logo} alt="" width={40} height={40} className="size-10 object-contain" />}
                             <span className="text-balance text-xs font-semibold sm:text-sm">{name}</span>
                           </span>
                           {team === code && (

@@ -1,4 +1,4 @@
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import Link from "next/link"
 import { OlympicMedalDisclosure } from "@/components/entity/OlympicMedalDisclosure"
 import type { ReactNode } from "react"
@@ -105,14 +105,14 @@ function OlympicsEditionLogo({ year }: { year: string }) {
       aria-hidden="true"
       className="grid size-6 shrink-0 place-items-center"
     >
-      <Image
+      <DirectImage
         src={logo.light}
         alt=""
         width={24}
         height={24}
         className="h-6 w-6 object-contain dark:hidden"
       />
-      <Image
+      <DirectImage
         src={logo.dark}
         alt=""
         width={24}
@@ -342,7 +342,7 @@ export function PersonModalContent({ personId }: PersonModalContentProps) {
                 key={`${badge.id}-${badge.dateReceived}`}
                 className="flex gap-3 py-3 first:pt-3 last:pb-3"
               >
-                <Image
+                <DirectImage
                   src={badge.imageUrl}
                   alt={badge.name}
                   width={48}

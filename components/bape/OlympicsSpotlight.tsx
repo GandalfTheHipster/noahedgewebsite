@@ -1,4 +1,4 @@
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import Link from "next/link"
 
 import { EntityTrigger, type EntityType } from "@/components/entity/EntityTrigger"
@@ -85,7 +85,7 @@ export function OlympicsSpotlight({ facts }: { facts: SpotlightFact[] }) {
 
           )}>
             {showPortraitBackground && !portraitOverlay && portraitBackground && (
-              <Image
+              <DirectImage
                 src={portraitBackground}
                 alt=""
                 fill
@@ -93,7 +93,7 @@ export function OlympicsSpotlight({ facts }: { facts: SpotlightFact[] }) {
                 className="scale-110 object-cover brightness-[.35] blur-sm"
               />
             )}
-            <Image
+            <DirectImage
               src={media}
               alt=""
               fill
@@ -109,7 +109,7 @@ export function OlympicsSpotlight({ facts }: { facts: SpotlightFact[] }) {
             {portraitOverlay && (
               <div className="absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-black/70 to-transparent">
                 <EntityTrigger type="person" id={entities.get(subject)?.id ?? ""} aria-label={`View ${subject}’s profile`} className="flex items-end">
-                  <Image src={image} alt={subject} width={192} height={192} className="size-36 object-contain object-bottom sm:size-44" />
+                  <DirectImage src={image} alt={subject} width={192} height={192} className="size-36 object-contain object-bottom sm:size-44" />
                 </EntityTrigger>
               </div>
             )}

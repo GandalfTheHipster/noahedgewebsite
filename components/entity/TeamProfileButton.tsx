@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 
 import { TeamLink } from "@/components/entity/TeamLink"
 import { BEERPONG_TEAMS } from "@/lib/data/beerpong/beerpong"
@@ -103,7 +103,7 @@ export function TeamProfileButton({
         className,
       )}
     >
-      <Image
+      <DirectImage
         src={logo ?? team.logo}
         alt={team.name}
         width={compact ? 36 : 44}

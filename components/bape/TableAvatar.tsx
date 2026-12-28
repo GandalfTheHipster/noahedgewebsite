@@ -1,4 +1,4 @@
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 
 type TableAvatarProps = {
   src: string
@@ -20,7 +20,7 @@ export function TableAvatar({
       }`}
       style={{ width: size, height: size }}
     >
-      <Image
+      <DirectImage
         src={src}
         alt={alt}
         fill

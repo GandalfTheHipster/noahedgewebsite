@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 
@@ -65,7 +65,7 @@ export function CompetitionCard({
 }: CompetitionCardProps) {
   const logoImages = logo && (
     <>
-      <Image
+      <DirectImage
         src={typeof logo === "string" ? logo : logo.light}
         alt=""
         width={logoOverPhoto ? 144 : 64}
@@ -73,7 +73,7 @@ export function CompetitionCard({
         className={cn("max-h-full w-full object-contain", typeof logo !== "string" && "dark:hidden")}
       />
       {typeof logo !== "string" && (
-        <Image
+        <DirectImage
           src={logo.dark}
           alt=""
           width={logoOverPhoto ? 144 : 64}
@@ -87,7 +87,7 @@ export function CompetitionCard({
   return (
     <article className="group/card relative isolate flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow focus-within:shadow-md hover:shadow-md">
       <div className={cn("relative aspect-[2/1] w-full max-h-48 shrink-0 overflow-hidden bg-muted", photoYear && "[container-type:inline-size]", !photo && accent === "green" && "bg-[radial-gradient(ellipse_at_center,#24674d,#0a261d_85%)]")}>
-        {photo && <Image
+        {photo && <DirectImage
           src={photo}
           alt=""
           fill

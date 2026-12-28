@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useRef, useState } from "react"
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import { ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react"
 import { Dialog } from "radix-ui"
 
@@ -113,7 +113,7 @@ export function OlympicsImageGallery({
                 paginated ? "aspect-[4/3]" : getThumbnailRatio(image.orientation, index),
               )}
             >
-              <Image
+              <DirectImage
                 src={image.src}
                 alt={image.caption ?? `${title} image ${index + 1}`}
                 fill
@@ -186,7 +186,7 @@ export function OlympicsImageGallery({
 
             <div className="flex h-full w-full max-w-6xl flex-col items-center justify-center gap-4">
               <div className="relative h-[72vh] w-full overflow-hidden rounded-2xl bg-black sm:h-[78vh]">
-                <Image
+                <DirectImage
                   src={activeImage.src}
                   alt={activeImage.caption ?? `${title} image ${activeIndex + 1}`}
                   fill

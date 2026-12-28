@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 
 import { BapePageShell, BapeSectionHeader } from "@/components/bape/BapePageChrome"
 import { OlympicsImageGallery } from "@/components/bape/OlympicsImageGallery"
@@ -16,9 +16,9 @@ export default function TurnbullTournamentPage() {
       <div className="space-y-8 sm:space-y-10">
         <header className="overflow-hidden rounded-2xl border bg-card">
           <div className="relative isolate grid min-h-44 place-items-center overflow-hidden bg-neutral-950 sm:min-h-64">
-            <Image src={photo} alt="" fill preload sizes="100vw" className="-z-20 object-cover object-[center_25%]" />
+            <DirectImage src={photo} alt="" fill preload sizes="100vw" className="-z-20 object-cover object-[center_25%]" />
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-neutral-950/55" />
-            <Image src={logo} alt="" width={180} height={180} className="size-32 object-contain drop-shadow-lg sm:size-44" />
+            <DirectImage src={logo} alt="" width={180} height={180} className="size-32 object-contain drop-shadow-lg sm:size-44" />
           </div>
           <div className="flex flex-col items-center gap-4 border-t-2 border-[#f5efd7] p-5 text-center sm:flex-row sm:justify-between sm:p-7 sm:text-left">
             <div>
@@ -40,7 +40,7 @@ export default function TurnbullTournamentPage() {
             {brackets.map(({ title: bracketTitle, src }) => (
               <figure key={bracketTitle} className="overflow-hidden rounded-xl border bg-card">
                 <a href={src} target="_blank" rel="noreferrer" className="block focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
-                  <Image src={src} alt={`Open the original ${bracketTitle.toLowerCase()} graphic`} width={1060} height={750} sizes="(min-width: 1024px) 33vw, 100vw" className="h-auto w-full" />
+                  <DirectImage src={src} alt={`Open the original ${bracketTitle.toLowerCase()} graphic`} width={1060} height={750} sizes="(min-width: 1024px) 33vw, 100vw" className="h-auto w-full" />
                 </a>
                 <figcaption className="px-4 py-3 text-sm font-semibold">
                   {bracketTitle === "Grand final" ? `Grand final · ${winner} wins` : bracketTitle}

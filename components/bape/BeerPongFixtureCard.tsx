@@ -1,4 +1,4 @@
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import type { ReactNode } from "react"
 
 import { BapePanel } from "@/components/bape/BapePageChrome"
@@ -24,7 +24,7 @@ function TeamBadge({ code }: { code: string }) {
       code={code}
       className="flex w-full min-w-0 items-center justify-center gap-2 hover:underline"
     >
-      <Image
+      <DirectImage
         src={team.logo}
         alt={team.name}
         width={36}

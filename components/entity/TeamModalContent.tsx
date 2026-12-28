@@ -1,4 +1,4 @@
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import { Dialog } from "radix-ui"
 import { ArrowRight } from "lucide-react"
 
@@ -32,7 +32,7 @@ export function TeamModalContent({ teamCode }: TeamModalContentProps) {
     <div className="space-y-4">
       <div className="flex items-start gap-4 pr-10">
         <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border bg-muted/35 p-3">
-          <Image
+          <DirectImage
             src={team.logo}
             alt={team.name}
             width={80}

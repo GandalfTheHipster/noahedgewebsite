@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { SeasonArchiveTabs } from "./SeasonArchiveTabs"
 import { seasonArchiveTabs } from "./archive-tabs"
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 
 import {
   BapePageShell,
@@ -84,7 +84,7 @@ export default function BeerPongSeasonArchivePage() {
                     href={`/bape/beerpong/teams/${team.code.toLowerCase()}`}
                     className="flex items-center gap-2.5 text-base font-semibold hover:underline"
                   >
-                    <Image src={team.logo} alt="" width={32} height={32} className="size-9 shrink-0 object-contain" />
+                    <DirectImage src={team.logo} alt="" width={32} height={32} className="size-9 shrink-0 object-contain" />
                     {team.name}
                   </a>
                 </h3>
@@ -104,7 +104,7 @@ export default function BeerPongSeasonArchivePage() {
                       id={String(player.bapeID)}
                       className="group flex min-h-14 w-full items-center gap-2 rounded-lg px-1 py-1 text-left hover:bg-muted/40"
                     >
-                      <Image
+                      <DirectImage
                         src={getBapeProfileAvatar(player)}
                         alt=""
                         width={48}
@@ -131,7 +131,7 @@ export default function BeerPongSeasonArchivePage() {
       <div className="flex flex-col gap-5 sm:gap-8">
         <header className="overflow-hidden rounded-[1.5rem] border border-border/70 bg-card shadow-sm">
           <div className="relative isolate flex min-h-40 items-center justify-center gap-3 overflow-hidden bg-[#40111b] px-4 py-5 text-[clamp(3.75rem,23vw,7rem)] font-extrabold text-white sm:min-h-52 sm:gap-4 sm:px-8 sm:text-9xl">
-            <Image
+            <DirectImage
               src={photo}
               alt=""
               fill
@@ -142,7 +142,7 @@ export default function BeerPongSeasonArchivePage() {
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[#781c2d]/60" />
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/35" />
             <div className="flex h-[1.04cap] w-[0.946cap] shrink-0 items-center justify-center overflow-hidden drop-shadow-lg">
-              <Image
+              <DirectImage
                 src={BEERPONG_LEAGUE_LOGO}
                 alt=""
                 width={128}

@@ -1,4 +1,6 @@
-import Image, { type StaticImageData } from "next/image"
+import type { StaticImageData } from "next/image"
+
+import DirectImage from "@/components/ui/DirectImage"
 import type { CSSProperties } from "react"
 
 import type { BeerPongArticleSlug } from "./BeerPongArticle"
@@ -84,7 +86,7 @@ export function BeerPongArticleArtwork({ slug, placement = "article" }: {
       <div className={styles.canvas} aria-hidden="true">
         {background && (
           <>
-            <Image
+            <DirectImage
               src={background}
               alt=""
               fill
@@ -101,7 +103,7 @@ export function BeerPongArticleArtwork({ slug, placement = "article" }: {
           style={{ "--crest-width": `min(${crestWidth.maxRem}rem, ${crestWidth.share * 100}cqw)` } as CSSProperties}
         >
           {crests.map((crest) => (
-            <Image
+            <DirectImage
               key={crest.src}
               src={crest}
               alt=""

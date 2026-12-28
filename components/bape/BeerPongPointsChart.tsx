@@ -1,4 +1,4 @@
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 
 import { TeamPointsChart } from "@/components/bape/TeamPointsChart"
 import { getCompletedBeerPongRounds, type BeerPongFixture } from "@/lib/data/beerpong/BeerPongFixture"
@@ -23,7 +23,7 @@ export function BeerPongPointsChart({ fixtures }: { fixtures: BeerPongFixture[] 
       totals: [0, ...totals],
       legend: (
         <>
-          <Image src={logo} alt="" width={20} height={20} className="size-5 object-contain" />
+          <DirectImage src={logo} alt="" width={20} height={20} className="size-5 object-contain" />
           <span>{shortName}</span>
         </>
       ),

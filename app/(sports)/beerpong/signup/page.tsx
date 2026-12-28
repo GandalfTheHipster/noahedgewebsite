@@ -1,6 +1,6 @@
 import { ArrowDown, Check, ChevronDown } from "lucide-react"
 import type { Metadata } from "next"
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import Link from "next/link"
 
 import { BapePageShell, BapePanel } from "@/components/bape/BapePageChrome"
@@ -62,7 +62,7 @@ export default function BeerPongSignupPage() {
               </a>
             </div>
             <div className="relative min-h-56 overflow-hidden sm:min-h-80 md:min-h-[26rem]">
-              <Image
+              <DirectImage
                 src={TURNBULL_2023.photo}
                 alt="A player follows through on a toss across a table of cups"
                 fill
@@ -72,7 +72,7 @@ export default function BeerPongSignupPage() {
               />
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#381018]/50 via-transparent to-[#381018]/25 md:bg-gradient-to-r md:from-[#381018]/70" />
               <div className="absolute bottom-4 right-4 w-[clamp(4.5rem,12vw,8.5rem)] rotate-3 rounded-sm bg-[#fff5e6] p-1.5 pb-3 shadow-xl sm:bottom-6 sm:right-6">
-                <Image
+                <DirectImage
                   src="https://lh3.googleusercontent.com/d/17VQBi4LcwAMUzEL6FeYn77SFBOtbJy5i"
                   alt="A league player in a beanie and varsity jacket"
                   width={480}
@@ -121,7 +121,7 @@ export default function BeerPongSignupPage() {
           <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
             {matchNight.map(({ photo, caption, alt }) => (
               <figure key={photo} className="relative isolate aspect-[3/2] overflow-hidden rounded-xl bg-[#381018]">
-                <Image
+                <DirectImage
                   src={photo}
                   alt={alt}
                   fill

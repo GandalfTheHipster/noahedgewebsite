@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react"
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import { CalendarDays } from "lucide-react"
 
 import {
@@ -522,7 +522,7 @@ function RosterMemberRow({
             : `color-mix(in srgb, ${teamColor} 12%, hsl(var(--muted)))`,
         } : undefined}
       >
-        <Image
+        <DirectImage
           src={getBapeProfileAvatar(profile, year)}
           alt={name}
           fill

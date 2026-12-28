@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import { CalendarDays } from "lucide-react"
 
 import { CountryProfileButton } from "@/components/entity/CountryProfileButton"
@@ -47,7 +47,7 @@ export function OlympicsEditionHeader({
   return (
     <section className="overflow-hidden rounded-[1.5rem] border border-border/70 bg-card shadow-sm">
       <div className="relative grid min-h-40 place-items-center overflow-hidden bg-muted/30 sm:min-h-48">
-        <Image
+        <DirectImage
           src={data.imageOfTheDay}
           alt=""
           fill
@@ -61,7 +61,7 @@ export function OlympicsEditionHeader({
 
         {logo ? (
           <div className="relative flex h-28 w-full max-w-md items-center justify-center px-8 py-4 sm:h-36 sm:px-12">
-            <Image
+            <DirectImage
               src={logo.light}
               alt={logo.alt}
               width={420}
@@ -69,7 +69,7 @@ export function OlympicsEditionHeader({
               fetchPriority="high"
               className="h-full w-full object-contain drop-shadow-lg dark:hidden"
             />
-            <Image
+            <DirectImage
               src={logo.dark}
               alt={logo.alt}
               width={420}

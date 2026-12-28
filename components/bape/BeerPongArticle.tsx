@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react"
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import Link from "next/link"
 
 import { BeerPongArticleArtwork } from "@/components/bape/BeerPongArticleArtwork"
@@ -143,7 +143,7 @@ function ExpansionRosters() {
           <section key={code} className="rounded-xl border p-4">
             <h3>
               <TeamLink code={code} className="flex items-center gap-3 font-bold">
-                <Image src={logo} alt="" width={44} height={44} className="size-11 shrink-0 object-contain" />
+                <DirectImage src={logo} alt="" width={44} height={44} className="size-11 shrink-0 object-contain" />
                 {name}
               </TeamLink>
             </h3>

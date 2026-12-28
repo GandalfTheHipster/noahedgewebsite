@@ -1,5 +1,5 @@
 import { ChevronRight } from "lucide-react"
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 
 import { TeamLink } from "@/components/entity/TeamLink"
 import { formatGamedayTime, getGamedayFixtureKey, regularSeasonStarter, type gamedays2027 } from "@/lib/data/beerpong/gameday-2027"
@@ -25,7 +25,7 @@ function FixtureTeam({ code, team, inDialog, game, side, shots }: {
   const content = (
     <>
       {team && (
-        <Image src={team.logo} alt="" width={56} height={56} className={inDialog ? "size-12 object-contain" : "size-11 object-contain sm:size-14"} />
+        <DirectImage src={team.logo} alt="" width={56} height={56} className={inDialog ? "size-12 object-contain" : "size-11 object-contain sm:size-14"} />
       )}
       <span className="text-balance">{team?.name ?? code}</span>
     </>

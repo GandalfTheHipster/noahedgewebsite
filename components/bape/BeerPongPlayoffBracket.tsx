@@ -1,5 +1,5 @@
 import { ChevronRight } from "lucide-react"
-import Image from "next/image"
+import DirectImage from "@/components/ui/DirectImage"
 import type { ReactNode } from "react"
 
 import { FixtureDialog } from "@/components/bape/BeerPongFixtureDialog"
@@ -74,7 +74,7 @@ function PlayoffTeamRow({
               />
             </span> : (
               <span className="flex min-h-8 min-w-0 items-center gap-2 text-sm font-semibold">
-                <Image src={team.logo} alt="" width={spacious ? 36 : 28} height={spacious ? 36 : 28} className={cn("shrink-0 object-contain", spacious ? "size-9" : "size-7")} />
+                <DirectImage src={team.logo} alt="" width={spacious ? 36 : 28} height={spacious ? 36 : 28} className={cn("shrink-0 object-contain", spacious ? "size-9" : "size-7")} />
                 <span>{team.name}</span>
               </span>
             )}
