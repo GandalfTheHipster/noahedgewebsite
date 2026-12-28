@@ -157,7 +157,7 @@ export const BEERPONG_TEAMS: LeagueTeam[] = [
     w: 0,
     l: 0,
     netCups: 0,
-    players: [23, 17, 21],
+    players: [36, 17, 21],
   },
 ]
 

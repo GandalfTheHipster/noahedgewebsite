@@ -575,4 +575,15 @@ export const BAPE_PROFILES: BapeProfile[] = [
     avatarUrl: DEFAULT_BAPE_PROFILE_AVATAR,
     country: [],
   },
+  {
+    bapeID: 36,
+    firstName: "Dylan",
+    lastName: "Newman",
+    gold: 0,
+    silver: 0,
+    bronze: 0,
+    pointsAllTime: 0,
+    avatarUrl: DEFAULT_BAPE_PROFILE_AVATAR,
+    country: [],
+  },
 ]
