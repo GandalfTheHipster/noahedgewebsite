@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import DirectImage from "@/components/ui/DirectImage"
+import { getBapeMediaSource } from "@/lib/bape-media"
 import { CalendarDays } from "lucide-react"
 
 import { CountryProfileButton } from "@/components/entity/CountryProfileButton"
@@ -48,7 +49,7 @@ export function OlympicsEditionHeader({
     <section className="overflow-hidden rounded-[1.5rem] border border-border/70 bg-card shadow-sm">
       <div className="relative grid min-h-40 place-items-center overflow-hidden bg-muted/30 sm:min-h-48">
         <DirectImage
-          src={data.imageOfTheDay}
+          src={getBapeMediaSource(data.imageOfTheDay, "large")}
           alt=""
           fill
           className="scale-105 object-cover opacity-35 blur-[2px]"

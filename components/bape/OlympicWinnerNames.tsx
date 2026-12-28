@@ -2,7 +2,7 @@ import DirectImage from "@/components/ui/DirectImage"
 import { Fragment } from "react"
 
 import { EntityTrigger } from "@/components/entity/EntityTrigger"
-import { BAPE_PROFILES, getBapeProfileAvatar } from "@/lib/data/BapeProfiles"
+import { BAPE_PROFILES, getBapeProfileThumbnail } from "@/lib/data/BapeProfiles"
 import { getOlympicCountry } from "@/lib/data/olympics/countries"
 
 const profilesByName = new Map(BAPE_PROFILES.map(profile => [
@@ -18,7 +18,7 @@ export function OlympicIndividualWinner({ name, nation, year }: { name: string; 
   return (
     <EntityTrigger type="person" id={String(profile.bapeID)} className="inline-flex max-w-full items-center gap-2 rounded-sm align-middle font-medium text-foreground">
       <span className="relative size-4 shrink-0">
-        <DirectImage src={getBapeProfileAvatar(profile, String(year))} alt="" width={16} height={16} className="size-full rounded-sm object-cover" />
+        <DirectImage src={getBapeProfileThumbnail(profile, String(year))} alt="" width={16} height={16} className="size-full rounded-sm object-cover" />
         {country && (
           <span className="absolute -bottom-0.5 -right-0.5 text-[8px] leading-none" role="img" aria-label={country.name}>
             {country.flag}

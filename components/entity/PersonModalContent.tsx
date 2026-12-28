@@ -57,6 +57,14 @@ const additionalPersonStrengths: Record<string, Array<{ name: string; emoji: str
     { name: "Cooking", emoji: "🧑‍🍳" },
     { name: "Trivia", emoji: "🙋‍♂️" },
   ],
+  "Roisin Robinson": [
+    { name: "Drinking", emoji: "🍺" },
+    { name: "Beer Pong", emoji: "🏓" },
+  ],
+  "Stephanie Payne": [
+    { name: "Drinking", emoji: "🍺" },
+    { name: "Mario Kart", emoji: "🏎️" },
+  ],
 }
 
 function getPersonStrengths(fullName: string) {

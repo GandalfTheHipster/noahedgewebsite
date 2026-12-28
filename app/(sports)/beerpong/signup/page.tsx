@@ -1,6 +1,7 @@
 import { ArrowDown, Check, ChevronDown } from "lucide-react"
 import type { Metadata } from "next"
 import DirectImage from "@/components/ui/DirectImage"
+import { getBapeMediaSource } from "@/lib/bape-media"
 import Link from "next/link"
 
 import { BapePageShell, BapePanel } from "@/components/bape/BapePageChrome"
@@ -63,7 +64,7 @@ export default function BeerPongSignupPage() {
             </div>
             <div className="relative min-h-56 overflow-hidden sm:min-h-80 md:min-h-[26rem]">
               <DirectImage
-                src={TURNBULL_2023.photo}
+                src={getBapeMediaSource(TURNBULL_2023.photo, "large")}
                 alt="A player follows through on a toss across a table of cups"
                 fill
                 preload
@@ -122,7 +123,7 @@ export default function BeerPongSignupPage() {
             {matchNight.map(({ photo, caption, alt }) => (
               <figure key={photo} className="relative isolate aspect-[3/2] overflow-hidden rounded-xl bg-[#381018]">
                 <DirectImage
-                  src={photo}
+                  src={getBapeMediaSource(photo, "thumb")}
                   alt={alt}
                   fill
                   sizes="(min-width: 1152px) 352px, (min-width: 640px) 33vw, 100vw"

@@ -1,4 +1,5 @@
 import DirectImage from "@/components/ui/DirectImage"
+import { getBapeMediaSource } from "@/lib/bape-media"
 
 import { OlympicMedalDisclosure } from "@/components/entity/OlympicMedalDisclosure"
 import { PersonProfileButton } from "@/components/entity/PersonProfileButton"
@@ -86,7 +87,7 @@ export function CountryModalContent({ countryId }: { countryId: string }) {
         {teamPhoto && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-[58%] max-w-60 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_55%)]">
             <DirectImage
-              src={teamPhoto}
+              src={getBapeMediaSource(teamPhoto, "large")}
               alt=""
               fill={!crop}
               width={crop ? OLYMPICS_2021_ROSTER_PHOTO.width : undefined}

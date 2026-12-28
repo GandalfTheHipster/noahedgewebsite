@@ -15,7 +15,7 @@ import { OlympicsImageGallery, OlympicsPhotoDay } from "@/components/bape/Olympi
 import { OlympicsSectionNav } from "@/components/bape/OlympicsSectionNav"
 import { CountryProfileButton } from "@/components/entity/CountryProfileButton"
 import { EntityTrigger } from "@/components/entity/EntityTrigger"
-import { BAPE_PROFILES, getBapeProfileAvatar } from "@/lib/data/BapeProfiles"
+import { BAPE_PROFILES, getBapeProfileThumbnail } from "@/lib/data/BapeProfiles"
 import {
   Table,
   TableBody,
@@ -523,7 +523,7 @@ function RosterMemberRow({
         } : undefined}
       >
         <DirectImage
-          src={getBapeProfileAvatar(profile, year)}
+          src={getBapeProfileThumbnail(profile, year)}
           alt={name}
           fill
           sizes="56px"

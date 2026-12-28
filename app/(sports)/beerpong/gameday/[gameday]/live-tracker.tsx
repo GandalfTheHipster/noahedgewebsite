@@ -1,17 +1,35 @@
 "use client"
 
-import { Check, Crosshair, Maximize, Minimize, Undo2, X } from "lucide-react"
+import { Check, ChevronDown, Crosshair, Maximize, Minimize, Undo2, X } from "lucide-react"
 import DirectImage from "@/components/ui/DirectImage"
 import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 
-import { cupRows, getLiveState, lastShotTeam, publicGameScore, shuffleOptions, shuffleRows, shuffledCupPositions, type CupShuffle, type Shot } from "@/lib/data/beerpong/live-scoring"
+import { BAPE_PROFILES, DEFAULT_BAPE_PROFILE_AVATAR, getBapeProfileThumbnail } from "@/lib/data/BapeProfiles"
+import { BEERPONG_2027_TEAMS } from "@/lib/data/beerpong/beerpong"
+import { cupRows, getLiveState, lastShotTeam, publicGameScore, shuffleOptions, shuffleRows, shuffledCupPositions, type CupShuffle, type LiveScore, type Shot } from "@/lib/data/beerpong/live-scoring"
 
 import { useScoringLayout } from "@/components/bape/BeerPongFixtureDialog"
 import { FixtureStats, ShotSequence } from "./fixture-stats"
 import { useScoreboard } from "./scoreboard"
 
 type Team = { code: string; name: string; logo?: string; color?: string }
-type Score = { shots: Shot[]; revision: number; cupPositions?: (number | null)[]; shuffles?: (CupShuffle | null)[] }
+type ScoringAction =
+  | { action: "unlock" | "undo" }
+  | { action: "shot"; shot: Shot; cup?: number }
+  | { action: "shooter"; shooter: number }
+
+const profiles = new Map(BAPE_PROFILES.map((profile) => [profile.bapeID, profile]))
+const rosters = new Map(BEERPONG_2027_TEAMS.map(({ code, players }) => [
+  code,
+  players.map((id) => {
+    const profile = profiles.get(id)
+    return {
+      id,
+      name: profile ? `${profile.firstName} ${profile.lastName}`.trim() : `Player ${id}`,
+      portrait: profile ? getBapeProfileThumbnail(profile) : DEFAULT_BAPE_PROFILE_AVATAR,
+    }
+  }),
+]))
 
 const shuffleLabels: Record<CupShuffle, string> = {
   forward: "Forward triangle",
@@ -93,7 +111,7 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
   const [token, setToken] = useState<string | null>(null)
   const verified = token !== null
   const [pending, setPending] = useState(false)
-  const [score, setScore] = useState<Score>({ shots: [], revision: 0 })
+  const [score, setScore] = useState<LiveScore>({ shots: [], revision: 0 })
   const [error, setError] = useState("")
   const [resetRevision, setResetRevision] = useState<number | null>(null)
   const resetOpen = resetRevision !== null
@@ -130,6 +148,12 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
   const statsScore = publicScore && publicScore.revision >= score.revision
     ? publicScore
     : publicGameScore(score, starter)
+  const currentTurn = statsScore.turn
+  const currentTeam = currentTurn === undefined ? undefined : teams[currentTurn]
+  const roster = currentTeam ? rosters.get(currentTeam.code) ?? [] : []
+  const selectedShooter = currentTurn === undefined ? null : statsScore.shooters?.[currentTurn]
+  const currentShooter = roster.find(({ id }) => id === selectedShooter) ?? roster[0]
+  const showShooter = currentShooter && (verified || statsScore.status === "live" || selectedShooter != null)
   const liveFixture = {
     game,
     teamA: teams[0].code,
@@ -164,7 +188,7 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
           setSyncPaused(true)
           return
         }
-        const data: Score = await response.json()
+        const data: LiveScore = await response.json()
         setScore((current) => data.revision >= current.revision ? data : current)
         publish(scoreKey, publicGameScore(data, starter))
         failures = 0
@@ -192,7 +216,8 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
     if (choosingCup && canShoot) rackRef.current?.querySelector<HTMLButtonElement>("button:enabled")?.focus()
   }, [choosingCup, canShoot])
 
-  async function submit(action: "unlock" | "undo" | "shot", shot?: Shot, cup?: number) {
+  async function submit(input: ScoringAction) {
+    const { action } = input
     setPending(true)
     setError("")
     setNotice("")
@@ -202,7 +227,7 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(action === "unlock"
           ? { action, fixture, team, passcode }
-          : { action, fixture, team, token, shot, cup, shuffle: shot ? selectedShuffle ?? undefined : undefined, revision: score.revision }),
+          : { ...input, fixture, team, token, shuffle: action === "shot" ? selectedShuffle ?? undefined : undefined, revision: score.revision }),
       })
       const data = await response.json()
       if (!response.ok) {
@@ -217,7 +242,9 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
       setSyncPaused(false)
       publish(scoreKey, publicGameScore(data, starter))
       setCupSelectionRevision(null)
-      setShuffleChoice(null)
+      setShuffleChoice(action === "shooter" && selectedShuffle
+        ? { revision: data.revision, formation: selectedShuffle }
+        : null)
       if (action === "undo") setNotice("Last shot undone.")
       if (action === "unlock") {
         setToken(data.token)
@@ -232,7 +259,7 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
 
   function unlock(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    void submit("unlock")
+    void submit({ action: "unlock" })
   }
 
   function openAdmin() {
@@ -286,32 +313,57 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
         </div>
       )}
       <section aria-label="Game controls" className={`flex flex-col gap-3 border-t px-4 pt-3 sm:px-6 ${fullScreen ? "flex-1" : ""} ${verified ? "" : "pb-4"}`}>
-        {verified && (
-          <div className="flex items-center gap-2 rounded-xl bg-muted/40 px-3 py-1">
-            <p role="status" className="min-w-0 flex-1 text-sm font-medium">
-              {state.winner !== null
-                ? `Final · ${teams[state.winner].name} wins`
-                : syncPaused ? "Reconnecting live score…"
-                : catchingUp ? "Updating live score…"
-                : pending ? "Saving update…"
-                : choosingCup ? "Tap the cup you made"
-                : team !== shootingTeam.code ? `Waiting for ${shootingTeam.name}`
-                : state.redemption ? "Your redemption shot"
-                : "Your turn"}
-            </p>
-            <button
-              type="button"
-              className="grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
-              aria-label={fullScreen ? "Exit full screen" : "Full screen scoring"}
-              title={fullScreen ? "Exit full screen" : "Full screen scoring"}
-              onClick={(event) => {
-                const toggle = event.currentTarget
-                setFullScreen(!fullScreen)
-                window.requestAnimationFrame(() => toggle.scrollIntoView({ block: "nearest" }))
-              }}
-            >
-              {fullScreen ? <Minimize aria-hidden="true" className="size-5" /> : <Maximize aria-hidden="true" className="size-5" />}
-            </button>
+        {(verified || showShooter) && (
+          <div className="flex min-h-14 items-center gap-3 rounded-xl bg-muted/40 px-3 py-1.5">
+            {showShooter && (
+              <DirectImage src={currentShooter.portrait} alt="" width={40} height={40} className="size-10 shrink-0 rounded-full border bg-muted object-cover" />
+            )}
+            <div className="min-w-0 flex-1">
+              <p role="status" className="text-sm font-medium">
+                {!verified ? `${currentTeam?.name} shooting`
+                  : state.winner !== null ? `Final · ${teams[state.winner].name} wins`
+                  : syncPaused ? "Reconnecting live score…"
+                  : catchingUp ? "Updating live score…"
+                  : pending ? "Saving update…"
+                  : choosingCup ? "Tap the cup you made"
+                  : team !== shootingTeam.code ? `Waiting for ${shootingTeam.name}`
+                  : state.redemption ? "Your redemption shot"
+                  : "Your turn"}
+              </p>
+              {showShooter && (
+                verified && team === currentTeam?.code && roster.length > 1 ? (
+                  <div className="relative inline-flex max-w-full items-center">
+                    <select
+                      aria-label="Current shooter"
+                      className="min-h-9 max-w-full appearance-none rounded-md border bg-background py-1 pl-2 pr-7 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-70"
+                      value={currentShooter.id}
+                      disabled={!canShoot || choosingCup}
+                      onChange={(event) => void submit({ action: "shooter", shooter: Number(event.target.value) })}
+                    >
+                      {roster.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                    </select>
+                    <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2 size-4 text-muted-foreground" />
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">{currentShooter.name}</p>
+                )
+              )}
+            </div>
+            {verified && (
+              <button
+                type="button"
+                className="grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                aria-label={fullScreen ? "Exit full screen" : "Full screen scoring"}
+                title={fullScreen ? "Exit full screen" : "Full screen scoring"}
+                onClick={(event) => {
+                  const toggle = event.currentTarget
+                  setFullScreen(!fullScreen)
+                  window.requestAnimationFrame(() => toggle.scrollIntoView({ block: "nearest" }))
+                }}
+              >
+                {fullScreen ? <Minimize aria-hidden="true" className="size-5" /> : <Maximize aria-hidden="true" className="size-5" />}
+              </button>
+            )}
           </div>
         )}
         {!verified && !resetOpen && (
@@ -391,7 +443,7 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
                         disabled={!available || !choosingCup || !canShoot}
                         className={`aspect-square shrink-0 ${fullScreen ? "scroll-mb-56" : "size-12 scroll-mb-44"} ${formation && !available ? "invisible" : ""} scroll-mt-24 rounded-full border-2 transition-colors enabled:cursor-pointer enabled:hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${available ? "border-muted-foreground/60 bg-muted/20 enabled:border-primary enabled:bg-primary/10" : "border-dashed border-muted-foreground/30"}`}
                         style={fullScreen ? { width: cupWidth } : undefined}
-                        onClick={() => void submit("shot", state.redemption ? "redemption-made" : "made", position)}
+                        onClick={() => void submit({ action: "shot", shot: state.redemption ? "redemption-made" : "made", cup: position })}
                       />
                     )
                   })}
@@ -443,13 +495,13 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
               type="button"
               className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg text-sm font-medium text-muted-foreground enabled:hover:bg-muted enabled:hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
               disabled={!canUndo || pending || resetOpen || syncPaused || catchingUp}
-              onClick={() => void submit("undo")}
+              onClick={() => void submit({ action: "undo" })}
             >
               <Undo2 aria-hidden="true" className="size-4" />Undo last shot
             </button>
             {!state.finished && (
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" className={`${button} flex items-center justify-center gap-2 px-2 ${shotButtonSize}`} disabled={!canShoot || choosingCup} onClick={() => void submit("shot", state.redemption ? "redemption-missed" : "missed")}>
+                <button type="button" className={`${button} flex items-center justify-center gap-2 px-2 ${shotButtonSize}`} disabled={!canShoot || choosingCup} onClick={() => void submit({ action: "shot", shot: state.redemption ? "redemption-missed" : "missed" })}>
                   <X aria-hidden="true" className="size-5 shrink-0" />
                   {state.redemption && team === shootingTeam.code ? "Redemption miss" : "Miss"}
                 </button>

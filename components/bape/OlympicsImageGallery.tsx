@@ -5,6 +5,7 @@ import DirectImage from "@/components/ui/DirectImage"
 import { ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react"
 import { Dialog } from "radix-ui"
 
+import { getBapeMediaSource } from "@/lib/bape-media"
 import type { OlympicImage } from "@/lib/data/olympics/olympics-template"
 import { cn } from "@/lib/utils"
 
@@ -114,7 +115,7 @@ export function OlympicsImageGallery({
               )}
             >
               <DirectImage
-                src={image.src}
+                src={getBapeMediaSource(image.src, "thumb")}
                 alt={image.caption ?? `${title} image ${index + 1}`}
                 fill
                 sizes={paginated ? "(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw" : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"}
@@ -187,7 +188,7 @@ export function OlympicsImageGallery({
             <div className="flex h-full w-full max-w-6xl flex-col items-center justify-center gap-4">
               <div className="relative h-[72vh] w-full overflow-hidden rounded-2xl bg-black sm:h-[78vh]">
                 <DirectImage
-                  src={activeImage.src}
+                  src={getBapeMediaSource(activeImage.src, "large")}
                   alt={activeImage.caption ?? `${title} image ${activeIndex + 1}`}
                   fill
                   sizes="100vw"

@@ -6,7 +6,7 @@ import DirectImage from "@/components/ui/DirectImage"
 import { EntityTrigger } from "@/components/entity/EntityTrigger"
 import {
   BAPE_PROFILES,
-  getBapeProfileAvatar,
+  getBapeProfileThumbnail,
 } from "@/lib/data/BapeProfiles"
 import { cn } from "@/lib/utils"
 
@@ -111,7 +111,7 @@ export function PersonProfileButton({
     >
       <span className="relative shrink-0">
         <DirectImage
-          src={getBapeProfileAvatar(profile, olympicsYear)}
+          src={getBapeProfileThumbnail(profile, olympicsYear)}
           alt={fullName}
           width={compact ? 28 : 34}
           height={compact ? 28 : 34}
@@ -225,7 +225,7 @@ export function PersonProfileCardByName({
         )}
       >
         <DirectImage
-          src={getBapeProfileAvatar(profile)}
+          src={getBapeProfileThumbnail(profile)}
           alt={fullName}
           fill
           sizes={isLarge ? "320px" : "112px"}

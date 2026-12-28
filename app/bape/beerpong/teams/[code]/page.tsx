@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import DirectImage from "@/components/ui/DirectImage"
+import { getBapeMediaSource } from "@/lib/bape-media"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react"
@@ -79,7 +80,7 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
     .join(", ")
   const players = team.players.flatMap((id) => playersById.get(id) ?? []).slice(0, 4).map((player) => {
     const avatar = getBapeProfileAvatar(player)
-    return { ...player, portrait: avatar === DEFAULT_BAPE_PROFILE_AVATAR ? null : avatar }
+    return { ...player, portrait: avatar === DEFAULT_BAPE_PROFILE_AVATAR ? null : getBapeMediaSource(avatar, "thumb") }
   })
   const results = BEERPONG_COMPLETED_FIXTURES.filter(
     (match) => match.teamA === team.code || match.teamB === team.code,
@@ -104,7 +105,7 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
   ].slice(-4).reverse()
   const opponents = BEERPONG_TEAMS
     .filter((club) => club.code !== team.code)
-    .sort((a, b) => a.name.localeCompare(b.name))
+    .sort((a, b) => Number(Boolean(a.foldedInto)) - Number(Boolean(b.foldedInto)) || a.name.localeCompare(b.name))
     .map((club) => {
       const involvesOpponent = (match: Match) => match.teamA === club.code || match.teamB === club.code
 
@@ -285,10 +286,10 @@ export default async function BeerPongTeamPage({ params }: { params: Promise<{ c
                   }
 
                   return (
-                    <tr key={club.code}>
+                    <tr key={club.code} className={club.foldedInto ? "text-muted-foreground" : undefined}>
                       <th scope="row" className="px-2 py-2 text-left font-medium sm:px-4">
                         <a href={`/bape/beerpong/teams/${club.code.toLowerCase()}`} className="inline-flex items-center gap-1.5 hover:underline sm:gap-2">
-                          <DirectImage src={club.logo} alt="" width={28} height={28} className="size-4 shrink-0 object-contain sm:size-7" />
+                          <DirectImage src={club.logo} alt="" width={28} height={28} className={`size-4 shrink-0 object-contain sm:size-7 ${club.foldedInto ? "grayscale" : ""}`} />
                           {club.name}
                         </a>
                       </th>

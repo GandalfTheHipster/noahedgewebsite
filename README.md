@@ -48,6 +48,18 @@ portraitHistory: [
 The `lh3.googleusercontent.com` URL format is unofficial, so verify each link
 before publishing. If it stops loading, check the file's sharing settings and file ID.
 
+### BAPE portrait and gallery WebP copies
+
+Keep the Drive URL in the portrait or gallery data. Save the two WebP copies in
+`public/bape-media/` as `FILE_ID-thumb.webp` and `FILE_ID-large.webp`, then add
+the ID to `lib/data/bape-media.json`. Keep the original aspect ratio. Use up to
+320 pixels on the longest edge for portrait thumbnails and 600 pixels for
+gallery thumbnails. The larger copies can use up to 1,200 pixels for portraits
+and 1,440 pixels for gallery photos.
+
+The grid and portrait cards use the thumbnail. The preview loads the larger
+copy when opened. Entries without the WebP pair use the existing source URL.
+
 ## Live Gameday scoring
 
 Supabase PostgreSQL stores shots, scorer sessions, and admin reset backups. Live scoring uses the website’s team PINs and admin passcode.

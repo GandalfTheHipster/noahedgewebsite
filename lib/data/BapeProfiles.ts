@@ -1,3 +1,5 @@
+import { getBapeMediaSource } from "@/lib/bape-media"
+
 export type BapePortrait = {
   imageUrl: string
   /** Year (YYYY) or full date (YYYY-MM-DD) this portrait became active. */
@@ -42,6 +44,13 @@ export function getBapeProfileAvatar(
   if (historicalPortrait?.imageUrl.trim()) return historicalPortrait.imageUrl
 
   return profile.avatarUrl?.trim() || DEFAULT_BAPE_PROFILE_AVATAR
+}
+
+export function getBapeProfileThumbnail(
+  profile: Pick<BapeProfile, "avatarUrl" | "portraitHistory">,
+  olympicsYear?: string,
+) {
+  return getBapeMediaSource(getBapeProfileAvatar(profile, olympicsYear), "thumb")
 }
 
 export const BAPE_PROFILES: BapeProfile[] = [
@@ -436,7 +445,9 @@ export const BAPE_PROFILES: BapeProfile[] = [
     silver: 0,
     bronze: 0,
     pointsAllTime: 0,
-    avatarUrl: DEFAULT_BAPE_PROFILE_AVATAR,
+    avatarUrl: "https://lh3.googleusercontent.com/d/1cbTpsj5zoeq4hVbisYg2xfgAGTtXSH5w",
+    avatarAddedOn: "2026-12-29",
+    avatarIsAiGenerated: true,
     country: [],
   },
   {
@@ -524,7 +535,9 @@ export const BAPE_PROFILES: BapeProfile[] = [
     silver: 0,
     bronze: 0,
     pointsAllTime: 0,
-    avatarUrl: DEFAULT_BAPE_PROFILE_AVATAR,
+    avatarUrl: "https://lh3.googleusercontent.com/d/1KvEDGfrL87pHT5JVAHHzdsPweQLGREnu",
+    avatarAddedOn: "2026-12-29",
+    avatarIsAiGenerated: true,
     country: [],
   },
   {
@@ -549,6 +562,17 @@ export const BAPE_PROFILES: BapeProfile[] = [
     avatarUrl: "https://lh3.googleusercontent.com/d/148HOwZoCFEoDfImDFDVBharyqNcsuwe8",
     avatarAddedOn: "2026-12-25",
     avatarIsAiGenerated: true,
+    country: [],
+  },
+  {
+    bapeID: 35,
+    firstName: "Rachel",
+    lastName: "Ardron",
+    gold: 0,
+    silver: 0,
+    bronze: 0,
+    pointsAllTime: 0,
+    avatarUrl: DEFAULT_BAPE_PROFILE_AVATAR,
     country: [],
   },
 ]

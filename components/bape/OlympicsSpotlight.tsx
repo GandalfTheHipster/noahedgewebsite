@@ -1,4 +1,5 @@
 import DirectImage from "@/components/ui/DirectImage"
+import { getBapeMediaSource } from "@/lib/bape-media"
 import Link from "next/link"
 
 import { EntityTrigger, type EntityType } from "@/components/entity/EntityTrigger"
@@ -86,7 +87,7 @@ export function OlympicsSpotlight({ facts }: { facts: SpotlightFact[] }) {
           )}>
             {showPortraitBackground && !portraitOverlay && portraitBackground && (
               <DirectImage
-                src={portraitBackground}
+                src={getBapeMediaSource(portraitBackground, "thumb")}
                 alt=""
                 fill
                 sizes={stat ? "96px" : "(min-width: 1024px) 320px, 50vw"}
@@ -94,7 +95,7 @@ export function OlympicsSpotlight({ facts }: { facts: SpotlightFact[] }) {
               />
             )}
             <DirectImage
-              src={media}
+              src={getBapeMediaSource(media, "thumb")}
               alt=""
               fill
               sizes={stat ? "96px" : landscape ? "(min-width: 1024px) 510px, 50vw" : "(min-width: 1024px) 350px, (min-width: 640px) 50vw, 100vw"}
@@ -109,7 +110,7 @@ export function OlympicsSpotlight({ facts }: { facts: SpotlightFact[] }) {
             {portraitOverlay && (
               <div className="absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-black/70 to-transparent">
                 <EntityTrigger type="person" id={entities.get(subject)?.id ?? ""} aria-label={`View ${subject}’s profile`} className="flex items-end">
-                  <DirectImage src={image} alt={subject} width={192} height={192} className="size-36 object-contain object-bottom sm:size-44" />
+                  <DirectImage src={getBapeMediaSource(image, "thumb")} alt={subject} width={192} height={192} className="size-36 object-contain object-bottom sm:size-44" />
                 </EntityTrigger>
               </div>
             )}

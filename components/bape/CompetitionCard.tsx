@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import DirectImage from "@/components/ui/DirectImage"
+import { getBapeMediaSource } from "@/lib/bape-media"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 
@@ -88,7 +89,7 @@ export function CompetitionCard({
     <article className="group/card relative isolate flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow focus-within:shadow-md hover:shadow-md">
       <div className={cn("relative aspect-[2/1] w-full max-h-48 shrink-0 overflow-hidden bg-muted", photoYear && "[container-type:inline-size]", !photo && accent === "green" && "bg-[radial-gradient(ellipse_at_center,#24674d,#0a261d_85%)]")}>
         {photo && <DirectImage
-          src={photo}
+          src={getBapeMediaSource(photo, "thumb")}
           alt=""
           fill
           style={{ objectPosition: photoPosition }}

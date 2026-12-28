@@ -2,7 +2,7 @@ import DirectImage from "@/components/ui/DirectImage"
 
 import { UpcomingOlympicsEvent } from "@/components/bape/UpcomingOlympicsEvent"
 import { EntityTrigger } from "@/components/entity/EntityTrigger"
-import { BAPE_PROFILES, getBapeProfileAvatar } from "@/lib/data/BapeProfiles"
+import { BAPE_PROFILES, getBapeProfileThumbnail } from "@/lib/data/BapeProfiles"
 import { getOlympicCountry } from "@/lib/data/olympics/countries"
 import type { OlympicEvent } from "@/lib/data/olympics/olympics-template"
 import type { DrinkingTeamRoster } from "@/lib/olympics-drinking"
@@ -107,7 +107,7 @@ function Medalist({ name, year, teamRosters, compact }: { name: string; year: st
     <EntityTrigger type="person" id={String(profile.bapeID)} className={cn(className, compact && "w-1/2 px-0.5")}>
       <span className={cn("relative", compact ? "w-full max-w-9" : "shrink-0")}>
         <DirectImage
-          src={getBapeProfileAvatar(profile, year)}
+          src={getBapeProfileThumbnail(profile, year)}
           alt={team ? `${name}, ${team.name}` : name}
           width={36}
           height={36}

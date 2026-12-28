@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { SeasonArchiveTabs } from "./SeasonArchiveTabs"
 import { seasonArchiveTabs } from "./archive-tabs"
 import DirectImage from "@/components/ui/DirectImage"
+import { getBapeMediaSource } from "@/lib/bape-media"
 
 import {
   BapePageShell,
@@ -15,7 +16,7 @@ import { OlympicsImageGallery } from "@/components/bape/OlympicsImageGallery"
 import { EntityTrigger } from "@/components/entity/EntityTrigger"
 import { TeamProfileButton } from "@/components/entity/TeamProfileButton"
 import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { BAPE_PROFILES, getBapeProfileAvatar } from "@/lib/data/BapeProfiles"
+import { BAPE_PROFILES, getBapeProfileThumbnail } from "@/lib/data/BapeProfiles"
 import { BEERPONG_LEAGUE_LOGO, BEERPONG_2025_26_TEAMS } from "@/lib/data/beerpong/beerpong"
 import { BEERPONG_COMPLETED_FIXTURES } from "@/lib/data/beerpong/BeerPongFixture"
 import { BEERPONG_2025_26_ARCHIVE } from "@/lib/data/beerpong/playoffs"
@@ -105,7 +106,7 @@ export default function BeerPongSeasonArchivePage() {
                       className="group flex min-h-14 w-full items-center gap-2 rounded-lg px-1 py-1 text-left hover:bg-muted/40"
                     >
                       <DirectImage
-                        src={getBapeProfileAvatar(player)}
+                        src={getBapeProfileThumbnail(player)}
                         alt=""
                         width={48}
                         height={48}
@@ -132,7 +133,7 @@ export default function BeerPongSeasonArchivePage() {
         <header className="overflow-hidden rounded-[1.5rem] border border-border/70 bg-card shadow-sm">
           <div className="relative isolate flex min-h-40 items-center justify-center gap-3 overflow-hidden bg-[#40111b] px-4 py-5 text-[clamp(3.75rem,23vw,7rem)] font-extrabold text-white sm:min-h-52 sm:gap-4 sm:px-8 sm:text-9xl">
             <DirectImage
-              src={photo}
+              src={getBapeMediaSource(photo, "large")}
               alt=""
               fill
               priority

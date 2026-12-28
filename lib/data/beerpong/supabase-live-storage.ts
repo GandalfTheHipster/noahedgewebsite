@@ -7,14 +7,17 @@ import { shuffleOptions, type CupShuffle, type Shot } from "./live-scoring"
 type GameAction =
   | { action: "unlock"; team: string; digest: string; valid: boolean }
   | { action: "read"; team: string; digest: string }
+  | { action: "shooter"; team: string; digest: string; revision: number; shooter: number }
   | { action: "save"; team: string; digest: string; revision: number; shot: Shot; cup: number | null; shuffle?: CupShuffle }
   | { action: "reset"; revision: number; valid: boolean }
 
+const playerId = z.number().int().positive().nullable()
 const scoreSchema = z.object({
   revision: z.number().int().nonnegative(),
   shots: z.array(z.enum(["made", "missed", "redemption-made", "redemption-missed"])),
   shuffles: z.array(z.enum(shuffleOptions).nullable()).optional(),
   cupPositions: z.array(z.number().int().min(1).max(6).nullable()).optional(),
+  shooters: z.tuple([playerId, playerId]).optional(),
 })
 const resultSchema = z.union([
   z.object({ status: z.literal(200), score: scoreSchema }),
@@ -67,9 +70,10 @@ export async function scoringGame(fixture: string, teams: [string, string], inpu
     ...("valid" in input ? { p_valid: input.valid } : {}),
     ...("revision" in input ? { p_revision: input.revision } : {}),
     ...("shot" in input ? { p_shot: input.shot } : {}),
+    ...("shooter" in input ? { p_shooter: input.shooter } : {}),
   }).abortSignal(AbortSignal.timeout(8000))
 
-  if (error?.code === "PGRST202" && input.action === "save" && (input.cup !== null || input.shuffle)) {
+  if (error?.code === "PGRST202" && (input.action === "shooter" || (input.action === "save" && (input.cup !== null || input.shuffle)))) {
     throw new ScoringStorageError("scoring-migration-required")
   }
   if (error) throw new Error("Supabase live score request failed")

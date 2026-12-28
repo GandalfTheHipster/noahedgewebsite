@@ -1,5 +1,15 @@
 export type Shot = "made" | "missed" | "redemption-made" | "redemption-missed"
 
+export type TeamShooters = [number | null, number | null]
+
+export type LiveScore = {
+  shots: Shot[]
+  revision: number
+  cupPositions?: (number | null)[]
+  shuffles?: (CupShuffle | null)[]
+  shooters?: TeamShooters
+}
+
 export function lastShotTeam(shots: Shot[], starter: 0 | 1) {
   if (shots.length === 0) return null
   return shots.length % 2 === 1 ? starter : starter === 0 ? 1 : 0
@@ -81,6 +91,8 @@ export type PublicGameScore = {
   revision: number
   status: "upcoming" | "live" | "final"
   cups: [number, number]
+  turn?: 0 | 1
+  shooters?: TeamShooters
   layouts?: [CupLayout | null, CupLayout | null]
   stats?: [PublicTeamStats, PublicTeamStats]
 }
@@ -90,10 +102,10 @@ type PublicTeamStats = { cupsSunk: number; shotSequence: Shot[] }
 export type CupLayout = { positions: number[]; formation: CupShuffle | null }
 
 export function publicGameScore(
-  score: { shots: Shot[]; revision: number; cupPositions?: (number | null)[]; shuffles?: (CupShuffle | null)[] },
+  score: LiveScore,
   starter: 0 | 1,
 ): PublicGameScore {
-  const { cups, racks, formations, finished, makes, sequences } = getLiveState(score.shots, starter, score.cupPositions, score.shuffles)
+  const { cups, racks, formations, finished, makes, sequences, turn } = getLiveState(score.shots, starter, score.cupPositions, score.shuffles)
   const layout = (team: 0 | 1) => racks[team].size === cups[team]
     ? { positions: [...racks[team]], formation: formations[team] }
     : null
@@ -102,6 +114,8 @@ export function publicGameScore(
     revision: score.revision,
     status: finished ? "final" : score.shots.length ? "live" : "upcoming",
     cups: [cups[0], cups[1]],
+    turn: finished ? undefined : turn,
+    shooters: score.shooters,
     layouts: [layout(0), layout(1)],
     stats: [
       { cupsSunk: makes[0], shotSequence: sequences[0] },
@@ -119,6 +133,8 @@ export function mergePublicGameScore(current: PublicGameScore | undefined, incom
 
   return {
     ...incoming,
+    turn: incoming.turn ?? current.turn,
+    shooters: incoming.shooters ?? current.shooters,
     stats: incoming.stats ?? current.stats,
     layouts: [
       incoming.layouts?.[0] ?? current.layouts?.[0] ?? null,

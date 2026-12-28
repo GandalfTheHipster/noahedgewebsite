@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import DirectImage from "@/components/ui/DirectImage"
+import { getBapeMediaSource } from "@/lib/bape-media"
 
 import { BapePageShell, BapeSectionHeader } from "@/components/bape/BapePageChrome"
 import { OlympicsImageGallery } from "@/components/bape/OlympicsImageGallery"
@@ -16,7 +17,7 @@ export default function TurnbullTournamentPage() {
       <div className="space-y-8 sm:space-y-10">
         <header className="overflow-hidden rounded-2xl border bg-card">
           <div className="relative isolate grid min-h-44 place-items-center overflow-hidden bg-neutral-950 sm:min-h-64">
-            <DirectImage src={photo} alt="" fill preload sizes="100vw" className="-z-20 object-cover object-[center_25%]" />
+            <DirectImage src={getBapeMediaSource(photo, "large")} alt="" fill preload sizes="100vw" className="-z-20 object-cover object-[center_25%]" />
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-neutral-950/55" />
             <DirectImage src={logo} alt="" width={180} height={180} className="size-32 object-contain drop-shadow-lg sm:size-44" />
           </div>
