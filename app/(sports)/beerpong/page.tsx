@@ -53,7 +53,7 @@ export default function BeerPong2027SeasonPage() {
               </h2>
               <ul className="mt-2 flex flex-1 flex-col divide-y">
                 {beerPong2027Schedule.map(({ label, date, displayDate, href }) => (
-                  <li key={date} className="flex flex-1">
+                    <li key={href} className="flex flex-1">
                     <Link
                       href={href}
                       className="group flex min-h-11 w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -62,7 +62,11 @@ export default function BeerPong2027SeasonPage() {
                         {label}
                         <ChevronRight aria-hidden="true" className="size-4" />
                       </span>
-                      <time dateTime={date} className="whitespace-nowrap text-lg font-semibold leading-tight tracking-tight tabular-nums">{displayDate}</time>
+                      {date ? (
+                        <time dateTime={date} className="whitespace-nowrap text-lg font-semibold leading-tight tracking-tight tabular-nums">{displayDate}</time>
+                      ) : (
+                        <span className="text-sm text-muted-foreground">{displayDate}</span>
+                      )}
                     </Link>
                   </li>
                 ))}

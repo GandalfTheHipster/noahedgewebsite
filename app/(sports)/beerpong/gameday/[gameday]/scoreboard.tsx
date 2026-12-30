@@ -18,8 +18,13 @@ export function useScoreboard(game: string | number) {
   return { publicScore: scores[game], publish }
 }
 
-export function Scoreboard({ round, children }: { round: string; children: ReactNode }) {
-  const [scores, setScores] = useState<Record<string, PublicGameScore>>({})
+type ScoreboardProps = { children: ReactNode } & (
+  | { round: string; previewScores?: never }
+  | { round?: never; previewScores: Record<number, PublicGameScore> }
+)
+
+export function Scoreboard({ round, previewScores, children }: ScoreboardProps) {
+  const [scores, setScores] = useState<Record<string, PublicGameScore>>(previewScores ?? {})
 
   const publish = useCallback((game: string | number, score: PublicGameScore) => {
     setScores((current) => {
@@ -29,6 +34,7 @@ export function Scoreboard({ round, children }: { round: string; children: React
   }, [])
 
   useEffect(() => {
+    if (!round) return
     const controller = new AbortController()
     let timer: number
     let delay = 10_000
@@ -95,14 +101,14 @@ function MiniCupRack({ layout, count }: { layout: CupLayout | null | undefined; 
   )
 }
 
-export function PublicScore({ game, children }: { game: string | number; children: ReactNode }) {
+export function PublicScore({ game, children, inDialog = false }: { game: string | number; children: ReactNode; inDialog?: boolean }) {
   const { publicScore } = useScoreboard(game)
   if (!publicScore || publicScore.status === "upcoming") return children
   const live = publicScore.status === "live"
 
   return (
     <span className="flex min-h-14 flex-col items-center justify-center gap-1">
-      <span className="flex items-center gap-1 text-lg font-bold tabular-nums">
+      <span className={`flex items-center gap-1 font-bold tabular-nums ${inDialog ? "text-2xl sm:text-3xl" : "text-lg"}`}>
         {live && <MiniCupRack layout={publicScore.layouts?.[0]} count={publicScore.cups[0]} />}
         <span>{publicScore.cups.join("–")}</span>
         {live && <MiniCupRack layout={publicScore.layouts?.[1]} count={publicScore.cups[1]} />}

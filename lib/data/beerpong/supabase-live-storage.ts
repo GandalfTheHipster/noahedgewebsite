@@ -1,4 +1,4 @@
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto"
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto"
 import { createClient } from "@supabase/supabase-js"
 import { z } from "zod"
 
@@ -8,7 +8,7 @@ type GameAction =
   | { action: "unlock"; team: string; digest: string; valid: boolean }
   | { action: "read"; team: string; digest: string }
   | { action: "shooter"; team: string; digest: string; revision: number; shooter: number }
-  | { action: "save"; team: string; digest: string; revision: number; shot: Shot; cup: number | null; shuffle?: CupShuffle }
+  | { action: "save"; team: string; digest: string; revision: number; shot: Shot; cup: number | null; shooter: number; shuffle?: CupShuffle; shuffleChooser?: number }
   | { action: "reset"; revision: number; valid: boolean }
 
 const playerId = z.number().int().positive().nullable()
@@ -18,6 +18,8 @@ const scoreSchema = z.object({
   shuffles: z.array(z.enum(shuffleOptions).nullable()).optional(),
   cupPositions: z.array(z.number().int().min(1).max(6).nullable()).optional(),
   shooters: z.tuple([playerId, playerId]).optional(),
+  shotShooters: z.array(playerId).optional(),
+  shuffleChoosers: z.array(playerId).optional(),
 })
 const resultSchema = z.union([
   z.object({ status: z.literal(200), score: scoreSchema }),
@@ -45,14 +47,23 @@ export function passcodeMatches(passcode: string, expected: string) {
   return value.length === secret.length && timingSafeEqual(value, secret)
 }
 
-function scoringDatabase() {
-  const url = process.env.BEERPONG_SUPABASE_URL?.trim() || "https://ieminpchyxzqseahcsau.supabase.co"
+function scoringDatabaseKey() {
   const key = process.env.BEERPONG_SUPABASE_SECRET_KEY?.trim()
     || process.env.SUPABASE_SECRET_KEY?.trim()
     || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
   if (!key) throw new ScoringStorageError("unconfigured")
+  return key
+}
 
-  return createClient(url, key, {
+export function scoringTeamSessionSignature(team: string, passcode: string, expiresAt: string) {
+  return createHmac("sha256", scoringDatabaseKey())
+    .update(JSON.stringify(["beerpong-team-session-v1", team, passcode, expiresAt]))
+    .digest("hex")
+}
+
+function scoringDatabase() {
+  const url = process.env.BEERPONG_SUPABASE_URL?.trim() || "https://ieminpchyxzqseahcsau.supabase.co"
+  return createClient(url, scoringDatabaseKey(), {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
     global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
   })
@@ -66,6 +77,7 @@ export async function scoringGame(fixture: string, teams: [string, string], inpu
     p_team_b: teams[1],
     ...(input.action === "save" && input.cup !== null ? { p_cup: input.cup } : {}),
     ...(input.action === "save" && input.shuffle ? { p_shuffle: input.shuffle } : {}),
+    ...(input.action === "save" ? { p_shuffle_chooser: input.shuffleChooser ?? null } : {}),
     ...("team" in input ? { p_team: input.team, p_digest: input.digest } : {}),
     ...("valid" in input ? { p_valid: input.valid } : {}),
     ...("revision" in input ? { p_revision: input.revision } : {}),
@@ -73,7 +85,7 @@ export async function scoringGame(fixture: string, teams: [string, string], inpu
     ...("shooter" in input ? { p_shooter: input.shooter } : {}),
   }).abortSignal(AbortSignal.timeout(8000))
 
-  if (error?.code === "PGRST202" && (input.action === "shooter" || (input.action === "save" && (input.cup !== null || input.shuffle)))) {
+  if (error?.code === "PGRST202" && (input.action === "shooter" || input.action === "save")) {
     throw new ScoringStorageError("scoring-migration-required")
   }
   if (error) throw new Error("Supabase live score request failed")

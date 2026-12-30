@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 const items = [
   { href: "/beerpong", label: "Home" },
   { href: "/beerpong/schedule", label: "Schedule" },
+  { href: "/beerpong/stats", label: "Stats" },
   { href: "/bape/beerpong/teams", label: "Teams" },
   { href: "/bape/beerpong/history", label: "History" },
   { href: "/bape/beerpong/rules", label: "Rules" },
@@ -38,7 +39,7 @@ export function BeerPongSectionNav({ mobileScheduleNav }: { mobileScheduleNav?: 
         {items.map((item) => {
           const isCurrentPage = pathname === item.href
           const isActive = isCurrentPage || (item.label === "Schedule" && isScheduleDetail) ||
-            (pathname.startsWith(`${item.href}/`) && (item.label !== "Home" || (!isScheduleDetail && pathname !== "/beerpong/schedule"))) ||
+            (pathname.startsWith(`${item.href}/`) && (item.label !== "Home" || (!isScheduleDetail && pathname !== "/beerpong/schedule" && pathname !== "/beerpong/stats"))) ||
             (item.label === "History" && /\/beerpong\/(?:\d{4}-\d{4}|2023-turnbull-tournament)$/.test(pathname))
 
           return (

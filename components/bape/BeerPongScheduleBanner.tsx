@@ -9,7 +9,7 @@ const fullDate = new Intl.DateTimeFormat("en-AU", { dateStyle: "full", timeZone:
 
 export function BeerPongScheduleBanner({ title, date, compactOnMobile = false, children }: {
   title: string
-  date: string
+  date: string | null
   compactOnMobile?: boolean
   children?: ReactNode
 }) {
@@ -35,10 +35,12 @@ export function BeerPongScheduleBanner({ title, date, compactOnMobile = false, c
         "mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-white/95 max-sm:justify-center sm:text-base",
         compactOnMobile && "max-sm:mt-0 max-sm:gap-x-4 max-sm:gap-y-1 max-sm:text-foreground",
       )}>
-        <span className="flex items-center gap-2">
-          <CalendarDays aria-hidden="true" className={cn("size-4 shrink-0", compactOnMobile && "max-sm:hidden")} />
-          <time dateTime={date}>{fullDate.format(new Date(date))}</time>
-        </span>
+        {date && (
+          <span className="flex items-center gap-2">
+            <CalendarDays aria-hidden="true" className={cn("size-4 shrink-0", compactOnMobile && "max-sm:hidden")} />
+            <time dateTime={date}>{fullDate.format(new Date(date))}</time>
+          </span>
+        )}
         {children}
       </div>
     </header>

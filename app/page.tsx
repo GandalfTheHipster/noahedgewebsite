@@ -1,24 +1,9 @@
-import { getImageProps } from "next/image"
-
 import { BapePageTitle } from "@/components/bape/BapePageChrome"
 import { SocialLinks } from "@/components/landing/SocialLinks"
 import { SiteNav, siteContainer } from "@/components/site-nav"
 import { ThemeSwitcher } from "@/components/theme-switcher"
+import DirectImage from "@/components/ui/DirectImage"
 import { homePortraitSources } from "@/lib/home-portrait"
-
-const portrait = { alt: "Noah Edge", width: 900, height: 1200 }
-const { props: mobilePortrait } = getImageProps({
-  ...portrait,
-  src: homePortraitSources.mobile,
-  sizes: "128px",
-  loading: "eager",
-  fetchPriority: "high",
-})
-const { props: desktopPortrait } = getImageProps({
-  ...portrait,
-  src: homePortraitSources.desktop,
-  sizes: "192px",
-})
 
 const contactLinks = [
   { label: "Say hello", email: "hello@noahedge.com" },
@@ -44,10 +29,14 @@ export default function Home() {
               </div>
 
               <picture className="-order-1 block w-32 overflow-hidden rounded-xl border border-border/60 bg-muted sm:order-none sm:w-full">
-                <source media="(min-width: 640px)" srcSet={desktopPortrait.srcSet} sizes={desktopPortrait.sizes} />
-                <img
-                  {...mobilePortrait}
-                  alt={portrait.alt}
+                <source media="(min-width: 640px)" srcSet={homePortraitSources.desktop} />
+                <DirectImage
+                  src={homePortraitSources.mobile}
+                  alt="Noah Edge"
+                  width={900}
+                  height={1200}
+                  loading="eager"
+                  fetchPriority="high"
                   className="block aspect-square w-full object-cover sm:aspect-[4/5] sm:object-[center_30%]"
                 />
               </picture>

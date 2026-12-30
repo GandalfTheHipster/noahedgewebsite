@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import { homePortraitSources } from "./lib/home-portrait";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -11,9 +10,7 @@ const nextConfig: NextConfig = {
     }));
   },
   images: {
-    formats: ["image/avif"],
-    localPatterns: [],
-    remotePatterns: Object.values(homePortraitSources).map((src) => new URL(src)),
+    unoptimized: true,
   },
 };
 

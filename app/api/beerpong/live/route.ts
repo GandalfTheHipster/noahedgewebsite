@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 import { BEERPONG_2027_TEAMS } from "@/lib/data/beerpong/beerpong"
-import { newScoringToken, passcodeMatches, scoringDigest, scoringGame, ScoringStorageError, undoScoringShot } from "@/lib/data/beerpong/supabase-live-storage"
+import { newScoringToken, passcodeMatches, scoringDigest, scoringGame, ScoringStorageError, scoringTeamSessionSignature, undoScoringShot } from "@/lib/data/beerpong/supabase-live-storage"
 import { gamedays2027, getGamedayFixtureKey, regularSeasonStarter as starter } from "@/lib/data/beerpong/gameday-2027"
 import { getLiveState, lastShotTeam, shuffleOptions, shuffledCupPositions } from "@/lib/data/beerpong/live-scoring"
 import { get2027LivePlayoffBracket, getPlayoffFixture, playoffRound, playoffStarter } from "@/lib/data/beerpong/playoffs-2027"
@@ -11,7 +11,7 @@ import { get2027Standings } from "@/lib/data/beerpong/standings-2027"
 
 const requestBody = z.discriminatedUnion("action", [
   z.object({ action: z.literal("reset"), fixture: z.string(), passcode: z.string().min(1).max(128), revision: z.number().int().nonnegative() }),
-  z.object({ action: z.literal("unlock"), fixture: z.string(), team: z.string(), passcode: z.string().regex(/^\d{6}$/) }),
+  z.object({ action: z.literal("unlock"), fixture: z.string(), team: z.string(), passcode: z.string().regex(/^\d{6}$/).optional() }),
   z.object({
     action: z.literal("undo"),
     fixture: z.string(),
@@ -33,13 +33,32 @@ const requestBody = z.discriminatedUnion("action", [
     team: z.string(),
     token: z.string().regex(/^[a-f0-9]{64}$/),
     shot: z.enum(["made", "missed", "redemption-made", "redemption-missed"]),
+    shooter: z.number().int().positive(),
     cup: z.number().int().min(1).max(6).optional(),
     shuffle: z.enum(shuffleOptions).optional(),
+    shuffleChooser: z.number().int().positive().optional(),
     revision: z.number().int().nonnegative(),
   }),
 ])
 
 type ScoringFixture = { teamA: string; teamB: string; completed: boolean; starter: 0 | 1 }
+
+function teamPasscode(team: string) {
+  try {
+    const codes = JSON.parse(process.env.BEERPONG_TEAM_PASSCODES ?? "{}")
+    const passcode: unknown = codes?.[team]
+    return typeof passcode === "string" && /^\d{6}$/.test(passcode) ? passcode : null
+  } catch {
+    return null
+  }
+}
+
+function hasTeamSession(request: Request, team: string, passcode: string) {
+  const session = request.headers.get("X-Scoring-Session")?.match(/^(\d{13})\.([a-f0-9]{64})$/)
+  if (!session) return false
+  const [, expiresAt, signature] = session
+  return Number(expiresAt) > Date.now() && passcodeMatches(signature, scoringTeamSessionSignature(team, passcode, expiresAt))
+}
 
 async function getFixture(key: string): Promise<ScoringFixture | null> {
   if (!key.startsWith(`${playoffRound}-`)) {
@@ -56,16 +75,6 @@ async function getFixture(key: string): Promise<ScoringFixture | null> {
   return fixture ? { ...fixture, completed: false, starter: playoffStarter } : null
 }
 
-function teamPasscode(team: string) {
-  try {
-    const codes = JSON.parse(process.env.BEERPONG_TEAM_PASSCODES ?? "{}") as Record<string, unknown>
-    const code = codes[team]
-    return typeof code === "string" && /^\d{6}$/.test(code) ? code : null
-  } catch {
-    return null
-  }
-}
-
 function reply(data: unknown, status = 200) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store" } })
 }
@@ -75,7 +84,7 @@ function fail(error: string, status: number) {
 }
 
 function scoringFailure(status: number) {
-  if (status === 401) return fail("Unlock scoring for this team again.", 401)
+  if (status === 401) return fail("Scoring session ended. Hold your team's logo for 3 seconds to continue.", 401)
   if (status === 403) return fail("Incorrect passcode.", 403)
   if (status === 409) return fail("The game changed or has no shots to reset.", 409)
   if (status === 429) return fail("Too many passcode attempts. Try again in a few minutes.", 429)
@@ -86,11 +95,13 @@ export async function GET(request: Request) {
   const key = new URL(request.url).searchParams.get("fixture") ?? ""
   const team = request.headers.get("X-Scoring-Team") ?? ""
   const token = request.headers.get("Authorization")?.match(/^Bearer ([a-f0-9]{64})$/)?.[1]
-  if (!token) return fail("Unlock scoring for this team first.", 401)
+  if (!token) return fail("Hold your team's logo for 3 seconds to start scoring.", 401)
   try {
     const fixture = await getFixture(key)
     if (!fixture) return fail("Game not found.", 404)
-    if (team !== fixture.teamA && team !== fixture.teamB) return fail("Unlock scoring for this team first.", 401)
+    if (team !== fixture.teamA && team !== fixture.teamB) return fail("Hold your team's logo for 3 seconds to start scoring.", 401)
+    const expected = teamPasscode(team)
+    if (!expected || !hasTeamSession(request, team, expected)) return scoringFailure(401)
     const result = await scoringGame(key, [fixture.teamA, fixture.teamB], { action: "read", team, digest: scoringDigest(token) })
     return result.status === 200 ? reply(result.score) : scoringFailure(result.status)
   } catch {
@@ -100,7 +111,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   const input = requestBody.safeParse(await request.json().catch(() => null))
-  if (!input.success) return fail("Enter a six-digit team PIN or submit a valid shot.", 400)
+  if (!input.success) return fail("Invalid scoring request.", 400)
   const { fixture: key } = input.data
   try {
     const fixture = await getFixture(key)
@@ -119,17 +130,25 @@ export async function POST(request: Request) {
 
     const { team } = input.data
     if (!teams.includes(team)) return fail("Choose a team in this game.", 400)
+    const expected = teamPasscode(team)
+    if (!expected) return fail("Scoring passcode is not configured for this team.", 503)
+    const hasSession = hasTeamSession(request, team, expected)
 
     if (input.data.action === "unlock") {
-      const expected = teamPasscode(team)
-      if (!expected) return fail("Live scoring is not configured for this team.", 503)
+      const { passcode } = input.data
+      if (!passcode && !hasSession) return scoringFailure(401)
       const token = newScoringToken()
       const result = await scoringGame(key, teams, {
-        action: "unlock", team, digest: scoringDigest(token), valid: passcodeMatches(input.data.passcode, expected),
+        action: "unlock", team, digest: scoringDigest(token), valid: passcode ? passcodeMatches(passcode, expected) : hasSession,
       })
-      return result.status === 200 ? reply({ ...result.score, token }) : scoringFailure(result.status)
+      if (result.status !== 200) return scoringFailure(result.status)
+      if (!passcode) return reply({ ...result.score, token })
+      const expiresAt = String(Date.now() + 12 * 60 * 60 * 1000)
+      const teamSession = `${expiresAt}.${scoringTeamSessionSignature(team, expected, expiresAt)}`
+      return reply({ ...result.score, token, teamSession })
     }
 
+    if (!hasSession) return scoringFailure(401)
     const { token, revision } = input.data
     const digest = scoringDigest(token)
     const stored = await scoringGame(key, teams, { action: "read", team, digest })
@@ -147,12 +166,13 @@ export async function POST(request: Request) {
     }
 
     const state = getLiveState(stored.score.shots, starter, stored.score.cupPositions, stored.score.shuffles)
+    const roster = BEERPONG_2027_TEAMS.find(({ code }) => code === team)?.players ?? []
     if (input.data.action === "shooter") {
       const { shooter } = input.data
       if (state.finished || team !== teams[state.turn]) {
         return fail("Only the team taking the current shot can change the shooter.", 409)
       }
-      if (!BEERPONG_2027_TEAMS.find(({ code }) => code === team)?.players.includes(shooter)) {
+      if (!roster.includes(shooter)) {
         return fail("Choose a player on your team's roster.", 400)
       }
       const result = await scoringGame(key, teams, { action: "shooter", team, digest, revision, shooter })
@@ -160,9 +180,13 @@ export async function POST(request: Request) {
       return result.status === 200 ? reply(result.score) : scoringFailure(result.status)
     }
 
-    const { shot, cup, shuffle } = input.data
+    const { shot, cup, shooter, shuffle, shuffleChooser } = input.data
     if (state.finished || team !== teams[state.turn] || state.redemption !== shot.startsWith("redemption-")) {
       return fail("That shot is unavailable on this turn.", 409)
+    }
+    if (!roster.includes(shooter)) return fail("Choose the shooter from your team's roster.", 400)
+    if (shuffle ? shuffleChooser === undefined || !roster.includes(shuffleChooser) : shuffleChooser !== undefined) {
+      return fail("Choose who called the shuffle from your team's roster.", 400)
     }
 
     const opponent = 1 - state.turn
@@ -176,7 +200,9 @@ export async function POST(request: Request) {
       return fail("A missed shot cannot have a cup position.", 400)
     }
 
-    const result = await scoringGame(key, teams, { action: "save", team, digest, shot, revision, cup: cup ?? null, shuffle })
+    const result = await scoringGame(key, teams, {
+      action: "save", team, digest, shot, revision, cup: cup ?? null, shooter, shuffle, shuffleChooser,
+    })
     if (result.status === 409) return fail("The game changed. Wait for the latest score and try again.", 409)
     return result.status === 200 ? reply(result.score) : scoringFailure(result.status)
   } catch (error) {

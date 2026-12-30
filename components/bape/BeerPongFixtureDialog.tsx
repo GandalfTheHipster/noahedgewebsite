@@ -17,7 +17,8 @@ type FixtureDialogProps = {
 const ScoringLayoutContext = createContext<{
   fullScreen: boolean
   setFullScreen: (fullScreen: boolean) => void
-}>({ fullScreen: false, setFullScreen: () => {} })
+  headerActions: HTMLDivElement | null
+}>({ fullScreen: false, setFullScreen: () => {}, headerActions: null })
 
 export function useScoringLayout() {
   return useContext(ScoringLayoutContext)
@@ -25,6 +26,7 @@ export function useScoringLayout() {
 
 export function FixtureDialog({ title, description, card, children, triggerClassName }: FixtureDialogProps) {
   const [fullScreen, setFullScreen] = useState(false)
+  const [headerActions, setHeaderActions] = useState<HTMLDivElement | null>(null)
 
   return (
     <Dialog.Root onOpenChange={(open) => { if (!open) setFullScreen(false) }}>
@@ -40,9 +42,9 @@ export function FixtureDialog({ title, description, card, children, triggerClass
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55" />
         <Dialog.Content
-          className={`fixed z-50 overflow-y-auto overscroll-contain bg-card text-card-foreground focus:outline-none ${fullScreen
-            ? "inset-0 flex flex-col"
-            : "left-1/2 top-1/2 max-h-[92dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl border shadow-2xl"}`}
+          className={`fixed z-50 flex flex-col bg-card text-card-foreground focus:outline-none ${fullScreen
+            ? "inset-0 overflow-y-auto overscroll-contain"
+            : "left-1/2 top-[50dvh] max-h-[92dvh] w-[calc(100%-1.25rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border shadow-2xl"}`}
           onEscapeKeyDown={(event) => {
             if (!fullScreen) return
             event.preventDefault()
@@ -54,18 +56,23 @@ export function FixtureDialog({ title, description, card, children, triggerClass
               <Dialog.Title className="text-lg font-bold leading-tight tracking-tight">{title}</Dialog.Title>
               <Dialog.Description className="mt-0.5 text-sm text-muted-foreground">{description}</Dialog.Description>
             </div>
-            <Dialog.Close asChild>
-              <button
-                type="button"
-                aria-label="Close game details"
-                className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                <X aria-hidden="true" className="size-5" />
-              </button>
-            </Dialog.Close>
+            <div className="flex shrink-0 items-center gap-2">
+              <div ref={setHeaderActions} className="empty:hidden" />
+              <Dialog.Close asChild>
+                <button
+                  type="button"
+                  aria-label="Close game details"
+                  className="grid size-11 shrink-0 place-items-center rounded-full bg-muted/50 text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  <X aria-hidden="true" className="size-5" />
+                </button>
+              </Dialog.Close>
+            </div>
           </header>
-          <ScoringLayoutContext.Provider value={{ fullScreen, setFullScreen }}>
-            {children}
+          <ScoringLayoutContext.Provider value={{ fullScreen, setFullScreen, headerActions }}>
+            <div className={fullScreen ? "flex flex-1 flex-col" : "min-h-0 overflow-y-auto overscroll-contain"}>
+              {children}
+            </div>
           </ScoringLayoutContext.Provider>
         </Dialog.Content>
       </Dialog.Portal>

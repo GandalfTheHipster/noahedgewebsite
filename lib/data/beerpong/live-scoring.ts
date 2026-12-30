@@ -8,6 +8,8 @@ export type LiveScore = {
   cupPositions?: (number | null)[]
   shuffles?: (CupShuffle | null)[]
   shooters?: TeamShooters
+  shotShooters?: (number | null)[]
+  shuffleChoosers?: (number | null)[]
 }
 
 export function lastShotTeam(shots: Shot[], starter: 0 | 1) {
@@ -19,6 +21,24 @@ export const cupRows = [[1], [2, 3], [4, 5, 6]] as const
 
 export const shuffleOptions = ["forward", "backward", "traffic-lights"] as const
 export type CupShuffle = typeof shuffleOptions[number]
+export const shuffleLabels: Record<CupShuffle, string> = {
+  forward: "Forward triangle",
+  backward: "Backward triangle",
+  "traffic-lights": "Traffic lights",
+}
+
+type GameTurn = {
+  side: 0 | 1
+  outcome: Shot
+  cup: number | null
+  formation: CupShuffle | null
+  shuffle: CupShuffle | null
+}
+
+export type GameShot = GameTurn & {
+  shooter: number | null
+  shuffleChooser: number | null
+}
 
 export const shuffleRows: Record<CupShuffle, readonly (readonly number[])[]> = {
   forward: [[1], [2, 3]],
@@ -46,18 +66,21 @@ export function getLiveState(
   const attempts = [0, 0]
   const makes = [0, 0]
   const sequences: [Shot[], Shot[]] = [[], []]
+  const turns: GameTurn[] = []
   let turn = starter
   let winner: 0 | 1 | null = null
 
   for (const [index, shot] of shots.entries()) {
     const opponent = turn === 0 ? 1 : 0
-    const shuffle = shuffles[index]
-    if (shuffle && !shuffleUsed[opponent] && cups[opponent] > 0 && cups[opponent] <= 3) {
+    const choice = shuffles[index]
+    const shuffle = choice && !shuffleUsed[opponent] && cups[opponent] > 0 && cups[opponent] <= 3 ? choice : null
+    if (shuffle) {
       formations[opponent] = shuffle
       racks[opponent] = new Set(shuffledCupPositions(shuffle, cups[opponent]))
       shuffleUsed[opponent] = true
     }
 
+    turns.push({ side: turn, outcome: shot, cup: cupPositions[index] ?? null, formation: formations[opponent], shuffle })
     sequences[turn].push(shot)
     attempts[turn]++
     if (shot === "redemption-missed") {
@@ -80,7 +103,7 @@ export function getLiveState(
   }
 
   return {
-    cups, racks, formations, attempts, makes, sequences, turn, winner,
+    cups, racks, formations, attempts, makes, sequences, turns, turn, winner,
     shuffleAvailable: cups.map((count, team) => count > 0 && count <= 3 && !shuffleUsed[team]),
     finished: winner !== null,
     redemption: winner === null && cups[turn] === 0,
@@ -95,6 +118,7 @@ export type PublicGameScore = {
   shooters?: TeamShooters
   layouts?: [CupLayout | null, CupLayout | null]
   stats?: [PublicTeamStats, PublicTeamStats]
+  shotLog?: GameShot[]
 }
 
 type PublicTeamStats = { cupsSunk: number; shotSequence: Shot[] }
@@ -105,7 +129,7 @@ export function publicGameScore(
   score: LiveScore,
   starter: 0 | 1,
 ): PublicGameScore {
-  const { cups, racks, formations, finished, makes, sequences, turn } = getLiveState(score.shots, starter, score.cupPositions, score.shuffles)
+  const { cups, racks, formations, finished, makes, sequences, turns, turn } = getLiveState(score.shots, starter, score.cupPositions, score.shuffles)
   const layout = (team: 0 | 1) => racks[team].size === cups[team]
     ? { positions: [...racks[team]], formation: formations[team] }
     : null
@@ -117,6 +141,11 @@ export function publicGameScore(
     turn: finished ? undefined : turn,
     shooters: score.shooters,
     layouts: [layout(0), layout(1)],
+    shotLog: turns.map((entry, index) => ({
+      ...entry,
+      shooter: score.shotShooters?.[index] ?? null,
+      shuffleChooser: entry.shuffle ? score.shuffleChoosers?.[index] ?? null : null,
+    })),
     stats: [
       { cupsSunk: makes[0], shotSequence: sequences[0] },
       { cupsSunk: makes[1], shotSequence: sequences[1] },
@@ -136,6 +165,7 @@ export function mergePublicGameScore(current: PublicGameScore | undefined, incom
     turn: incoming.turn ?? current.turn,
     shooters: incoming.shooters ?? current.shooters,
     stats: incoming.stats ?? current.stats,
+    shotLog: incoming.shotLog ?? current.shotLog,
     layouts: [
       incoming.layouts?.[0] ?? current.layouts?.[0] ?? null,
       incoming.layouts?.[1] ?? current.layouts?.[1] ?? null,

@@ -155,7 +155,11 @@ function MatchCard({ match, teams, scheduleDate, tracking }: {
           </>
         }
       >
-        {tracking?.details ?? <div className="p-3 sm:p-4">{renderTeams(true)}</div>}
+        {tracking?.details ?? (
+          <div className="p-4 sm:px-6">
+            {renderTeams(true)}
+          </div>
+        )}
       </FixtureDialog>
     )
   }

@@ -42,8 +42,8 @@ portraitHistory: [
    without a sign-in prompt, Drive viewer, or download.
 4. Use the direct URL as the image source. For the 2026 Olympics photo, set
    `imageOfTheDay` in `lib/data/olympics/olympics-2026.ts`.
-5. Use `DirectImage` for gallery photos and open the page to check the new image.
-   The Next.js image optimizer is reserved for the homepage portrait.
+5. Use `DirectImage` and open the page to check the new image. The site serves
+   image URLs directly with the Next.js image optimizer disabled.
 
 The `lh3.googleusercontent.com` URL format is unofficial, so verify each link
 before publishing. If it stops loading, check the file's sharing settings and file ID.
@@ -62,13 +62,16 @@ copy when opened. Entries without the WebP pair use the existing source URL.
 
 ## Live Gameday scoring
 
-Supabase PostgreSQL stores shots, scorer sessions, and admin reset backups. Live scoring uses the website’s team PINs and admin passcode.
+Supabase PostgreSQL stores shots, scorer sessions, and admin reset backups. Hold a team tile for three seconds and enter its passcode to open the scoring window. The header button reopens scoring in that team's games for up to 12 hours in the current tab. Signing in to another team replaces the current team. Hold the center score or “vs” for five seconds to open the admin reset form.
 
-1. In the Supabase project SQL Editor, run [the live-scoring migration](supabase/migrations/20261224000100_beerpong_live_scoring.sql). The database starts with no recorded shots.
+1. In the Supabase project SQL Editor, apply the pending Beer Pong migrations in timestamp order, starting with [live scoring](supabase/migrations/20261224000100_beerpong_live_scoring.sql) on a fresh database. Apply [shot attribution](supabase/migrations/20261230031221_beerpong_shot_attribution.sql) immediately before deploying the matching website build, between games. Both are required to accept attributed shots.
 2. Set the production server environment variables in Vercel:
    - `BEERPONG_SUPABASE_URL` to the project's API URL.
    - `BEERPONG_SUPABASE_SECRET_KEY` to the server-only Supabase Secret key.
-   - Keep `BEERPONG_TEAM_PASSCODES` and `BEERPONG_ADMIN_PASSCODE` set to the existing scoring credentials.
-3. Deploy and verify public scoreboard reads, both teams’ PIN unlocks, and admin reset. After verification, remove the old Drive environment variables and archive the Apps Script deployment.
+   - `BEERPONG_TEAM_PASSCODES` to a JSON object mapping team codes to distinct six-digit strings, such as `{"BAC":"123456","WIL":"654321"}`.
+   - `BEERPONG_ADMIN_PASSCODE` to the existing admin reset credential.
+3. Deploy and verify public scoreboard reads, scoring from both team tiles, and admin reset. After verification, remove the old Drive environment variables and archive the Apps Script deployment.
 
 The scoring tables use a private schema. Only the Supabase server role can call the scoring routines. The private tracker refreshes after a team unlocks it, and the public scoreboard shares one cached request per Gameday. Admin reset writes a backup and clears the game in one database transaction, then ends the scoring sessions for that fixture.
+
+The first player on each team's roster is selected for its opening shot. Multi-player teams can change that selection and choose a shooter for each later attempt. When a team calls a shuffle, the scorer can credit a different teammate. The game dialog shows team and player stats and a shot log with cup positions, rack formations, and shuffle callers. The [2027 stats page](/beerpong/stats) totals regular-season and playoff shooting. Earlier shots with unknown players still count toward team totals.

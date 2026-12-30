@@ -2,18 +2,16 @@
 
 import { BeerPongLeagueTable } from "@/components/bape/BeerPongLeagueTable"
 import { BeerPongPlayoffBracket } from "@/components/bape/BeerPongPlayoffBracket"
-import { TeamProfileButton } from "@/components/entity/TeamProfileButton"
 import { BEERPONG_2027_TEAMS } from "@/lib/data/beerpong/beerpong"
 import { gamedays2027 } from "@/lib/data/beerpong/gameday-2027"
 import type { BeerPongBracketMatch } from "@/lib/data/beerpong/playoffs"
 import { get2027LivePlayoffBracket, get2027PlayoffBracket, getPlayoffFixture, playoffs2027, playoffStarter } from "@/lib/data/beerpong/playoffs-2027"
-import { AdminScoreTrigger, LiveTracker } from "../gameday/[gameday]/live-tracker"
+import { GameMatchup, LiveTracker } from "../gameday/[gameday]/live-tracker"
 import { PublicScore, useScoreboardScores } from "../gameday/[gameday]/scoreboard"
 import { useSeasonStandings } from "../season-standings"
 
 const teams = new Map(BEERPONG_2027_TEAMS.map((team) => [team.code, team]))
 const seasonGameCount = gamedays2027.reduce((count, { fixtures }) => count + fixtures.length, 0)
-const matchupTeamClass = "flex-col text-center [&_.truncate]:whitespace-normal [&_img]:size-12"
 
 export function PlayoffStandings() {
   const standings = useSeasonStandings()
@@ -43,13 +41,10 @@ export function PlayoffStandings() {
           teams={[teamA, teamB]}
           starter={playoffStarter}
           matchup={
-            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 p-3 sm:p-4">
-              <TeamProfileButton code={teamA.code} compact showMeta={false} labelMode="full" className={matchupTeamClass} />
-              <AdminScoreTrigger>
-                <PublicScore game={fixture.key}><span className="text-xs text-muted-foreground">vs</span></PublicScore>
-              </AdminScoreTrigger>
-              <TeamProfileButton code={teamB.code} compact showMeta={false} labelMode="full" className={matchupTeamClass} />
-            </div>
+            <GameMatchup
+              teams={[teamA, teamB]}
+              score={<PublicScore game={fixture.key} inDialog><span className="text-xs text-muted-foreground">vs</span></PublicScore>}
+            />
           }
         />
       ),

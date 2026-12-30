@@ -1,20 +1,27 @@
 "use client"
 
-import { Check, ChevronDown, Crosshair, Maximize, Minimize, Undo2, X } from "lucide-react"
+import { Check, ChevronDown, Maximize, Minimize, Undo2, X } from "lucide-react"
 import DirectImage from "@/components/ui/DirectImage"
-import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react"
+import { createPortal } from "react-dom"
 
 import { BAPE_PROFILES, DEFAULT_BAPE_PROFILE_AVATAR, getBapeProfileThumbnail } from "@/lib/data/BapeProfiles"
 import { BEERPONG_2027_TEAMS } from "@/lib/data/beerpong/beerpong"
-import { cupRows, getLiveState, lastShotTeam, publicGameScore, shuffleOptions, shuffleRows, shuffledCupPositions, type CupShuffle, type LiveScore, type Shot } from "@/lib/data/beerpong/live-scoring"
+import { cupRows, getLiveState, lastShotTeam, publicGameScore, shuffleLabels, shuffleOptions, shuffleRows, shuffledCupPositions, type CupShuffle, type LiveScore, type Shot } from "@/lib/data/beerpong/live-scoring"
 
+import { beerPongTeamAccent, teamAccent } from "@/components/bape/beer-pong-team-accent"
 import { useScoringLayout } from "@/components/bape/BeerPongFixtureDialog"
-import { FixtureStats, ShotSequence } from "./fixture-stats"
+import { TeamLink } from "@/components/entity/TeamLink"
+import { cn } from "@/lib/utils"
+import { FixtureDetails } from "./fixture-stats"
 import { useScoreboard } from "./scoreboard"
+import { TeamPasscodeDialog } from "./team-passcode-dialog"
+import { getTeamScoringSession, setTeamScoringSession, useTeamScoringSession } from "./team-scoring-session"
 
-type Team = { code: string; name: string; logo?: string; color?: string }
+type Team = { code: string; name: string }
+type RosterPlayer = { id: number; name: string; portrait: string }
 type ScoringAction =
-  | { action: "unlock" | "undo" }
+  | { action: "undo" }
   | { action: "shot"; shot: Shot; cup?: number }
   | { action: "shooter"; shooter: number }
 
@@ -31,50 +38,75 @@ const rosters = new Map(BEERPONG_2027_TEAMS.map(({ code, players }) => [
   }),
 ]))
 
-const shuffleLabels: Record<CupShuffle, string> = {
-  forward: "Forward triangle",
-  backward: "Backward triangle",
-  "traffic-lights": "Traffic lights",
+function getShooter(roster: RosterPlayer[], selected: number | null | undefined, attempts: number | undefined) {
+  const player = roster.find(({ id }) => id === selected)
+  return player ?? (attempts === 0 || roster.length === 1 ? roster[0] : undefined)
 }
 
 const button = "min-h-12 rounded-xl border px-4 py-2 font-semibold transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
 const primary = "border-transparent bg-primary text-primary-foreground hover:bg-primary/90"
 const field = "min-h-12 w-full rounded-xl border bg-background px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+const AdminScoreContext = createContext<{ open: (trigger: HTMLButtonElement) => void; disabled: boolean } | null>(null)
+const ScoringTeamContext = createContext<{
+  selectedTeam: string
+  disabled: boolean
+  selectTeam: (team: string, trigger: HTMLButtonElement) => void
+} | null>(null)
 
-const AdminScoreContext = createContext<(() => void) | null>(null)
+function HoldButton({ children, label, duration, onHold, className, style, disabled = false, pressed }: {
+  children: ReactNode
+  label?: string
+  duration: number
+  onHold: (trigger: HTMLButtonElement) => void
+  className: string
+  style?: CSSProperties
+  disabled?: boolean
+  pressed?: boolean
+}) {
+  const timer = useRef<number | undefined>(undefined)
+  const action = useRef(onHold)
+  const cancelHold = useCallback(() => {
+    window.clearTimeout(timer.current)
+    timer.current = undefined
+  }, [])
 
-export function MatchupShots({ game, side, name, shots }: { game: number; side: 0 | 1; name: string; shots?: readonly Shot[] }) {
-  const { fullScreen } = useScoringLayout()
-  const { publicScore } = useScoreboard(game)
-  if (fullScreen) return null
+  useEffect(() => {
+    action.current = onHold
+  }, [onHold])
 
-  return <ShotSequence name={name} shots={publicScore?.stats?.[side].shotSequence ?? shots} />
-}
+  useEffect(() => {
+    window.addEventListener("blur", cancelHold)
+    return () => {
+      cancelHold()
+      window.removeEventListener("blur", cancelHold)
+    }
+  }, [cancelHold, disabled])
 
-export function AdminScoreTrigger({ children }: { children: ReactNode }) {
-  const open = useContext(AdminScoreContext)
-  const holdTimer = useRef<number | undefined>(undefined)
-
-  useEffect(() => () => window.clearTimeout(holdTimer.current), [])
-
-  function cancelHold() {
-    window.clearTimeout(holdTimer.current)
-  }
-
-  if (!open) return children
-
-  const startHold = () => {
+  function startHold(trigger: HTMLButtonElement) {
+    if (disabled) return
     cancelHold()
-    holdTimer.current = window.setTimeout(open, 5000)
+    timer.current = window.setTimeout(() => {
+      timer.current = undefined
+      action.current(trigger)
+    }, duration)
   }
 
   return (
     <button
       type="button"
-      className="flex min-h-14 min-w-14 cursor-default touch-manipulation select-none items-center justify-center rounded-lg px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+      className={`touch-manipulation select-none [-webkit-touch-callout:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring ${className}`}
+      style={style}
+      aria-label={label}
+      aria-pressed={pressed}
+      aria-disabled={disabled || undefined}
       onPointerDown={(event) => {
         if (!event.isPrimary || event.button !== 0) return
-        startHold()
+        startHold(event.currentTarget)
+      }}
+      onPointerMove={(event) => {
+        if (timer.current === undefined || !event.isPrimary) return
+        const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect()
+        if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) cancelHold()
       }}
       onPointerUp={cancelHold}
       onPointerCancel={cancelHold}
@@ -82,7 +114,7 @@ export function AdminScoreTrigger({ children }: { children: ReactNode }) {
       onKeyDown={(event) => {
         if (event.key !== " " && event.key !== "Enter") return
         event.preventDefault()
-        if (!event.repeat) startHold()
+        if (!event.repeat) startHold(event.currentTarget)
       }}
       onKeyUp={(event) => {
         if (event.key === " " || event.key === "Enter") cancelHold()
@@ -91,8 +123,80 @@ export function AdminScoreTrigger({ children }: { children: ReactNode }) {
       onContextMenu={(event) => event.preventDefault()}
     >
       {children}
-      <span className="sr-only">Hold for five seconds to open admin scoring controls</span>
     </button>
+  )
+}
+
+type MatchupTeam = Team & { logo?: string }
+
+function MatchupTeamTile({ team, side }: { team: MatchupTeam; side: number }) {
+  const scoring = useContext(ScoringTeamContext)
+  const { code, name, logo } = team
+  const { style } = beerPongTeamAccent(code)
+  const className = cn(
+    "row-start-1 flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl border-t-2 px-1.5 py-2 text-center",
+    side === 0 ? "col-start-1" : "col-start-3",
+    teamAccent,
+  )
+  const nameClass = "text-balance text-xs font-semibold leading-tight sm:text-sm"
+  const mark = logo
+    ? <DirectImage src={logo} alt="" width={40} height={40} draggable={false} className="pointer-events-none size-10 object-contain" />
+    : <span aria-hidden="true" className="grid size-10 place-items-center text-sm font-bold">{code}</span>
+
+  if (!scoring) {
+    return (
+      <div style={style} className={className}>
+        {mark}
+        {logo ? <TeamLink code={code} className={nameClass}>{name}</TeamLink> : <span className={nameClass}>{name}</span>}
+      </div>
+    )
+  }
+
+  return (
+    <HoldButton
+      label={`Hold for 3 seconds to score for ${name}`}
+      pressed={scoring.selectedTeam === code}
+      disabled={scoring.disabled}
+      duration={3000}
+      onHold={(trigger) => scoring.selectTeam(code, trigger)}
+      style={style}
+      className={cn(className, "cursor-pointer transition-shadow aria-disabled:cursor-default aria-pressed:ring-2 aria-pressed:ring-inset aria-pressed:ring-[var(--team-color)] active:shadow-inner")}
+    >
+      {mark}
+      <span className={nameClass}>{name}</span>
+    </HoldButton>
+  )
+}
+
+function AdminScoreTrigger({ children }: { children: ReactNode }) {
+  const admin = useContext(AdminScoreContext)
+  if (!admin) return children
+
+  return (
+    <HoldButton
+      onHold={admin.open}
+      disabled={admin.disabled}
+      duration={5000}
+      className="flex h-full min-h-14 min-w-14 cursor-pointer items-center justify-center rounded-lg px-1 hover:bg-muted/40 aria-disabled:cursor-default"
+    >
+      {children}
+      <span className="sr-only">Hold for 5 seconds to open admin reset</span>
+    </HoldButton>
+  )
+}
+
+export function GameMatchup({ teams, score }: {
+  teams: [MatchupTeam, MatchupTeam]
+  score: ReactNode
+}) {
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-2 px-4 py-4 sm:gap-4 sm:px-6">
+      <MatchupTeamTile team={teams[0]} side={0} />
+      <div className="col-start-2 row-start-1 grid min-w-12 place-items-center">
+        <AdminScoreTrigger>{score}</AdminScoreTrigger>
+      </div>
+      <MatchupTeamTile team={teams[1]} side={1} />
+    </div>
   )
 }
 
@@ -104,13 +208,24 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
   starter: 0 | 1
   matchup: ReactNode
 }) {
-  const { fullScreen, setFullScreen } = useScoringLayout()
-  const [expanded, setExpanded] = useState(false)
-  const [team, setTeam] = useState("")
-  const [passcode, setPasscode] = useState("")
-  const [token, setToken] = useState<string | null>(null)
+  const { fullScreen, setFullScreen, headerActions } = useScoringLayout()
+  const login = useTeamScoringSession()
+  const [gameSession, setGameSession] = useState<{ team: string; token: string; credential: string } | null>(null)
+  const session = login?.credential === gameSession?.credential && login?.team === gameSession?.team ? gameSession : null
+  const team = session?.team ?? ""
+  const token = session?.token ?? null
+  const teamCredential = session?.credential ?? ""
   const verified = token !== null
-  const [pending, setPending] = useState(false)
+  const [request, setRequest] = useState<ScoringAction["action"] | "reset" | null>(null)
+  const [openingTeam, setOpeningTeam] = useState<Team | null>(null)
+  const [prompt, setPrompt] = useState<Team | null>(null)
+  const [passcodeError, setPasscodeError] = useState("")
+  const pending = request !== null || openingTeam !== null
+  const promptTriggerRef = useRef<HTMLButtonElement>(null)
+  const resetTriggerRef = useRef<HTMLButtonElement>(null)
+  const unlockRequestRef = useRef<AbortController | null>(null)
+  const openWindowRef = useRef<HTMLButtonElement>(null)
+  const returnToGameRef = useRef<HTMLButtonElement>(null)
   const [score, setScore] = useState<LiveScore>({ shots: [], revision: 0 })
   const [error, setError] = useState("")
   const [resetRevision, setResetRevision] = useState<number | null>(null)
@@ -119,17 +234,21 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
   const [notice, setNotice] = useState("")
   const [syncPaused, setSyncPaused] = useState(false)
   const [cupSelectionRevision, setCupSelectionRevision] = useState<number | null>(null)
-  const [shuffleChoice, setShuffleChoice] = useState<{ revision: number; formation: CupShuffle } | null>(null)
+  const [shuffleChoice, setShuffleChoice] = useState<{ revision: number; formation: CupShuffle; chooser?: number } | null>(null)
   const rackRef = useRef<HTMLDivElement>(null)
   const state = getLiveState(score.shots, starter, score.cupPositions, score.shuffles)
   const { publicScore, publish } = useScoreboard(scoreKey)
   const shootingTeam = teams[state.turn]
   const catchingUp = (publicScore?.revision ?? 0) > score.revision
-  const canShoot = verified && team === shootingTeam.code && !state.finished && !pending && !resetOpen && !syncPaused && !catchingUp
+  const scoringRoster = rosters.get(shootingTeam.code) ?? []
+  const shooter = getShooter(scoringRoster, score.shooters?.[state.turn], state.attempts[state.turn])
+  const onTurn = verified && team === shootingTeam.code && !state.finished && !pending && !resetOpen && !syncPaused && !catchingUp
+  const canShoot = onTurn && shooter !== undefined
   const opponentIndex = team === teams[0].code ? 1 : 0
   const opponentCups = state.cups[opponentIndex]
   const shuffleAvailable = state.shuffleAvailable[opponentIndex]
-  const selectedShuffle = shuffleAvailable && shuffleChoice?.revision === score.revision ? shuffleChoice.formation : null
+  const appliedShuffle = shuffleAvailable && shuffleChoice?.revision === score.revision ? shuffleChoice : null
+  const selectedShuffle = appliedShuffle?.formation
   const formation = selectedShuffle ?? state.formations[opponentIndex]
   const opponentRack = selectedShuffle ? new Set(shuffledCupPositions(selectedShuffle, opponentCups)) : state.racks[opponentIndex]
   const rows = formation
@@ -144,28 +263,30 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
   const canChooseShuffle = shuffleAvailable && canShoot && !choosingCup
   const lastTeam = lastShotTeam(score.shots, starter)
   const canUndo = lastTeam !== null && team === teams[lastTeam].code
-  const shotButtonSize = fullScreen ? "min-h-[clamp(4.5rem,10dvh,6.5rem)] text-lg" : "min-h-14 text-sm"
+  const shotButtonSize = "min-h-[clamp(4.5rem,10dvh,6.5rem)] text-lg"
   const statsScore = publicScore && publicScore.revision >= score.revision
     ? publicScore
     : publicGameScore(score, starter)
   const currentTurn = statsScore.turn
   const currentTeam = currentTurn === undefined ? undefined : teams[currentTurn]
+  const scoringTeam = teams.find(({ code }) => code === login?.team)
   const roster = currentTeam ? rosters.get(currentTeam.code) ?? [] : []
-  const selectedShooter = currentTurn === undefined ? null : statsScore.shooters?.[currentTurn]
-  const currentShooter = roster.find(({ id }) => id === selectedShooter) ?? roster[0]
-  const showShooter = currentShooter && (verified || statsScore.status === "live" || selectedShooter != null)
+  const ownTurn = verified && fullScreen && team === currentTeam?.code
+  const currentShooter = ownTurn && !catchingUp ? shooter : currentTurn === undefined ? undefined : getShooter(
+    roster, statsScore.shooters?.[currentTurn], statsScore.stats?.[currentTurn].shotSequence.length,
+  )
+  const showTurn = statsScore.status === "live"
+  const showControls = scoringTeam || openingTeam || showTurn || resetOpen || error || notice
   const liveFixture = {
     game,
     teamA: teams[0].code,
     teamB: teams[1].code,
-    scoreA: statsScore.cups[0],
-    scoreB: statsScore.cups[1],
     statsA: statsScore.stats?.[0],
     statsB: statsScore.stats?.[1],
   }
 
   useEffect(() => {
-    if (!expanded || !token) return
+    if (!token || !teamCredential || openingTeam) return
     const controller = new AbortController()
     let timer: number
     let failures = 0
@@ -175,12 +296,13 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
         if (document.visibilityState !== "visible") return
         const response = await fetch(`/api/beerpong/live?fixture=${encodeURIComponent(fixture)}`, {
           signal: controller.signal,
-          headers: { Authorization: `Bearer ${token}`, "X-Scoring-Team": team },
+          headers: { Authorization: `Bearer ${token}`, "X-Scoring-Team": team, "X-Scoring-Session": teamCredential },
         })
+        if (controller.signal.aborted) return
         if (response.status === 401) {
-          setToken(null)
+          setGameSession(null)
           setFullScreen(false)
-          setError("Unlock scoring for this team again.")
+          setError("Scoring session ended. Hold your team's logo for 3 seconds to continue.")
           return
         }
         if (!response.ok) {
@@ -189,6 +311,7 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
           return
         }
         const data: LiveScore = await response.json()
+        if (controller.signal.aborted) return
         setScore((current) => data.revision >= current.revision ? data : current)
         publish(scoreKey, publicGameScore(data, starter))
         failures = 0
@@ -210,30 +333,46 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
       controller.abort()
       window.clearTimeout(timer)
     }
-  }, [expanded, fixture, publish, scoreKey, setFullScreen, starter, team, token])
+  }, [fixture, openingTeam, publish, scoreKey, setFullScreen, starter, team, teamCredential, token])
 
   useEffect(() => {
     if (choosingCup && canShoot) rackRef.current?.querySelector<HTMLButtonElement>("button:enabled")?.focus()
   }, [choosingCup, canShoot])
 
+  useEffect(() => () => {
+    const request = unlockRequestRef.current
+    unlockRequestRef.current = null
+    request?.abort()
+  }, [])
+
+  useEffect(() => {
+    if (fullScreen && !verified) setFullScreen(false)
+  }, [fullScreen, setFullScreen, verified])
+
   async function submit(input: ScoringAction) {
+    if (!teamCredential || (input.action === "shot" && (!canShoot || !shooter))) return
     const { action } = input
-    setPending(true)
+    setRequest(action)
     setError("")
     setNotice("")
     try {
       const response = await fetch("/api/beerpong/live", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(action === "unlock"
-          ? { action, fixture, team, passcode }
-          : { ...input, fixture, team, token, shuffle: action === "shot" ? selectedShuffle ?? undefined : undefined, revision: score.revision }),
+        headers: { "Content-Type": "application/json", "X-Scoring-Session": teamCredential },
+        body: JSON.stringify({
+          ...input, fixture, team, token, revision: score.revision,
+          ...(action === "shot" && {
+            shooter: shooter?.id,
+            shuffle: selectedShuffle,
+            shuffleChooser: selectedShuffle ? appliedShuffle?.chooser ?? shooter?.id : undefined,
+          }),
+        }),
       })
       const data = await response.json()
       if (!response.ok) {
         setError(data.error)
         if (response.status === 401) {
-          setToken(null)
+          setGameSession(null)
           setFullScreen(false)
         }
         return
@@ -242,28 +381,104 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
       setSyncPaused(false)
       publish(scoreKey, publicGameScore(data, starter))
       setCupSelectionRevision(null)
-      setShuffleChoice(action === "shooter" && selectedShuffle
-        ? { revision: data.revision, formation: selectedShuffle }
-        : null)
+      setShuffleChoice(action === "shooter" && appliedShuffle ? { ...appliedShuffle, revision: data.revision } : null)
       if (action === "undo") setNotice("Last shot undone.")
-      if (action === "unlock") {
-        setToken(data.token)
-        setPasscode("")
-      }
     } catch {
       setError("Could not connect. Check the live score before retrying.")
     } finally {
-      setPending(false)
+      setRequest(null)
     }
   }
 
-  function unlock(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    void submit({ action: "unlock" })
+  function showScoringWindow() {
+    setFullScreen(true)
+    window.requestAnimationFrame(() => returnToGameRef.current?.focus())
   }
 
-  function openAdmin() {
-    if (pending || resetOpen) return
+  async function unlockTeam(selected: Team, credentials: { passcode: string } | { savedSession: string }) {
+    if (unlockRequestRef.current) return
+    const passcode = "passcode" in credentials ? credentials.passcode : undefined
+    const savedSession = "savedSession" in credentials ? credentials.savedSession : undefined
+    const controller = new AbortController()
+    unlockRequestRef.current = controller
+    const timeout = window.setTimeout(() => controller.abort(), 12_000)
+    setOpeningTeam(selected)
+    setPasscodeError("")
+    try {
+      const response = await fetch("/api/beerpong/live", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(savedSession ? { "X-Scoring-Session": savedSession } : {}) },
+        body: JSON.stringify({ action: "unlock", fixture, team: selected.code, passcode }),
+        signal: controller.signal,
+      })
+      const data = await response.json()
+      if (unlockRequestRef.current !== controller) return
+      if (savedSession && getTeamScoringSession()?.credential !== savedSession) return
+      if (!response.ok) {
+        if (passcode) setPasscodeError(data.error)
+        else if (response.status === 401) {
+          setTeamScoringSession(null)
+          setPrompt(selected)
+        } else setError(data.error)
+        return
+      }
+      const credential = data.teamSession ?? savedSession
+      if (typeof credential !== "string" || typeof data.token !== "string") throw new Error("Missing scoring session")
+      setScore((current) => data.revision >= current.revision ? data : current)
+      setSyncPaused(false)
+      publish(scoreKey, publicGameScore(data, starter))
+      setCupSelectionRevision(null)
+      setShuffleChoice(null)
+      setGameSession({ team: selected.code, token: data.token, credential })
+      if (passcode) setTeamScoringSession({ team: selected.code, credential })
+      promptTriggerRef.current = null
+      setPrompt(null)
+      showScoringWindow()
+    } catch {
+      if (unlockRequestRef.current !== controller) return
+      const message = "Could not connect to live scoring. Try again."
+      if (passcode) setPasscodeError(message)
+      else setError(message)
+    } finally {
+      window.clearTimeout(timeout)
+      if (unlockRequestRef.current === controller) {
+        unlockRequestRef.current = null
+        setOpeningTeam(null)
+      }
+    }
+  }
+
+  function openScoringWindow() {
+    if (!login || !scoringTeam || pending || resetOpen || prompt) return
+    if (verified) {
+      showScoringWindow()
+      return
+    }
+    promptTriggerRef.current = openWindowRef.current
+    setError("")
+    setNotice("")
+    void unlockTeam(scoringTeam, { savedSession: login.credential })
+  }
+
+  function selectTeam(code: string, trigger: HTMLButtonElement) {
+    if (pending || resetOpen || prompt) return
+    if (code === login?.team) {
+      if (fullScreen) return
+      openScoringWindow()
+      return
+    }
+    const selected = teams.find((candidate) => candidate.code === code)
+    if (!selected) return
+    promptTriggerRef.current = trigger
+    setError("")
+    setNotice("")
+    setPasscodeError("")
+    setPrompt(selected)
+  }
+
+  function openAdmin(trigger: HTMLButtonElement) {
+    if (pending || resetOpen || prompt) return
+    resetTriggerRef.current = trigger
     setError("")
     setNotice("")
     setCupSelectionRevision(null)
@@ -271,10 +486,17 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
     setResetRevision(Math.max(score.revision, publicScore?.revision ?? 0))
   }
 
+  function cancelReset() {
+    setResetRevision(null)
+    setAdminPasscode("")
+    setError("")
+    resetTriggerRef.current?.focus({ preventScroll: true })
+  }
+
   async function reset(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (resetRevision === null) return
-    setPending(true)
+    setRequest("reset")
     setError("")
     setNotice("")
     try {
@@ -290,7 +512,7 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
       }
       setScore((current) => data.revision >= current.revision ? data : current)
       publish(scoreKey, publicGameScore(data, starter))
-      setToken(null)
+      setGameSession(null)
       setFullScreen(false)
       setAdminPasscode("")
       setResetRevision(null)
@@ -298,141 +520,106 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
     } catch {
       setError("Could not confirm the reset. Check the live score before retrying.")
     } finally {
-      setPending(false)
+      setRequest(null)
     }
   }
 
   return (
     <div className={fullScreen ? "mx-auto flex w-full max-w-2xl flex-1 flex-col" : undefined}>
-      <AdminScoreContext.Provider value={openAdmin}>
-        {matchup}
-      </AdminScoreContext.Provider>
-      {!fullScreen && (
-        <div className="border-t bg-muted/20 px-4 py-3 sm:px-6">
-          <FixtureStats fixture={liveFixture} teams={teams} />
-        </div>
+      {headerActions && scoringTeam && !fullScreen && createPortal(
+        <button
+          ref={openWindowRef}
+          type="button"
+          aria-label="Open scoring window"
+          disabled={pending || resetOpen || prompt !== null}
+          className={cn("flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 sm:px-3 sm:text-sm", primary)}
+          onClick={openScoringWindow}
+        >
+          <Maximize aria-hidden="true" className="size-4 shrink-0" />
+          {openingTeam && !prompt ? "Opening…" : "Open scoring"}
+        </button>,
+        headerActions,
       )}
-      <section aria-label="Game controls" className={`flex flex-col gap-3 border-t px-4 pt-3 sm:px-6 ${fullScreen ? "flex-1" : ""} ${verified ? "" : "pb-4"}`}>
-        {(verified || showShooter) && (
-          <div className="flex min-h-14 items-center gap-3 rounded-xl bg-muted/40 px-3 py-1.5">
-            {showShooter && (
-              <DirectImage src={currentShooter.portrait} alt="" width={40} height={40} className="size-10 shrink-0 rounded-full border bg-muted object-cover" />
+      <AdminScoreContext.Provider value={{ open: openAdmin, disabled: pending || resetOpen || prompt !== null }}>
+        <ScoringTeamContext.Provider value={{
+          selectedTeam: login?.team ?? "",
+          disabled: pending || resetOpen || prompt !== null,
+          selectTeam,
+        }}>
+          {matchup}
+        </ScoringTeamContext.Provider>
+      </AdminScoreContext.Provider>
+      {prompt && (
+        <TeamPasscodeDialog
+          teamName={prompt.name}
+          pending={openingTeam !== null}
+          error={passcodeError}
+          onSubmit={(passcode) => void unlockTeam(prompt, { passcode })}
+          onClose={() => setPrompt(null)}
+          restoreFocus={() => (promptTriggerRef.current ?? openWindowRef.current ?? returnToGameRef.current)?.focus({ preventScroll: true })}
+        />
+      )}
+      <section aria-label="Game controls" className={showControls ? `flex flex-col gap-2 px-4 sm:px-6 ${fullScreen ? "flex-1" : "pb-4"}` : "hidden"}>
+        {((verified && fullScreen) || showTurn) && (
+          <div className="flex min-h-12 items-center gap-2 rounded-lg bg-muted/40 px-2.5 py-1.5">
+            {currentShooter && (
+              <DirectImage src={currentShooter.portrait} alt="" width={32} height={32} className="size-8 shrink-0 rounded-full border bg-muted object-cover" />
             )}
             <div className="min-w-0 flex-1">
               <p role="status" className="text-sm font-medium">
-                {!verified ? `${currentTeam?.name} shooting`
+                {!fullScreen || !verified ? `${currentTeam?.name} shooting`
                   : state.winner !== null ? `Final · ${teams[state.winner].name} wins`
                   : syncPaused ? "Reconnecting live score…"
                   : catchingUp ? "Updating live score…"
+                  : openingTeam ? "Switching scoring team…"
                   : pending ? "Saving update…"
                   : choosingCup ? "Tap the cup you made"
                   : team !== shootingTeam.code ? `Waiting for ${shootingTeam.name}`
                   : state.redemption ? "Your redemption shot"
                   : "Your turn"}
               </p>
-              {showShooter && (
-                verified && team === currentTeam?.code && roster.length > 1 ? (
+              {ownTurn && roster.length > 1 ? (
                   <div className="relative inline-flex max-w-full items-center">
                     <select
                       aria-label="Current shooter"
                       className="min-h-9 max-w-full appearance-none rounded-md border bg-background py-1 pl-2 pr-7 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-70"
-                      value={currentShooter.id}
-                      disabled={!canShoot || choosingCup}
+                      value={currentShooter?.id ?? ""}
+                      disabled={!onTurn || choosingCup}
                       onChange={(event) => void submit({ action: "shooter", shooter: Number(event.target.value) })}
                     >
+                      <option value="" disabled>Choose shooter</option>
                       {roster.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
                     </select>
                     <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2 size-4 text-muted-foreground" />
                   </div>
-                ) : (
+                ) : currentShooter && (
                   <p className="text-sm text-muted-foreground">{currentShooter.name}</p>
-                )
               )}
             </div>
-            {verified && (
+            {verified && fullScreen && (
               <button
+                ref={returnToGameRef}
                 type="button"
-                className="grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
-                aria-label={fullScreen ? "Exit full screen" : "Full screen scoring"}
-                title={fullScreen ? "Exit full screen" : "Full screen scoring"}
-                onClick={(event) => {
-                  const toggle = event.currentTarget
-                  setFullScreen(!fullScreen)
-                  window.requestAnimationFrame(() => toggle.scrollIntoView({ block: "nearest" }))
+                className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                onClick={() => {
+                  setFullScreen(false)
+                  window.requestAnimationFrame(() => openWindowRef.current?.focus())
                 }}
               >
-                {fullScreen ? <Minimize aria-hidden="true" className="size-5" /> : <Maximize aria-hidden="true" className="size-5" />}
+                <Minimize aria-hidden="true" className="size-4" />
+                Back to game
               </button>
             )}
           </div>
         )}
-        {!verified && !resetOpen && (
-          <form onSubmit={unlock} className="grid">
-            <div
-              inert={!expanded}
-              className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
-            >
-              <div className="min-h-0 overflow-hidden">
-                <div className="grid gap-3 pb-3">
-                  <fieldset aria-label="Scoring team" disabled={pending} className="min-w-0">
-                    <div className="grid grid-cols-2 gap-2.5">
-                      {teams.map(({ code, name, logo, color }) => (
-                        <label key={code} className="relative min-w-0">
-                          <input
-                            type="radio"
-                            name="scoring-team"
-                            value={code}
-                            checked={team === code}
-                            required
-                            className="peer sr-only"
-                            onChange={() => { setTeam(code); setPasscode(""); setError("") }}
-                          />
-                          <span
-                            className="flex h-full min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border bg-background p-2.5 text-center transition-colors hover:bg-muted peer-checked:border-primary peer-checked:bg-primary/5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-disabled:cursor-default peer-disabled:opacity-50"
-                            style={team === code && color ? {
-                              borderColor: color,
-                              backgroundColor: `color-mix(in srgb, ${color} 16%, hsl(var(--background)))`,
-                            } : undefined}
-                          >
-                            {logo && <DirectImage src={logo} alt="" width={40} height={40} className="size-10 object-contain" />}
-                            <span className="text-balance text-xs font-semibold sm:text-sm">{name}</span>
-                          </span>
-                          {team === code && (
-                            <span aria-hidden="true" className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground">
-                              <Check className="size-3" />
-                            </span>
-                          )}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                  <label className="grid gap-1.5 text-sm font-medium">
-                    Team passcode
-                    <input type="password" required disabled={!team || pending} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={passcode} onChange={(event) => setPasscode(event.target.value)} className={`${field} disabled:opacity-50`} />
-                  </label>
-                </div>
-              </div>
-            </div>
-            <button
-              type={expanded ? "submit" : "button"}
-              aria-expanded={expanded ? undefined : false}
-              className={`${button} ${expanded ? primary : "flex w-full items-center justify-center gap-2 bg-muted/30 text-sm text-foreground"}`}
-              disabled={expanded && (pending || !team || passcode.length !== 6)}
-              onClick={expanded ? undefined : () => setExpanded(true)}
-            >
-              {!expanded && <Crosshair aria-hidden="true" className="size-4 text-muted-foreground" />}
-              {pending ? "Unlocking…" : "Unlock scoring"}
-            </button>
-          </form>
-        )}
-        {verified && !state.finished && (
-          <div ref={rackRef} role="group" aria-label={`${teams[opponentIndex].name} cup rack`} className={`py-2 text-center ${fullScreen ? "flex flex-1 flex-col gap-2" : "space-y-2"}`}>
+        {verified && fullScreen && !state.finished && (
+          <div ref={rackRef} role="group" aria-label={`${teams[opponentIndex].name} cup rack`} className="flex flex-1 flex-col gap-2 py-2 text-center">
             {hasUnknownPositions && (
               <p className="mt-1 text-xs text-muted-foreground">Some earlier makes have no recorded cup position.</p>
             )}
-            <div className={`grid gap-2 ${fullScreen ? "auto-rows-fr flex-1" : ""}`}>
+            <div className="grid flex-1 auto-rows-fr gap-2">
               {rows.map((row) => (
-                <div key={row[0]} className={`flex items-center justify-center gap-2 ${fullScreen ? "min-h-12 [container-type:size]" : ""}`}>
+                <div key={row[0]} className="flex min-h-12 items-center justify-center gap-2 [container-type:size]">
                   {row.map((position) => {
                     const available = opponentRack.has(position)
                     return (
@@ -441,10 +628,12 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
                         type="button"
                         aria-label={available ? `Cup ${position}` : `Cup ${position}, sunk`}
                         disabled={!available || !choosingCup || !canShoot}
-                        className={`aspect-square shrink-0 ${fullScreen ? "scroll-mb-56" : "size-12 scroll-mb-44"} ${formation && !available ? "invisible" : ""} scroll-mt-24 rounded-full border-2 transition-colors enabled:cursor-pointer enabled:hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${available ? "border-muted-foreground/60 bg-muted/20 enabled:border-primary enabled:bg-primary/10" : "border-dashed border-muted-foreground/30"}`}
-                        style={fullScreen ? { width: cupWidth } : undefined}
+                        className={`aspect-square shrink-0 scroll-mb-56 ${formation && !available ? "invisible" : ""} scroll-mt-24 rounded-full border-2 transition-colors enabled:cursor-pointer enabled:hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${available ? "border-muted-foreground/60 bg-muted/20 enabled:border-primary enabled:bg-primary/10" : "border-dashed border-muted-foreground/30"}`}
+                        style={{ width: cupWidth }}
                         onClick={() => void submit({ action: "shot", shot: state.redemption ? "redemption-made" : "made", cup: position })}
-                      />
+                      >
+                        {available && <span aria-hidden="true" className="text-sm font-semibold text-muted-foreground">{position}</span>}
+                      </button>
                     )
                   })}
                 </div>
@@ -460,15 +649,15 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
             </label>
             <div className="flex flex-wrap gap-2">
               <button type="submit" className={button} disabled={pending}>Back up and reset game</button>
-              <button type="button" className={button} disabled={pending} onClick={() => { setResetRevision(null); setAdminPasscode(""); setError("") }}>Cancel</button>
+              <button type="button" className={button} disabled={pending} onClick={cancelReset}>Cancel</button>
             </div>
           </form>
         )}
         {notice && <p role="status" className="text-sm">{notice}</p>}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        {verified && (
+        {verified && fullScreen && (
           <div className="sticky bottom-0 z-10 -mx-4 mt-auto space-y-3 border-t bg-card px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6">
-            {!state.finished && (fullScreen || canChooseShuffle) && (
+            {!state.finished && shuffleAvailable && (
               <div role="group" aria-label="Three-cup shuffle" className="grid grid-cols-3 gap-2">
                 {shuffleOptions.map((option) => (
                   <button
@@ -490,6 +679,21 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
                   </button>
                 ))}
               </div>
+            )}
+            {selectedShuffle && shooter && (
+              <label className="flex flex-wrap items-center justify-between gap-2 text-sm font-medium">
+                Shuffle called by
+                <select
+                  className="min-h-10 rounded-lg border bg-background px-2"
+                  disabled={!onTurn || choosingCup}
+                  value={appliedShuffle?.chooser ?? shooter.id}
+                  onChange={(event) => setShuffleChoice({
+                    revision: score.revision, formation: selectedShuffle, chooser: Number(event.target.value),
+                  })}
+                >
+                  {scoringRoster.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                </select>
+              </label>
             )}
             <button
               type="button"
@@ -516,6 +720,7 @@ export function LiveTracker({ fixture, game, scoreKey = game, teams, starter, ma
           </div>
         )}
       </section>
+      {!fullScreen && <FixtureDetails fixture={liveFixture} teams={teams} shots={statsScore.shotLog} status={statsScore.status} />}
     </div>
   )
 }

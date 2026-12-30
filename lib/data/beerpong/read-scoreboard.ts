@@ -8,10 +8,12 @@ export async function readScoreboard(round: number, fixtures: readonly BeerPongF
   const games = new Map(recordedGames.map((game) => [game.fixture, game]))
   const scores: Record<number, PublicGameScore> = {}
   for (const fixture of fixtures) {
-    if (fixture.status === "completed") continue
     const recorded = games.get(getGamedayFixtureKey(fixture))
     if (!recorded) continue
-    scores[fixture.game] = publicGameScore(recorded, regularSeasonStarter)
+    const score = publicGameScore(recorded, regularSeasonStarter)
+    if (fixture.status === "completed" &&
+        (score.status !== "final" || score.cups[0] !== fixture.scoreA || score.cups[1] !== fixture.scoreB)) continue
+    scores[fixture.game] = score
   }
   return scores
 }
